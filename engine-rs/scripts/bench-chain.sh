@@ -8,7 +8,7 @@ H=tmp/bench-h
 source engine-rs/scripts/hq_lib.sh
 [ -f $S/report.done ] || echo "bench running since $(date '+%F %T'); steps in $H/chain.log" > $H/SUMMARY.txt
 log "chain start ($(git rev-parse --short HEAD))"
-step build build_pin
+step build pin_h2b_bins
 BEST=$(best_pro name); BESTCFG=$(best_pro config)
 bench_pro $BEST $BESTCFG
 [ "$BEST" != v5.5e-pro ] && bench_pro v5.5e-pro engine-rs/configs/v5.5e-pro.json

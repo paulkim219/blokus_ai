@@ -7,7 +7,7 @@ H=tmp/pblend
 source engine-rs/scripts/hq_lib.sh
 [ -f $S/report.done ] || echo "pblend running since $(date '+%F %T'); steps in $H/chain.log" > $H/SUMMARY.txt
 log "chain start ($(git rev-parse --short HEAD))"
-step build build_pin
+step build pin_h2b_bins
 cp engine-rs/configs/v5.5e-pro.json $H/configs/control.json
 python3 - <<'PY'
 import json

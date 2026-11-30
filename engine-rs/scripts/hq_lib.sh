@@ -52,6 +52,9 @@ set_best_pro() { # <name> <config.json> <evidence>
   python3 -c "import json,sys;json.dump({'name':sys.argv[1],'config':sys.argv[2],'evidence':sys.argv[3]},open('tmp/queue/best-pro.json','w'),indent=1)" "$1" "$2" "$3"
 }
 [ -f tmp/queue/best-pro.json ] || { mkdir -p tmp/queue; set_best_pro v5.5e-pro engine-rs/configs/v5.5e-pro.json "H2 confirmation +2.09 vs v5.3-pro"; }
+pin_h2b_bins() { # stages without new engine code reuse H2b's pinned binaries (no build between matches)
+  cp tmp/h2b/bin/blokee-pentobi tmp/h2b/bin/blokee-match tmp/h2b/bin/h2_cost $H/bin/ && cp tmp/h2b/bin/COMMIT $H/bin/COMMIT
+}
 build_pin() {
   (cd engine-rs && CARGO_TARGET_DIR=target-ort cargo build --release --features ort --bins --examples) &&
   cp engine-rs/target-ort/release/blokee-pentobi engine-rs/target-ort/release/blokee-match engine-rs/target-ort/release/blokee-selfplay \
