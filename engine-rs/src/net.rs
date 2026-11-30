@@ -58,6 +58,10 @@ pub struct NetOptions {
     pub interior_blend: f64,
     #[serde(default = "one")]
     pub interior_temperature: f64,
+    /// Hybrid H2b (network v3 only): no tree search; each searched decision is one network call over every
+    /// legal move, and the move with the highest logit is played (`V12Search::network_move`).
+    #[serde(default)]
+    pub network_only: bool,
 }
 
 fn half() -> f64 {

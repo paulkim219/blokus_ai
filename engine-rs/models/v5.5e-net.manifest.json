@@ -1,0 +1,13 @@
+{
+ "name": "v5.5e-net",
+ "file": "v5.5e-net.fp32.onnx",
+ "bytes": 6699014,
+ "sha256": "409668db8dd2cd322a0a545c767bc40775e890a2f99e7ab7e7a270bafc7ac315",
+ "byteCopyOf": "tmp/h1/onnx/h1-selected.fp32.onnx (PC), exported by ml/torch/onnx_export_v3.py",
+ "sourceCheckpoint": "tmp/h1/train/h1-A.pt (H1 arm A, best validation step 17,000), sha256 5a05ca0b4b86d1b828be0994d676085da39dbab7fa1a23b990485da022a6e400",
+ "h1Commit": "86062da (H1 results); training and selection preregistered in d39275e",
+ "network": "resnet3-b8w96 (network v3): inputs planes (B,13,20,20), hands (B,4,21), seat (B,); outputs policy, teacher (B,36400), utilities (B,12), margins (B,4), search (B,)",
+ "precision": "fp32; run with the ort CUDA provider, TF32 off, as tested (H1-E1, H2)",
+ "usedBy": ["engine-rs/configs/v5.5e-turbo.json", "engine-rs/configs/v5.5e-pro.json"],
+ "named": "2026-11-30 by Paul"
+}

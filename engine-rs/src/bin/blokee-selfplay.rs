@@ -81,6 +81,7 @@ fn encode(decision: &Decision, game: u32, out: &mut [u8; RECORD_BYTES]) {
         Source::Heuristic => 1,
         Source::Packer => 2,
         Source::Greedy => 3,
+        Source::Network => 4,
     };
     let mut at = 8;
     for seat in 0..4 {
@@ -121,6 +122,7 @@ fn encode_v3(decision: &Decision, game: u32, seed: u32, buffer: &mut Vec<i32>) -
         Source::Heuristic => record_v3::SOURCE_HEURISTIC,
         Source::Packer => record_v3::SOURCE_PACKER,
         Source::Greedy => record_v3::SOURCE_GREEDY,
+        Source::Network => record_v3::SOURCE_NETWORK,
     };
     let mut position = decision.state.to_position();
     position.force_turn(seat);

@@ -551,3 +551,23 @@ Selected for confirmation: P-RI.
 GPU power and utilisation during each run (`nvidia-smi`, every 5 s, whole GPU incl. the desktop): confirm-pro-P-RI: 6 W, 15% utilisation; confirm-pro-control: 4 W, 0% utilisation; confirm-turbo-T-R100: 5 W, 12% utilisation; confirm-turbo-control: 4 W, 0% utilisation; screen-pro-P-R50: 4 W, 1% utilisation; screen-pro-P-RI: 6 W, 15% utilisation; screen-pro-control: 4 W, 0% utilisation; screen-turbo-T-R100: 6 W, 12% utilisation; screen-turbo-T-R50: 6 W, 12% utilisation; screen-turbo-T-RI: 11 W, 30% utilisation; screen-turbo-control: 4 W, 0% utilisation; smoke-pro-P-R50: 7 W, 1% utilisation; smoke-pro-P-RI: 8 W, 6% utilisation; smoke-turbo-T-R100: 26 W, 2% utilisation; smoke-turbo-T-R50: 19 W, 0% utilisation; smoke-turbo-T-RI: 33 W, 3% utilisation.
 
 <!-- H2:AUTO:END -->
+
+## Naming: v5.5e-turbo and v5.5e-pro (2026-11-30)
+
+Paul, on H2's confirmations: "we can name this lineup v5.5e-turbo and v5.5e-pro, to show that it is an evolution of
+some sorts".
+
+- `engine-rs/configs/v5.5e-turbo.json` is `tmp/h2/configs/T-R100.json` and `engine-rs/configs/v5.5e-pro.json` is
+  `tmp/h2/configs/P-RI.json`, with one change: the model path, `engine-rs/models/v5.5e-net.fp32.onnx`, a committed byte
+  copy of `tmp/h1/onnx/h1-selected.fp32.onnx` (6,699,014 bytes, sha256 `409668db…`; manifest
+  `engine-rs/models/v5.5e-net.manifest.json`: source checkpoint `h1-A.pt`, H1 commit `86062da`).
+- **Reference machine: the PC** (RTX 4080 16 GB, Ryzen 7 9700X, WSL2 Ubuntu). Both `iterationScale`s (24.316 and
+  208.802) were calibrated on the PC against the v5.3 tier's ms/move there (0.97–1.03, network calls included); the
+  decision rule's "reference machine" for these models is the PC. On the Mac they would need re-timing.
+- **Requirements as tested:** the `ort` build, ONNX Runtime with the CUDA provider, TF32 off, run from the repo root.
+- **Not in the app's version list**: the app runs the TS engine and cannot run ONNX yet (stage H5).
+- **Identity check** (development seeds 106,000,000–001, `blokee-match` against the tier's v5.3 control, CUDA for
+  both): each named config against its H2 config; the H2b chain runs it as its first step and reports it in the H2b
+  read-out below.
+- Current best lineup: `v5.3-nano`, `v5.3-lite`, `v5.3`, `v5.5e-turbo`, `v5.5e-pro`, `v5.2-ultra` (`docs/V5_TRACKER.md`).
+

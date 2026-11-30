@@ -1040,6 +1040,25 @@ impl V12Search {
         node.prior_max = node.priors.iter().copied().fold(0.0, f64::max);
     }
 
+    /// Hybrid H2b (`native.net.networkOnly`): every legal move of `seat` with the network's logit (the
+    /// configured v3 head), highest first, ties by placement id; and the number of network calls (0 for a
+    /// single legal move, which is returned without a call; 1 otherwise).
+    pub fn network_move(&mut self, position: &Position, seat: usize) -> (Vec<(i32, f32)>, u32) {
+        let mut buffer = std::mem::take(&mut self.generate_buffer);
+        let count = position.generate_moves(seat, &mut buffer, usize::MAX);
+        let moves = buffer[..count].to_vec();
+        self.generate_buffer = buffer;
+        if moves.len() <= 1 {
+            return (moves.into_iter().map(|m| (m, 0.0)).collect(), 0);
+        }
+        let record = encode_request(position, seat, &[]);
+        let client = self.net.as_mut().expect("native.net configured but not connected");
+        let outputs = client.evaluate_moves(&[record], &[&moves[..]]).unwrap_or_else(|e| panic!("{e}"));
+        let mut ranked: Vec<(i32, f32)> = moves.into_iter().zip(outputs[0].logits.iter().copied()).collect();
+        ranked.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal).then(a.0.cmp(&b.0)));
+        (ranked, 1)
+    }
+
     /// E6 depth-1 policy: blend the network's policy into a just-initialised root child's prior
     /// (matched by move id) and stably re-sort its moves by the blended prior, best first, so
     /// progressive widening opens them in that order.

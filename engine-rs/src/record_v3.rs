@@ -56,6 +56,8 @@ pub const SOURCE_HEURISTIC: u8 = 1;
 pub const SOURCE_PACKER: u8 = 2;
 pub const SOURCE_GREEDY: u8 = 3;
 pub const SOURCE_TEACHER: u8 = 4;
+/// Hybrid H2b: a network-only move (`native.net.networkOnly`).
+pub const SOURCE_NETWORK: u8 = 5;
 
 /// One decision, before it is written.
 #[derive(Clone, Debug)]

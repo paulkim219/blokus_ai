@@ -32,6 +32,8 @@ pub enum Source {
     /// The exact packer on a sealed region. `visits` are synthetic ranks.
     Packer,
     Greedy,
+    /// Hybrid H2b (`native.net.networkOnly`): the network's top legal move, no tree. `visits` are synthetic ranks.
+    Network,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -143,6 +145,16 @@ impl Engine {
                         .collect();
                 }
             }
+        }
+
+        // Hybrid H2b: a network-only move replaces the tree search (the opening shortcut and the packer above
+        // are kept as configured): one network call over every legal move, the moves ranked by logit.
+        if params.native.as_ref().and_then(|n| n.net.as_ref()).is_some_and(|n| n.network_only) {
+            let (ranked, calls) = self.search.network_move(position, seat);
+            stats.source = Source::Network;
+            stats.net_evaluations += calls;
+            let n = ranked.len() as i32;
+            return ranked.into_iter().enumerate().map(|(i, (mv, logit))| Ranked { mv, visits: n - i as i32, value: logit as f64 }).collect();
         }
 
         let candidates = self.search.prepare(position, seat);

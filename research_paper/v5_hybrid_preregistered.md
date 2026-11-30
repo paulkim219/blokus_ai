@@ -243,3 +243,66 @@ the report states any interruption. Anything beyond H2 (H3 onward, naming, a new
 **Seed blocks used by H2:** 105,490,000 (turbo smoke), 105,590,000 (pro smoke), 105,500,000–299,
 105,600,000–299, 105,700,000–799, 105,800,000–799. H1 used 105,100,000–105,401,513; 110,000,000–110,299,999
 stay reserved for the squeeze benchmark.
+
+## H2b: the network at nano, lite and base (in force; written 2026-11-30 before any H2b game)
+
+Approved by Paul on 2026-11-30 ("Let's try the network at the other tiers"). Branch `hybrid-h2b` from `a0bc09b`.
+Same design as H2; runs unattended on the PC: `engine-rs/scripts/h2b-chain.sh`. Ultra is not run (a costed
+proposal is in `docs/HYBRID_HANDOFF.md`).
+
+**Network.** The H2 network, now committed as `engine-rs/models/v5.5e-net.fp32.onnx` (a byte copy of
+`tmp/h1/onnx/h1-selected.fp32.onnx`, sha256 `409668db…`), teacher head, fp32, TF32 off.
+
+**Tiers, controls, opponents:** nano = `v5.3-nano` vs Pentobi level 1; lite = `v5.3-lite` vs level 3; base =
+`v5.3` vs level 5 (the tier's level, `docs/BENCHMARK.md`). Controls unchanged.
+
+**Arms** (prefix N, L, B for nano, lite, base; configs written by `engine-rs/scripts/h2b_calibrate.py`):
+- **R100**: root prior, `rootBlend` 1.0 (H2's confirmed turbo setting), temperature 1.
+- **RI**: root prior 1.0 plus the interior prior (`interiorBlend` 0.5, `interiorVisits` T), only if an affordable
+  T exists (development step 1).
+- **NO** (nano and lite only): the **network-only move**, new in this stage (`native.net.networkOnly`): no tree
+  search; each decision the opening shortcut or packer does not take is one network call over every legal move,
+  and the highest-logit move is played (the harness's opening sampling of the top 3 on plies < 8 applies as to any
+  ranked list). A position with one legal move is played without a call.
+
+**Development steps** (before any game; searches on recorded positions only, no game seeds: 600 positions sampled
+as `p4_cost` samples them from `tmp/h0/x1-l6a.moves.jsonl`, own moves 3+, budget 300, fixed RNG seed per position,
+one thread unless stated; tool `examples/h2_cost.rs` with an untimed warm-up per config):
+1. **Interior budget and T.** Control ms on the positions; budget B = floor(0.1 × control ms / 1.27 ms) interior
+   calls per move (1.27 ms: H1's batch-1 CUDA call). If B ≥ 1, T is the smallest of 16, 32, …, 16,384 whose mean
+   network evaluations per searched move (8 threads; counts only) is at most 1 + B; if B = 0 or no T qualifies,
+   RI is **not run** at that tier and the report says why.
+2. **Backend per arm, by measurement.** Each arm at the control's `iterationScale` with the `ort` CUDA provider and
+   with the CPU provider on one thread, on the same positions with the control, one thread: the lower mean arm ms
+   decides the arm's backend.
+3. **Equal wall time** as H2: the arm's `iterationScale` is multiplied by control ms / arm ms until the ratio is in
+   **0.97–1.03**, at most 6 rounds. If the arm is still over 1.03 at the minimum search (one iteration), it is
+   **infeasible** and not run. The NO arm has no search to scale: it runs if its ratio is at most 1.03 (it may use
+   less time than the control, never more); otherwise it is infeasible.
+4. **Smoke games** on development seeds (not results): each runnable arm 1 seed × 4 rotations, nano 106,010,000,
+   lite 106,020,000, base 106,030,000.
+
+**Screen and confirmation**, as H2: lone seat vs three Pentobi 31.0 seats of the tier's level, per-seat processes
+with seat-derived seeds, book on, budget 300, 4 rotations; 12 games at once. **N = 300 seeds** per config: nano
+**106,100,000–299** (level 1), lite **106,200,000–299** (level 3), base **106,300,000–299** (level 5); the control on
+the same seeds. An arm clears if its seed-paired advantage difference (2,000 bootstrap resamples over seeds, seed 0)
+has a lower bound above 0; the cleared arm with the largest point estimate per tier goes to **confirmation on 800
+fresh seeds**: nano **106,400,000–799**, lite **106,500,000–799**, base **106,600,000–799**, automatically. **Pass**:
+paired lower bound above 0 and the first-place difference's upper bound ≥ 0. A passing arm is a candidate for its
+tier's next version; Paul decides and names it. No cleared arm → null for the tier.
+
+**Order and time:** naming identity (below), then nano, lite, base, each: development steps, smoke, screen,
+confirmation if any. Projected ≈ 3–5 h in all (games at these levels take seconds).
+
+**Reported, not gated:** each config's advantage against Pentobi; in-match ms/move (own moves 5+; with several games
+sharing the GPU, the network arms' in-match times include waits for the shared session); the backend and
+`iterationScale` chosen; GPU power.
+
+**Also in this stage (not a gate of H2b): naming identity.** On 2026-11-30 Paul named H2's confirmed arms
+`v5.5e-turbo` (= T-R100) and `v5.5e-pro` (= P-RI). The named configs differ from `tmp/h2/configs` only in the
+model path. Check on development seeds 106,000,000–001 (2 seeds × 4 rotations, `blokee-match` against the
+tier's v5.3 control, CUDA for both): each named config plays the same games as its H2 config.
+
+**Seed blocks used by H2b:** 106,000,000–001, 106,010,000, 106,020,000, 106,030,000, 106,100,000–299,
+106,200,000–299, 106,300,000–299, 106,400,000–799, 106,500,000–799, 106,600,000–799 (all fresh; no earlier use of
+106,000,000+ found in the prereg files, the tracker, the benchmark doc or the scripts of any branch on 2026-11-30).

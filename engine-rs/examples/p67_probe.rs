@@ -92,6 +92,7 @@ fn reuse(argv: &[String]) {
                     Source::Heuristic => "heuristic",
                     Source::Packer => "packer",
                     Source::Greedy => "greedy",
+                    Source::Network => "network",
                 };
                 // The bridge samples among the top 3 on plies < 8; after that it plays the top move.
                 let same = if stats.source == Source::Search && ply >= 8 { (ranked.first().map(|r| r.mv) == Some(mv)) as i32 } else { -1 };
