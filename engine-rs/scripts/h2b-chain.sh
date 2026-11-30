@@ -37,7 +37,7 @@ step build build
 # 0. Naming identity (development seeds 106,000,000-001, not results): each named config plays the same games as
 #    the H2 config it copies, same backend (CUDA), with blokee-match against the tier's v5.3 control.
 naming() {
-  local ok=0
+  local ok=0 pair name h2cfg ctl which cfg  # local: step() keeps its own step name in "name"
   for pair in "v5.5e-turbo:tmp/h2/configs/T-R100.json:engine-rs/configs/v5.3-turbo.json" \
               "v5.5e-pro:tmp/h2/configs/P-RI.json:tmp/h1/configs/v5.3-pro.json"; do
     IFS=: read name h2cfg ctl <<< "$pair"
