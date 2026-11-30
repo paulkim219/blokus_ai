@@ -53,6 +53,7 @@ Pentobi's top level. Ultra itself is on hold.
 | # | Stage | Script | Hours | Automated? |
 |---|---|---|---:|---|
 | 0 | H2b: the network at nano (L1), lite (L3), base (L5); naming identity | `h2b-chain.sh` | 3–5 | yes |
+| 0b | H2c: R100 at nano (L1) and lite (L3) with a secant calibration (Paul, 2026-11-30) | `h2c-chain.sh` | ≈ 1–3 | yes |
 | 1 | Pro blend arm P-R100I vs `v5.5e-pro` | `pblend-chain.sh` | ≈ 9 (screen) + 20 (confirmation if it clears) | yes |
 | 2 | Benchmark on the PC: best pro at L7/L8, `v5.5e-turbo` at L6/L7 | `bench-chain.sh` | ≈ 8–16 | yes |
 | 3 | H3a: network value at interior nodes, pro first, then turbo | `h3a-chain.sh` | ≈ 12 + 20 + 7 (pro) + 3 (turbo) | yes, after its build and identity gates |
@@ -137,7 +138,7 @@ A memory guard must refuse to start unless `free` shows enough for one ultra gam
 
 Used: H1 105,100,000–105,401,513; H2 105,490,000, 105,500,000–299, 105,590,000, 105,600,000–299,
 105,700,000–799, 105,800,000–799; H2b 106,000,000–106,600,799 (see its prereg); the queue 106,700,000–107,510,799 (see
-"The hybrid queue after H2b"). Next free: 107,600,000 and up (check first). Reserved: 110,000,000–110,299,999 (squeeze benchmark). Before choosing new
+"The hybrid queue after H2b"); H2c 107,600,000–107,640,799. Next free: 107,700,000 and up (check first). Reserved: 110,000,000–110,299,999 (squeeze benchmark). Before choosing new
 blocks, grep `research_paper/*prereg*`, `docs/V5_TRACKER.md` and `docs/BENCHMARK.md`; 106,000,000 and up looked
 free on 2026-11-25.
 

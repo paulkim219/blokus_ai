@@ -17,6 +17,7 @@ if [ "${QUEUE_COPY:-}" != 1 ]; then cp engine-rs/scripts/hybrid-queue.sh $Q/mast
 GOAL="Paul's goal (2026-11-30): a pro model that beats Pentobi level 7 by a wide margin, so ultra can match Pentobi's top level"
 STAGES=(
   "h2b|engine-rs/scripts/h2b-chain.sh|tmp/h2b/SUMMARY.txt|the network at nano, lite, base (H2b)"
+  "h2c|engine-rs/scripts/h2c-chain.sh|tmp/h2c/SUMMARY.txt|R100 at nano and lite, secant calibration (H2c)"
   "pblend|engine-rs/scripts/pblend-chain.sh|tmp/pblend/SUMMARY.txt|pro blend arm P-R100I vs v5.5e-pro"
   "bench|engine-rs/scripts/bench-chain.sh|tmp/bench-h/SUMMARY.txt|benchmark on the PC: best pro at L7/L8, v5.5e-turbo at L6/L7"
   "h3a|engine-rs/scripts/h3a-chain.sh|tmp/h3a/SUMMARY.txt|H3a: network value at interior nodes, pro first"

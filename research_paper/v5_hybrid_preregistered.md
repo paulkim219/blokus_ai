@@ -392,3 +392,30 @@ calibration (`docs/HYBRID_HANDOFF.md`).
 106,930,000–099, 107,100,000–105,999, 107,150,000–151,199, 107,200,000–205,999, 107,250,000–251,199, 107,300,000–305,999,
 107,350,000–351,199, 107,500,000–299, 107,510,000–799 (all fresh; H2b uses 106,000,000–106,600,799).
 
+## H2c: the root-prior arm at nano and lite, secant calibration (in force; written 2026-11-30 before any H2c game)
+
+Approved by Paul on 2026-11-30 ("Let's do the nano's root-prior arm and lite as well"). In H2b, nano's R100 arm was not
+run: its calibration ended at ratio 1.087 after the preregistered 6 rounds of H2b's rule (multiply the scale by control
+ms / arm ms), which under-corrects when one network call is about a third of the move; the arm needs about 35
+iterations, so it is not infeasible. H2c runs R100 at nano and at lite with a calibration rule that converges. It runs
+right after H2b and before the queue's pro stages (`engine-rs/scripts/h2c-chain.sh`, queue stage "h2c").
+
+- **Arms:** **N-R100** (`v5.3-nano` + the network as a root prior, `rootBlend` 1.0, teacher head, temperature 1; the
+  committed `engine-rs/models/v5.5e-net.fp32.onnx`) against `v5.3-nano` at Pentobi level 1; **L-R100** (the same on
+  `v5.3-lite`) against `v5.3-lite` at level 3. L-R100 runs whatever H2b's lite step found; if H2b also runs an L-R100,
+  this is a second, independent block on new seeds (with its own calibration), reported separately and not pooled.
+- **Backend** by measurement as in H2b (CUDA vs the CPU provider on one thread, at the control's scale; lower arm ms).
+- **Calibration** (development step; idle PC, one thread, 600 recorded positions as H2b, `h2c_calibrate.py`): at most
+  **10 rounds**; round 0 at the control's scale, round 1 at scale / ratio, then the secant through the last two (scale,
+  ratio) points toward ratio 1, replaced by the bracket's midpoint whenever it falls outside the bracket (largest scale
+  with ratio < 1, smallest with ratio > 1); scales stay at or above one iteration. Done when the ratio is in
+  **0.97–1.03**; **infeasible** if still above 1.03 at one iteration; **not converged** after 10 rounds (the arm is then
+  not run; both reported).
+- **Screen / confirmation / rule** as H2: smoke games on development seeds (nano 107,600,000, lite 107,600,100), screens
+  of **300 seeds** × 4 rotations, nano **107,610,000–299** (level 1), lite **107,620,000–299** (level 3); a clearing arm is
+  confirmed automatically on **800 fresh seeds**, nano **107,630,000–799**, lite **107,640,000–799**; pass = paired lower
+  bound above 0 and first-place upper bound ≥ 0; a pass is a candidate for Paul to name. 12 games at once.
+- **Seed blocks:** 107,600,000, 107,600,100, 107,610,000–299, 107,620,000–299, 107,630,000–799, 107,640,000–799 (fresh:
+  no use of 107,600,000+ in the prereg files, the tracker, the benchmark doc or the scripts on 2026-11-30).
+- Time: about 1 h, plus about 1 h per confirmation.
+
