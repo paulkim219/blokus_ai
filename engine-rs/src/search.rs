@@ -292,6 +292,11 @@ pub struct V12Search {
     interior_net_visits: f64,
     interior_net_blend: f64,
     interior_net_temperature: f64,
+    /// Hybrid H3a (`interiorValueVisits`, `interiorValueChildren`): per interior node that had its network call,
+    /// per edge, the re-centred network utility of the child for the node's mover (NaN where not evaluated).
+    interior_value_visits: f64,
+    interior_value_children: usize,
+    interior_value: FxHashMap<u32, Vec<f32>>,
     /// The range a backed-up value can take, for clamping the E6 value channel's virtual value: [0, 1]
     /// for the blend reward, [−(q + l), 1 + q + l] for the rank reward (hybrid H1).
     value_range: (f64, f64),
@@ -427,6 +432,9 @@ impl V12Search {
             interior_net_visits: net_options.as_ref().map_or(0.0, |n| n.interior_visits.max(0.0)),
             interior_net_blend: net_options.as_ref().map_or(0.0, |n| n.interior_blend.clamp(0.0, 1.0)),
             interior_net_temperature: net_options.as_ref().map_or(1.0, |n| n.interior_temperature),
+            interior_value_visits: net_options.as_ref().map_or(0.0, |n| n.interior_value_visits.max(0.0)),
+            interior_value_children: net_options.as_ref().map_or(0, |n| n.interior_value_children),
+            interior_value: FxHashMap::default(),
             net_options,
             net: None,
             net_edges: Vec::new(),
@@ -594,6 +602,7 @@ impl V12Search {
         self.apply_learned_prior(position, root_seat);
         self.net_edges.clear();
         self.net_value_delta.clear();
+        self.interior_value.clear();
         self.net_positions = 0;
         if self.net_options.is_some() {
             self.apply_net(position, root_seat);
@@ -1017,10 +1026,34 @@ impl V12Search {
             let n = &self.nodes[id as usize];
             (n.turn, n.moves.clone())
         };
-        let record = encode_request(position, mover, &[]);
+        let mut records = vec![encode_request(position, mover, &[])];
+        // H3a: the first K children in the node's current order, each settled as `iterate` would settle it.
+        let mut valued: Vec<(i32, usize)> = Vec::new(); // (move, child mover)
+        if self.interior_value_visits > 0.0 {
+            for &mv in moves.iter().take(self.interior_value_children) {
+                let mut p = position.clone();
+                p.force_turn(mover);
+                p.apply(mv);
+                settle(&mut p);
+                if !p.finished() {
+                    records.push(encode_request(&p, p.turn, &[]));
+                    valued.push((mv, p.turn));
+                }
+            }
+        }
+        let empty: &[i32] = &[];
+        let lists: Vec<&[i32]> = std::iter::once(&moves[..]).chain(std::iter::repeat(empty).take(valued.len())).collect();
         let client = self.net.as_mut().expect("native.net configured but not connected");
-        let outputs = client.evaluate_moves(&[record], &[&moves[..]]).unwrap_or_else(|e| panic!("{e}"));
-        self.net_positions += 1;
+        let outputs = client.evaluate_moves(&records, &lists).unwrap_or_else(|e| panic!("{e}"));
+        self.net_positions += records.len() as u32;
+        let utilities: Vec<(i32, f64)> = valued
+            .iter()
+            .zip(outputs.iter().skip(1))
+            .map(|(&(mv, child_mover), o)| {
+                let (margin, rank) = o.margin_rank(child_mover, mover);
+                (mv, if self.reward.is_some() { rank } else { (1.0 - self.rank_blend.clamp(0.0, 1.0)) * margin + self.rank_blend.clamp(0.0, 1.0) * rank })
+            })
+            .collect();
         let scores: Vec<f64> = outputs[0].logits.iter().map(|&l| l as f64).collect();
         let mut net = vec![0.0; scores.len()];
         softmax_priors(&scores, self.interior_net_temperature, &mut net);
@@ -1038,6 +1071,16 @@ impl V12Search {
             node.amaf = order.iter().map(|&i| node.amaf[i]).collect();
         }
         node.prior_max = node.priors.iter().copied().fold(0.0, f64::max);
+        if !utilities.is_empty() {
+            let mean = utilities.iter().map(|u| u.1).sum::<f64>() / utilities.len() as f64;
+            let mut deltas = vec![f32::NAN; node.moves.len()];
+            for (mv, u) in utilities {
+                if let Some(i) = node.moves.iter().position(|&m| m == mv) {
+                    deltas[i] = (u - mean) as f32;
+                }
+            }
+            self.interior_value.insert(id, deltas);
+        }
     }
 
     /// Hybrid H2b (`native.net.networkOnly`): every legal move of `seat` with the network's logit (the
@@ -1442,9 +1485,15 @@ impl V12Search {
         }
         let mut best_index = None;
         let mut best_score = f64::NEG_INFINITY;
+        // H3a: this interior node's re-centred child utilities, if its network call evaluated children (not under
+        // paranoid search, whose Q is the root seat's).
+        let iv = if id != self.root && !self.paranoid { self.interior_value.get(&id) } else { None };
+        let n_vi = self.interior_value_visits;
         for index in 0..limit {
             let child = node.children[index];
             let edge_visits = node.child_visits[index] as f64;
+            let iv_u = iv.and_then(|v| v.get(index).copied()).filter(|d| d.is_finite())
+                .map(|d| (mover_mean + d as f64).clamp(self.value_range.0, self.value_range.1));
             let q = if init_value {
                 let v = root_mean * self.init_ratio[index];
                 if child == NONE || self.nodes[child as usize].visits == 0.0 {
@@ -1461,6 +1510,20 @@ impl V12Search {
                     let c = &self.nodes[child as usize];
                     (c.values[self.root_seat] + n_v * u) / (c.visits + n_v)
                 }
+            } else if let Some(u) = iv_u {
+                // H3a: n_v virtual visits at the network's re-centred utility, alongside the interior
+                // initial value's n0 virtual visits and the child's real visits.
+                let (mut num, mut den) = (n_vi * u, n_vi);
+                if interior_init {
+                    num += n0_interior * mover_mean * (node.priors[index] / node.prior_max).sqrt();
+                    den += n0_interior;
+                }
+                if child != NONE && self.nodes[child as usize].visits > 0.0 {
+                    let c = &self.nodes[child as usize];
+                    num += if invert { c.visits - c.values[component] } else { c.values[component] };
+                    den += c.visits;
+                }
+                num / den
             } else if interior_init {
                 let v = mover_mean * (node.priors[index] / node.prior_max).sqrt();
                 if child == NONE || self.nodes[child as usize].visits == 0.0 {
@@ -1491,7 +1554,7 @@ impl V12Search {
                     child_n + n0_interior
                 } else {
                     child_n
-                };
+                } + if iv_u.is_some() && !init_value { n_vi } else { 0.0 };
                 let [sum, weight] = node.amaf[index];
                 let amaf_mean = sum / weight;
                 let amaf_q = if invert { 1.0 - amaf_mean } else { amaf_mean };

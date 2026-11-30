@@ -303,6 +303,92 @@ sharing the GPU, the network arms' in-match times include waits for the shared s
 model path. Check on development seeds 106,000,000–001 (2 seeds × 4 rotations, `blokee-match` against the
 tier's v5.3 control, CUDA for both): each named config plays the same games as its H2 config.
 
+**Run notes.** The prereg commit `e685060` was made before any H2b game; its push to GitHub was pending (this
+session's push was refused) and was done by the coordinator from the Mac on 2026-11-30 (`be2c53a`), with Paul's approval.
+
 **Seed blocks used by H2b:** 106,000,000–001, 106,010,000, 106,020,000, 106,030,000, 106,100,000–299,
 106,200,000–299, 106,300,000–299, 106,400,000–799, 106,500,000–799, 106,600,000–799 (all fresh; no earlier use of
 106,000,000+ found in the prereg files, the tracker, the benchmark doc or the scripts of any branch on 2026-11-30).
+
+## The hybrid queue after H2b (written 2026-11-30, before any of these stages' games)
+
+Approved by Paul on 2026-11-30 ("Let's run all of the next experiments on the PC, we can queue them after the other tiers
+are done"), and reordered the same day for his goal: **a pro model that beats Pentobi level 7 by a wide margin**, so that
+ultra can be expected at Pentobi's top level ("we need to focus on having a pro model that outperforms Pentobi by quite a
+lot"). Ultra itself is on hold (Paul: "with a strong pro model I am confident that that will translate to a good ultra
+model"). The queue (`engine-rs/scripts/hybrid-queue.sh`, branch `hybrid-h2b`) runs on the PC after H2b, stage by stage;
+`tmp/queue/SUMMARY.txt` shows each stage's state, the best pro so far and every benchmark score.
+
+**Common to every stage** (unless the stage says otherwise): the H2 protocol. Equal wall time by calibration on
+recorded positions (0.97–1.03 of the control's ms, one thread, 150 positions, `hq_tools.py calibrate`); smoke games on
+development seeds (not results); a screen of 300 seeds × 4 rotations against the tier's Pentobi level (pro: level 7,
+7 games at once; turbo: level 6, 12 at once), paired with the control on the same seeds and seats; an arm clears if the
+paired difference's 95% bootstrap lower bound is above 0; the cleared arm with the largest point estimate is confirmed
+on 800 fresh seeds; **pass** = paired lower bound above 0 and first-place upper bound ≥ 0. A passing pro arm becomes
+the **best pro** (`tmp/queue/best-pro.json`), is benchmarked (stage 2's protocol) and is the control of the next pro
+stage; it is a candidate only: **Paul names versions**, nothing is added to `engine-rs/configs`. New engine code is built
+and tested as steps between matches; no build, test or training runs during a calibration or a match.
+
+### Queue stage 1: pro blend arm (`pblend-chain.sh`)
+
+- **Arm P-R100I** = `v5.5e-pro` with `rootBlend` 1.0 (turbo preferred 1.0 in H2), the interior prior unchanged (T 1,024,
+  blend 0.5). **Control `v5.5e-pro`** (the bar; v5.5e-pro's own margin over `v5.3-pro` is H2's +2.09), calibrated against
+  v5.5e-pro's ms.
+- Seeds: smoke 106,700,000; screen **106,710,000–299** (level 7); confirmation **106,720,000–799**.
+
+### Queue stage 2: benchmark on the PC (`bench-chain.sh`)
+
+- The yardstick for "outperforms by quite a lot": `docs/BENCHMARK.md`'s break-even level (the level where the lone seat's
+  advantage crosses zero, interpolated linearly between two anchors; 95% interval from 2,000 bootstrap replicates
+  resampling seeds within each anchor), measured on the PC.
+- **Pro:** the best pro after stage 1, and `v5.5e-pro` if different, against levels **7** and **8** on fixed seeds:
+  L7 **106,900,000–099**, L8 **106,910,000–099** (100 seeds × 4 rotations each, the benchmark's minimum at high levels;
+  4 games at once at L8 for memory). The same fixed block benchmarks every later best pro (stages 3 and 4).
+- **Turbo:** `v5.5e-turbo` against levels 6 (**106,920,000–199**, 200 seeds) and 7 (**106,930,000–099**, 100 seeds), so
+  the step from turbo to pro is visible.
+- Not bracketed (positive at both anchors, or negative at both) is reported as such.
+
+### Queue stage 3: H3a, the network value at interior nodes (`h3a-chain.sh`), pro first
+
+- **Engine** (new, `native.net.interiorValueVisits` n_v, `interiorValueChildren` K = 8): at each interior network call
+  (the interior prior's T), the node's first K children in its order before the call are evaluated in the same batch;
+  each child's utility for the node's mover (the rank head under the rank reward, as in H1), re-centred on the
+  evaluated siblings, enters that edge's Q as n_v virtual visits next to the interior initial value's n0 and the
+  child's real visits (`Q = (W + n0·v + n_v·u') / (N + n0 + n_v)`, `u' = clamp(node mean + u − ū)` to the reward's range;
+  RAVE's count includes n_v). Not under paranoid search. Off by default.
+- **Engineering gates before any game** (stop the queue on failure): the `ort` build and `cargo test --release` in both
+  builds pass; identity: n_v 8 with K = 0 plays the control's games exactly (`blokee-match`, development seeds
+  106,800,200–201).
+- **Pro arms** (control = the best pro after stage 1): **PV8**, **PV32** (n_v 8 and 32, K 8). Seeds: smoke 106,800,000;
+  screen **106,820,000–299**; confirmation **106,840,000–799**.
+- **Turbo arms** (second; control `v5.5e-turbo`): **TV8**, **TV32** = v5.5e-turbo plus interior calls at T = 512 (H2's
+  turbo T) with interior prior blend 0 (only the value is added; H2's turbo interior prior did not beat R100) and n_v 8 /
+  32. Seeds: smoke 106,800,100; screen **106,810,000–299**; confirmation **106,830,000–799**.
+- **Asynchronous batching and multithreading (H3b) are not in this queue:** they need a parallel search, an evaluation
+  queue and WU-UCT accounting, none of which exists; `docs/HYBRID_HANDOFF.md` says what to build. Its pro motivation:
+  T = 512 measured 43.6 calls per move, above the synchronous budget, so a lower T needs batching.
+
+### Queue stage 4: H4, expert iteration aimed at pro (`h4-chain.sh`)
+
+- **Budget: at most 5 days of PC time** (projected ≈ 3 days; the summary states the hours used).
+- **Generations 1–3.** Self-play with the current network: 6,000 games of `v5.5e-turbo` (16 threads; seeds from
+  107,000,000 + 100,000·g) and 1,200 games of the best pro (10 threads, eager trees; seeds from 107,050,000 + 100,000·g),
+  record format v3. Retraining: warm start from the previous checkpoint (generation 1 from `h1-A.pt`), 15,000 steps, H1's
+  losses and validation rule, data = H1's caches plus every generation's self-play so far, whose **root visits train
+  head 1, the head the search uses** (pro-aimed choice: the prior imitates the stronger expert; Pentobi's moves stay in
+  that head's data). Export each generation's network.
+- **Scoring afterwards** (no per-generation gate): each generation's network inside the best pro config (same
+  `iterationScale`: the network's cost is unchanged), **G1, G2, G3**, against that config, 300 seeds **107,500,000–299** at
+  level 7; the best cleared generation is confirmed on **107,510,000–799**; a pass becomes the best pro and is benchmarked
+  (stage 2's fixed L7/L8 block, which also anchors it to `v5.5e-pro`; `v5.3-pro` is anchored through H2).
+
+### Queue stage 5: H5b (stops for session work)
+
+Not automated: its stub (`h5b-chain.sh`) stops the queue. It needs its own prereg and the engine's mix settings and Auto
+calibration (`docs/HYBRID_HANDOFF.md`).
+
+**Seed blocks of the queue:** 106,700,000, 106,710,000–299, 106,720,000–799, 106,800,000, 106,800,100, 106,800,200–201,
+106,810,000–299, 106,820,000–299, 106,830,000–799, 106,840,000–799, 106,900,000–099, 106,910,000–099, 106,920,000–199,
+106,930,000–099, 107,100,000–105,999, 107,150,000–151,199, 107,200,000–205,999, 107,250,000–251,199, 107,300,000–305,999,
+107,350,000–351,199, 107,500,000–299, 107,510,000–799 (all fresh; H2b uses 106,000,000–106,600,799).
+

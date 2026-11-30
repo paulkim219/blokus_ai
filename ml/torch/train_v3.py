@@ -131,6 +131,8 @@ def main() -> None:
     ap.add_argument("--selfplay", nargs="*", default=[])
     ap.add_argument("--teacher", nargs="*", default=[])
     ap.add_argument("--old", nargs="*", default=[])
+    ap.add_argument("--expert", nargs="*", default=[], help="H4: self-play caches whose root visits train head 1 (the head the search uses)")
+    ap.add_argument("--init", default=None, help="H4: warm start from this checkpoint (weights only; optimiser and EMA start fresh)")
     ap.add_argument("--old-share", type=float, default=0.25)
     ap.add_argument("--arm", default="resnet3-b8w96")
     ap.add_argument("--placements", default="ml/data/placements.json")
@@ -156,6 +158,7 @@ def main() -> None:
     amp = {"off": None, "bf16": torch.bfloat16, "fp16": torch.float16}[args.amp]
     tables = Tables(PolicyIndex(args.placements), dev)
     new = [Corpus(d, dev, os.path.basename(d.rstrip("/"))) for d in args.selfplay + args.teacher]
+    new += [Corpus(d, dev, os.path.basename(d.rstrip("/")) + "-expert", expert=True) for d in args.expert]
     old = [Corpus(d, dev, os.path.basename(d.rstrip("/"))) for d in args.old]
     train_rows = [c.indices(0) for c in new]
     old_rows = [np.arange(c.n_records) for c in old]
@@ -174,6 +177,9 @@ def main() -> None:
         print(f"{c.name} (old corpus, value/ownership only): {c.n_records} records, share {args.old_share}", flush=True)
 
     model = ARMS[args.arm]().to(dev)
+    if args.init:
+        model.load_state_dict(torch.load(args.init, map_location=dev)["state"])
+        print(f"warm start from {args.init}", flush=True)
     shadow = ARMS[args.arm]().to(dev)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
     ema = EMA(model, args.ema)
@@ -241,7 +247,7 @@ def main() -> None:
             os.replace(resume_path + ".tmp", resume_path)
             last = time.time()
     meta = {"arm": args.arm, "name": args.name, "steps": args.steps, "bestStep": best_step, "bestValLoss": best,
-            "selfplay": args.selfplay, "teacher": args.teacher, "old": args.old, "oldShare": args.old_share if old else 0.0,
+            "selfplay": args.selfplay, "teacher": args.teacher, "expert": args.expert, "init": args.init, "old": args.old, "oldShare": args.old_share if old else 0.0,
             "batch": args.batch, "lr": args.lr, "ema": args.ema, "amp": args.amp, "weights": WEIGHTS3,
             "parameters": parameter_count(model), "seconds": round(time.time() - started)}
     torch.save({"arm": args.arm, "state": best_state, "meta": meta}, os.path.join(args.out, f"{args.name}.pt"))

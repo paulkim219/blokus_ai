@@ -1,5 +1,8 @@
 # Hybrid line on the PC: runbook
 
+> **After a Windows reboot, relaunch the queue (one line, from `~/Blokee-hybrid` in WSL):**
+> `tmux new-session -d -s queue "bash engine-rs/scripts/hybrid-queue.sh; exec bash"` — status: `cat tmp/queue/SUMMARY.txt`.
+
 **Start with `docs/HYBRID_HANDOFF.md`** (current state, next steps, decision points, standing rules). This file
 is the operating detail.
 

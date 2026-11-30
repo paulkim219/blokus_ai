@@ -241,7 +241,8 @@ def legal_mask(t: Tables, planes: torch.Tensor, hand_bits: torch.Tensor) -> torc
 class Corpus:
     """One cache on the device (bitboards, targets) with the CSR policy entries."""
 
-    def __init__(self, directory: str, dev: torch.device, name: str) -> None:
+    def __init__(self, directory: str, dev: torch.device, name: str, expert: bool = False) -> None:
+        """`expert` (H4): the cache's search records train policy head 1 (the head the search uses) instead of head 0."""
         c = load(directory)
         self.name = name
         self.n_records = len(c["seat"])
@@ -270,7 +271,7 @@ class Corpus:
         self.has_policy = (c["pol_start"][1:] - c["pol_start"][:-1]) > 0
         # Which policy head a record trains: 0 search visits (≥ 2 legal moves), 1 teacher move (≥ 2), else none.
         multi = c["n"] >= 2
-        self.head = np.where(self.has_policy & multi & (c["source"] == SOURCE_SEARCH), 0,
+        self.head = np.where(self.has_policy & multi & (c["source"] == SOURCE_SEARCH), 1 if expert else 0,
                              np.where(self.has_policy & multi & (c["source"] == SOURCE_TEACHER), 1, -1)).astype(np.int64)
         self.record_split = self.split[self.game]
 

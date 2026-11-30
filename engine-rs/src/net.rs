@@ -62,6 +62,18 @@ pub struct NetOptions {
     /// legal move, and the move with the highest logit is played (`V12Search::network_move`).
     #[serde(default)]
     pub network_only: bool,
+    /// Hybrid H3a (network v3, with `interiorVisits`): at each interior network call, also evaluate the node's
+    /// first `interiorValueChildren` children (in the node's order before the call) in the same batch; each
+    /// child's utility for the node's mover, re-centred on the evaluated siblings, enters that edge's Q in
+    /// selection as `interiorValueVisits` virtual visits (`V12Search::select`). 0 (default): off.
+    #[serde(default)]
+    pub interior_value_visits: f64,
+    #[serde(default = "eight")]
+    pub interior_value_children: usize,
+}
+
+fn eight() -> usize {
+    8
 }
 
 fn half() -> f64 {

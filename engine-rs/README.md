@@ -291,6 +291,12 @@ holds every legal move:
   cap's window (the first floor(a + b·√N) moves in prior order) then holds the best moves by the
   blended prior. Needs `interiorFull` and `interiorNoWidening`; refused with `interiorCap.lazy` or
   `adaptive`. Each call counts as one network evaluation in `blokee-match`'s log.
+- **Network-only move** (`networkOnly`, hybrid H2b; v3 only): no tree search; each searched decision is one call over
+  every legal move and the highest logit is played (`Source::Network`). The opening shortcut and the packer stay.
+- **Interior value** (`interiorValueVisits` n_v, `interiorValueChildren` K = 8; hybrid H3a; v3 with `interiorVisits`):
+  each interior call also evaluates the node's first K children; their utilities for the node's mover (rank head under
+  the rank reward), re-centred on the evaluated siblings, enter those edges' Q as n_v virtual visits beside the interior
+  initial value (`Q = (W + n0·v + n_v·u') / (N + n0 + n_v)`). Not under paranoid search. Off by default.
 - **Rank reward.** `native.reward` "rank" is no longer refused with `native.net`. Under rank the
   search's values are in rank units (fraction of opponents beaten, plus zero-mean quality and length
   bonuses in [−1, 1] times their weights), so the value channel's utility is the network's rank head
