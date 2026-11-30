@@ -23,7 +23,8 @@ STAGES=(
   "ultra|engine-rs/scripts/ultra-chain.sh|tmp/ultra/SUMMARY.txt|ultra with the network (memory-guarded)"
 )
 log() { echo "$(date '+%F %T') $*" | tee -a $Q/queue.log; }
-summary() { # rewrite the top-level summary: one line per stage
+summary() { # rewrite the top-level summary: one line per stage (local variables: the main loop's must survive)
+  local s name script sum what state
   {
     echo "Hybrid queue on the PC, $(date '+%F %T'), branch $(git rev-parse --abbrev-ref HEAD) at $(git rev-parse --short HEAD)"
     echo "relaunch: tmux new-session -d -s queue \"bash engine-rs/scripts/hybrid-queue.sh; exec bash\""
