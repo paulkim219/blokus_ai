@@ -1,0 +1,15 @@
+{
+ "arm": "N-NO",
+ "device": "cuda",
+ "rounds": [
+  {
+   "round": 0,
+   "iterationScale": null,
+   "controlMs": 3.222,
+   "armMs": 1.8754116666666667,
+   "ratio": 0.5820644527208774,
+   "armNetEvalsPerSearched": 1.0
+  }
+ ],
+ "feasible": true
+}

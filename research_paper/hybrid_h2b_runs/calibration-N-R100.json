@@ -1,0 +1,68 @@
+{
+ "arm": "N-R100",
+ "device": "cuda",
+ "T": null,
+ "rounds": [
+  {
+   "round": 0,
+   "iterationScale": 0.363,
+   "controlMs": 3.2260116666666665,
+   "armMs": 4.988013333333333,
+   "ratio": 1.546185770148589,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 101.3372287145242,
+   "controlIterations": 104.56761268781302
+  },
+  {
+   "round": 1,
+   "iterationScale": 0.23477127199606523,
+   "controlMs": 3.1042283333333334,
+   "armMs": 3.8683050000000003,
+   "ratio": 1.2461406135824418,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 65.3322203672788,
+   "controlIterations": 104.56761268781302
+  },
+  {
+   "round": 2,
+   "iterationScale": 0.18839870030488604,
+   "controlMs": 3.1857433333333334,
+   "armMs": 3.7173249999999998,
+   "ratio": 1.1668626788305816,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 57.0,
+   "controlIterations": 104.56761268781302
+  },
+  {
+   "round": 3,
+   "iterationScale": 0.16145747372235555,
+   "controlMs": 3.2129033333333332,
+   "armMs": 3.4620283333333335,
+   "ratio": 1.07753890302748,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 48.0,
+   "controlIterations": 104.56761268781302
+  },
+  {
+   "round": 4,
+   "iterationScale": 0.14983911325031574,
+   "controlMs": 3.14963,
+   "armMs": 3.28483,
+   "ratio": 1.0429256769842805,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 45.0,
+   "controlIterations": 104.56761268781302
+  },
+  {
+   "round": 5,
+   "iterationScale": 0.14367189969240174,
+   "controlMs": 3.1892033333333334,
+   "armMs": 3.466715,
+   "ratio": 1.0870159841381495,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 43.0,
+   "controlIterations": 104.56761268781302
+  }
+ ],
+ "feasible": false
+}

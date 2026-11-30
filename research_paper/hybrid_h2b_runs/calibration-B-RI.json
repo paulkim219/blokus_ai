@@ -1,0 +1,28 @@
+{
+ "arm": "B-RI",
+ "device": "cpu",
+ "T": 512,
+ "rounds": [
+  {
+   "round": 0,
+   "iterationScale": 3.776,
+   "controlMs": 23.107273333333332,
+   "armMs": 27.64985,
+   "ratio": 1.1965864427679482,
+   "armNetEvalsPerSearched": 1.2637729549248748,
+   "armIterations": 916.873121869783,
+   "controlIterations": 947.3188647746243
+  },
+  {
+   "round": 1,
+   "iterationScale": 3.155643307528491,
+   "controlMs": 22.613464999999998,
+   "armMs": 22.98779,
+   "ratio": 1.0165531907648828,
+   "armNetEvalsPerSearched": 1.005008347245409,
+   "armIterations": 774.7395659432387,
+   "controlIterations": 947.3188647746243
+  }
+ ],
+ "feasible": true
+}

@@ -1,0 +1,58 @@
+{
+ "arm": "L-R100",
+ "device": "cuda",
+ "T": null,
+ "rounds": [
+  {
+   "round": 0,
+   "iterationScale": 0.647,
+   "controlMs": 5.164156666666667,
+   "armMs": 6.962058333333332,
+   "ratio": 1.34815010130728,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 174.6143572621035,
+   "controlIterations": 181.14190317195326
+  },
+  {
+   "round": 1,
+   "iterationScale": 0.4799168871274899,
+   "controlMs": 5.102799999999999,
+   "armMs": 5.779791666666667,
+   "ratio": 1.1326706252776255,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 132.86143572621035,
+   "controlIterations": 181.14190317195326
+  },
+  {
+   "round": 2,
+   "iterationScale": 0.4237038344751449,
+   "controlMs": 4.896276666666667,
+   "armMs": 5.255678333333334,
+   "ratio": 1.073403055246742,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 126.15859766277129,
+   "controlIterations": 181.14190317195326
+  },
+  {
+   "round": 3,
+   "iterationScale": 0.3947294843293963,
+   "controlMs": 5.093311666666667,
+   "armMs": 5.321036666666666,
+   "ratio": 1.0447105959547602,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 114.12353923205342,
+   "controlIterations": 181.14190317195326
+  },
+  {
+   "round": 4,
+   "iterationScale": 0.3778362025405259,
+   "controlMs": 5.010751666666667,
+   "armMs": 4.976328333333333,
+   "ratio": 0.9931301058956223,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 106.78297161936561,
+   "controlIterations": 181.14190317195326
+  }
+ ],
+ "feasible": true
+}

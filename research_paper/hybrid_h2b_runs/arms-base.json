@@ -1,0 +1,23 @@
+{
+ "tier": "base",
+ "T": 512,
+ "budget": 1,
+ "runnable": [
+  "B-R100",
+  "B-RI"
+ ],
+ "arms": {
+  "B-R100": {
+   "device": "cpu",
+   "run": true,
+   "iterationScale": 3.178171501753532,
+   "ratio": 1.0115441961708866
+  },
+  "B-RI": {
+   "device": "cpu",
+   "run": true,
+   "iterationScale": 3.155643307528491,
+   "ratio": 1.0165531907648828
+  }
+ }
+}

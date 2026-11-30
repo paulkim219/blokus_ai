@@ -1,0 +1,38 @@
+{
+ "arm": "B-R100",
+ "device": "cpu",
+ "T": null,
+ "rounds": [
+  {
+   "round": 0,
+   "iterationScale": 3.776,
+   "controlMs": 22.665511666666667,
+   "armMs": 25.914531666666665,
+   "ratio": 1.1433464219904734,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 916.5843071786311,
+   "controlIterations": 947.3188647746243
+  },
+  {
+   "round": 1,
+   "iterationScale": 3.302586099343618,
+   "controlMs": 22.14654,
+   "armMs": 23.013501666666667,
+   "ratio": 1.0391465965639177,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 806.4023372287145,
+   "controlIterations": 947.3188647746243
+  },
+  {
+   "round": 2,
+   "iterationScale": 3.178171501753532,
+   "controlMs": 21.19376666666667,
+   "armMs": 21.438431666666666,
+   "ratio": 1.0115441961708866,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 779.4056761268781,
+   "controlIterations": 947.3188647746243
+  }
+ ],
+ "feasible": true
+}

@@ -1,0 +1,96 @@
+{
+ "tier": "base",
+ "budget": 1,
+ "controlMs": 21.25179166666667,
+ "candidates": [
+  {
+   "T": 16,
+   "config": "tmp/h2b/dev/probe-base-T16.json",
+   "positions": 600,
+   "msMean": 457.4705316666667,
+   "iterationsMean": 921.2654424040066,
+   "netEvalsPerSearched": 28.89983305509182
+  },
+  {
+   "T": 32,
+   "config": "tmp/h2b/dev/probe-base-T32.json",
+   "positions": 600,
+   "msMean": 247.5746366666667,
+   "iterationsMean": 929.6627712854757,
+   "netEvalsPerSearched": 14.11686143572621
+  },
+  {
+   "T": 64,
+   "config": "tmp/h2b/dev/probe-base-T64.json",
+   "positions": 600,
+   "msMean": 128.11561833333334,
+   "iterationsMean": 921.3689482470785,
+   "netEvalsPerSearched": 7.081803005008347
+  },
+  {
+   "T": 128,
+   "config": "tmp/h2b/dev/probe-base-T128.json",
+   "positions": 600,
+   "msMean": 82.59111666666666,
+   "iterationsMean": 923.0701168614357,
+   "netEvalsPerSearched": 3.8881469115191987
+  },
+  {
+   "T": 256,
+   "config": "tmp/h2b/dev/probe-base-T256.json",
+   "positions": 600,
+   "msMean": 53.78985333333333,
+   "iterationsMean": 919.2988313856428,
+   "netEvalsPerSearched": 2.308848080133556
+  },
+  {
+   "T": 512,
+   "config": "tmp/h2b/dev/probe-base-T512.json",
+   "positions": 600,
+   "msMean": 39.31236166666667,
+   "iterationsMean": 917.4507512520868,
+   "netEvalsPerSearched": 1.2637729549248748
+  },
+  {
+   "T": 1024,
+   "config": "tmp/h2b/dev/probe-base-T1024.json",
+   "positions": 600,
+   "msMean": 35.717999999999996,
+   "iterationsMean": 917.1619365609349,
+   "netEvalsPerSearched": 0.998330550918197
+  },
+  {
+   "T": 2048,
+   "config": "tmp/h2b/dev/probe-base-T2048.json",
+   "positions": 600,
+   "msMean": 36.8532,
+   "iterationsMean": 917.1619365609349,
+   "netEvalsPerSearched": 0.9699499165275459
+  },
+  {
+   "T": 4096,
+   "config": "tmp/h2b/dev/probe-base-T4096.json",
+   "positions": 600,
+   "msMean": 36.947001666666665,
+   "iterationsMean": 917.1619365609349,
+   "netEvalsPerSearched": 0.9699499165275459
+  },
+  {
+   "T": 8192,
+   "config": "tmp/h2b/dev/probe-base-T8192.json",
+   "positions": 600,
+   "msMean": 35.53816166666667,
+   "iterationsMean": 917.1619365609349,
+   "netEvalsPerSearched": 0.9699499165275459
+  },
+  {
+   "T": 16384,
+   "config": "tmp/h2b/dev/probe-base-T16384.json",
+   "positions": 600,
+   "msMean": 40.984500000000004,
+   "iterationsMean": 917.1619365609349,
+   "netEvalsPerSearched": 0.9699499165275459
+  }
+ ],
+ "T": 512
+}

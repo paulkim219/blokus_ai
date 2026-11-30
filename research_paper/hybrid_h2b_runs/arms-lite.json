@@ -1,0 +1,26 @@
+{
+ "tier": "lite",
+ "T": null,
+ "budget": 0,
+ "runnable": [
+  "L-R100",
+  "L-NO"
+ ],
+ "arms": {
+  "L-RI": {
+   "run": false,
+   "reason": "interior calls not affordable (budget 0 calls per move at 4.97 ms control time)"
+  },
+  "L-R100": {
+   "device": "cuda",
+   "run": true,
+   "iterationScale": 0.3778362025405259,
+   "ratio": 0.9931301058956223
+  },
+  "L-NO": {
+   "device": "cuda",
+   "run": true,
+   "ratio": 0.3771996195179431
+  }
+ }
+}
