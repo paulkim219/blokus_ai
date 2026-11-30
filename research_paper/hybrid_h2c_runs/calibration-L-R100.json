@@ -1,0 +1,40 @@
+{
+ "arm": "L-R100",
+ "control": "engine-rs/configs/v5.3-lite.json",
+ "device": "cuda",
+ "rule": "secant/bisection, at most 10 rounds",
+ "rounds": [
+  {
+   "round": 0,
+   "iterationScale": 0.647,
+   "controlMs": 5.232535,
+   "armMs": 6.962196666666667,
+   "ratio": 1.330559024768428,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 174.6143572621035,
+   "controlIterations": 181.14190317195326
+  },
+  {
+   "round": 1,
+   "iterationScale": 0.48626178016612576,
+   "controlMs": 5.195331666666667,
+   "armMs": 5.88988,
+   "ratio": 1.1336870055456836,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 133.94991652754592,
+   "controlIterations": 181.14190317195326
+  },
+  {
+   "round": 2,
+   "iterationScale": 0.3771116258111696,
+   "controlMs": 4.998033333333334,
+   "armMs": 4.880653333333333,
+   "ratio": 0.9765147624732393,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 106.78297161936561,
+   "controlIterations": 181.14190317195326
+  }
+ ],
+ "feasible": true,
+ "converged": true
+}

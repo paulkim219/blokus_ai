@@ -1,0 +1,14 @@
+{
+ "tier": "nano",
+ "runnable": [
+  "N-R100"
+ ],
+ "arms": {
+  "N-R100": {
+   "device": "cuda",
+   "run": true,
+   "iterationScale": 0.12471774891356707,
+   "ratio": 0.9912397135677656
+  }
+ }
+}

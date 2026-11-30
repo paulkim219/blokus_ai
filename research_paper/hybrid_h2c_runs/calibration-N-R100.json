@@ -1,0 +1,60 @@
+{
+ "arm": "N-R100",
+ "control": "engine-rs/configs/v5.3-nano.json",
+ "device": "cuda",
+ "rule": "secant/bisection, at most 10 rounds",
+ "rounds": [
+  {
+   "round": 0,
+   "iterationScale": 0.363,
+   "controlMs": 3.2575399999999997,
+   "armMs": 5.00042,
+   "ratio": 1.5350295007889392,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 101.3372287145242,
+   "controlIterations": 104.56761268781302
+  },
+  {
+   "round": 1,
+   "iterationScale": 0.23647753988664946,
+   "controlMs": 3.364351666666667,
+   "armMs": 4.148173333333333,
+   "ratio": 1.232978518397056,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 65.7178631051753,
+   "controlIterations": 104.56761268781302
+  },
+  {
+   "round": 2,
+   "iterationScale": 0.1388880036178505,
+   "controlMs": 3.256928333333333,
+   "armMs": 3.4053933333333335,
+   "ratio": 1.0455843619524943,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 42.0,
+   "controlIterations": 104.56761268781302
+  },
+  {
+   "round": 3,
+   "iterationScale": 0.11514896698802342,
+   "controlMs": 3.351595,
+   "armMs": 3.2484266666666666,
+   "ratio": 0.9692181384286187,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 35.0,
+   "controlIterations": 104.56761268781302
+  },
+  {
+   "round": 4,
+   "iterationScale": 0.12471774891356707,
+   "controlMs": 3.3010716666666666,
+   "armMs": 3.2721533333333332,
+   "ratio": 0.9912397135677656,
+   "armNetEvalsPerSearched": 0.9699499165275459,
+   "armIterations": 37.0,
+   "controlIterations": 104.56761268781302
+  }
+ ],
+ "feasible": true,
+ "converged": true
+}

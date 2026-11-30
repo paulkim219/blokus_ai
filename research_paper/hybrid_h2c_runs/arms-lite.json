@@ -1,0 +1,14 @@
+{
+ "tier": "lite",
+ "runnable": [
+  "L-R100"
+ ],
+ "arms": {
+  "L-R100": {
+   "device": "cuda",
+   "run": true,
+   "iterationScale": 0.3771116258111696,
+   "ratio": 0.9765147624732393
+  }
+ }
+}
