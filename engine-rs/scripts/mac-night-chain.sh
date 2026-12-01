@@ -6,10 +6,12 @@
 set -u
 cd "$(git rev-parse --show-toplevel)"
 H=tmp/mac
-source engine-rs/scripts/hq_lib.sh
+[ -n "${ORT_DYLIB_PATH:-}" ] || { echo "set ORT_DYLIB_PATH"; exit 1; }
+MAC_ORT=$ORT_DYLIB_PATH
+source engine-rs/scripts/hq_lib.sh 2>/dev/null  # also sources the PC's Linux h0-env.sh, which resets ORT_DYLIB_PATH
+export ORT_DYLIB_PATH=$MAC_ORT
 P=$H/ort-venv/bin/python
 SMI=true
-[ -n "${ORT_DYLIB_PATH:-}" ] || { echo "set ORT_DYLIB_PATH"; exit 1; }
 log "chain start ($(git rev-parse --short HEAD)) on the Mac"
 pin_mac() {
   cp engine-rs/target-ort/release/blokee-pentobi engine-rs/target-ort/release/blokee-match \
