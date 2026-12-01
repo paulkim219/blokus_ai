@@ -50,5 +50,12 @@ for field in S-NO S-T; do for cfg in C-pblend PB-P-R100I; do
   [ -f $H/configs/PB-P-R100I.json ] || cp tmp/pblend/configs/P-R100I.json $H/configs/PB-P-R100I.json
   step $field-$cfg spar $field pblend $cfg 3
 done; done
-step report $P engine-rs/scripts/sparring_report.py
+report() {
+  $P engine-rs/scripts/sparring_report.py || return 1
+  mkdir -p research_paper/sparring_runs && cp $H/report.md $H/report.json $H/chain.log $H/games/*.meta.json research_paper/sparring_runs/ &&
+  git add research_paper/sparring_runs && git commit -q -m "Sparring benchmark validation results (generated on the PC by sparring-chain.sh; not pushed)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+}
+step report report
 log "sparring DONE"
