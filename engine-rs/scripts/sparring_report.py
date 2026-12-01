@@ -75,10 +75,19 @@ def main() -> None:
             grp = [r for r in rr if r["control"] == ctl]
             if len(grp) > 1:
                 order &= [r["arm"] for r in sorted(grp, key=lambda r: r["pentobi"])] == [r["arm"] for r in sorted(grp, key=lambda r: r[field]["diff"])]
+        # Descriptive (not a criterion): the sparring intervals' half-width against the Pentobi gaps between arms that
+        # share a control, i.e. whether the order rule could be met at this number of seeds.
+        half = [(r[field]["diffCI"][1] - r[field]["diffCI"][0]) / 2 for r in rr]
+        gaps = []
+        for ctl in {r["control"] for r in rr}:
+            ps = sorted(r["pentobi"] for r in rr if r["control"] == ctl)
+            gaps += [b - a for a, b in zip(ps, ps[1:])]
         metas = [json.load(open(f"{H}/games/{f}")) for f in os.listdir(f"{H}/games") if f.startswith(field) and f.endswith(".meta.json")]
         gph = sum(m["games"] for m in metas) / max(1, sum(m["seconds"] * m["threads"] for m in metas)) * 3600
         out["fields"][field] = {"arms": len(rr), "spearman": rho, "signMatch": signs, "orderMatch": order,
                                 "pass": rho >= 0.7 and signs and order, "gamesPerHourPerThread": gph,
+                                "ciHalfWidthMean": float(np.mean(half)), "ciHalfWidthRange": [float(min(half)), float(max(half))],
+                                "pentobiGapsWithinControl": [float(g) for g in sorted(gaps)],
                                 "maxRssMBPerProcess": max(m["maxRssKB"] for m in metas) / 1024 if metas else None,
                                 "gamesPerHourPerThreadByTier": {t: sum(m["games"] for m in metas if m["tier"] == t) / max(1, sum(m["seconds"] * m["threads"] for m in metas if m["tier"] == t)) * 3600
                                                                 for t in sorted({m["tier"] for m in metas})}}
@@ -91,6 +100,12 @@ def main() -> None:
     for k, v in out["fields"].items():
         md.append(f"| {k} | {v['arms']} | {v['spearman']:.2f} | {v['signMatch']} | {v['orderMatch']} | {'**pass**' if v['pass'] else '**fail**'} | "
                   f"{v['gamesPerHourPerThread']:.0f} | {v['maxRssMBPerProcess']:.0f} |")
+    md.append("")
+    for k, v in out["fields"].items():
+        g = v["pentobiGapsWithinControl"]
+        md.append(f"Descriptive, {k}: sparring 95% CI half-width per arm {v['ciHalfWidthMean']:.2f} on average "
+                  f"({v['ciHalfWidthRange'][0]:.2f}-{v['ciHalfWidthRange'][1]:.2f}); Pentobi differences between neighbouring arms "
+                  f"within a control: {', '.join(f'{x:.2f}' for x in g) if g else 'none'}" + (f" (median {np.median(g):.2f})." if g else "."))
     open(f"{H}/report.md", "w").write("\n".join(md) + "\n")
     print("\n".join(md))
 
