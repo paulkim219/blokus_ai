@@ -1,0 +1,17 @@
+{
+ "arm": "P-R100I",
+ "control": "tmp/pblend/configs/control.json",
+ "rounds": [
+  {
+   "round": 0,
+   "iterationScale": 208.80240440096225,
+   "controlMs": 1423.9450333333334,
+   "armMs": 1405.7674266666668,
+   "ratio": 0.987234334021929,
+   "armNetEvalsPerSearched": 21.711409395973153,
+   "armIterations": 44676.523489932886,
+   "controlIterations": 44767.58389261745
+  }
+ ],
+ "converged": true
+}
