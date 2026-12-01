@@ -419,3 +419,37 @@ right after H2b and before the queue's pro stages (`engine-rs/scripts/h2c-chain.
   no use of 107,600,000+ in the prereg files, the tracker, the benchmark doc or the scripts on 2026-11-30).
 - Time: about 1 h, plus about 1 h per confirmation.
 
+
+## Mac night runs M1 and M2 (in force; written 2026-11-30 22:35 CT, before any M1 or M2 game)
+
+Approved by Paul on 2026-11-30 ("Yes, start both on the Mac"). They run on the Mac (Apple M4 Pro, 10 performance cores,
+48 GB) while the PC runs the queue, so as to finish by about 08:00 CT on 2026-12-01. **The network runs on the Mac's CPU**
+(ONNX Runtime 1.31.1, CPU provider, `"device": "cpu"`, one intra-op thread), since the Mac has no CUDA. The CPU provider
+passed H1's parity check on the PC; moves can still differ from CUDA in rare near-ties, so Mac results are reported as
+Mac runs and are not pooled with PC games. Pentobi 31.0 (the same version as the PC), book on, one process per seat.
+Script: `engine-rs/scripts/mac-night-chain.sh`; raw output in `tmp/mac/` on the Mac.
+
+### M1: the screen of the canvas's experiment 1 (interior blend 1.0 at pro)
+
+- **Arm P-IB100** = `v5.5e-pro` with `interiorBlend` 1.0 (the network's softmax replaces the interior prior at nodes
+  that reach 1,024 visits; root blend 0.5, everything else unchanged). **Control `v5.5e-pro`**. Both on the Mac's CPU.
+- **Equal time:** `hq_tools.py calibrate` on the Mac (idle, one thread, 150 recorded positions, band 0.97–1.03 of the
+  control's ms). The blend changes no network-call count, so a first-round ratio inside the band is expected.
+- **Screen:** smoke 108,000,000 (1 seed, not a result); **300 seeds 108,010,000–299** × 4 rotations against Pentobi
+  level 7, paired with the control on the same seeds and seats, 10 games at once. The arm **clears** if the paired
+  difference's 95% bootstrap lower bound (2,000 seed resamples) is above 0.
+- **Confirmation:** not on the Mac. A cleared arm is confirmed on the PC (CUDA) on **800 fresh seeds 108,020,000–799**
+  under the H2 rule (paired lower bound > 0 and first-place upper bound ≥ 0), with the best pro at that time as control.
+  If the best pro is then P-R100I (stage 1), P-IB100 is rebased onto it (interiorBlend 1.0 on P-R100I) and re-calibrated
+  on the idle PC first. A cleared or null screen is reported as such; a pass is a candidate only, Paul names versions.
+
+### M2: the `v5.5e-turbo` half of queue stage 2 (the benchmark)
+
+- `v5.5e-turbo` (device set to cpu, one thread; nothing else changed) against Pentobi levels **6** (106,920,000–199,
+  200 seeds) and **7** (106,930,000–099, 100 seeds), × 4 rotations, the seeds stage 2 fixed; 12 games at once at L6,
+  10 at L7. Break-even level and interval as in `docs/BENCHMARK.md`. Reported as the Mac run of the turbo benchmark. The
+  PC's stage 2 then benchmarks pro only, unless Paul asks for the turbo half on the PC as well.
+
+**Seed blocks:** 108,000,000, 108,010,000–299, 108,020,000–799 (fresh: no use of 108,000,000+ in the prereg files, the
+scripts or the benchmark doc on 2026-11-30); M2 reuses stage 2's fixed blocks by design. Reserved for the Mac:
+108,000,000–108,099,999.
