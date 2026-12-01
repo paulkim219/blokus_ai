@@ -19,8 +19,15 @@ step() {
   if "$@" >> $S/$name.log 2>&1; then touch $S/$name.done; log "step $name: done in $(( ($(date +%s) - t0) / 60 )) min"
   else fail $name; fi
 }
+# Games at once, scaled by tmp/queue/thread-scale ("<num> <den>", e.g. "10 7" after WSL memory went 15 -> 24 GB;
+# Paul, 2026-11-30). Results do not depend on it: Blokee plays fixed iterations and Pentobi fixed levels. Absent: unchanged.
+scaled_threads() {
+  local t=$1 f=tmp/queue/thread-scale
+  [ -f $f ] || { echo $t; return; }
+  read num den < $f; t=$(( (t * num + den - 1) / den )); [ $t -gt 14 ] && t=14; echo $t
+}
 play() {
-  local phase=$1 tier=$2 cfg=$3 seeds=$4 base=$5 level=$6 threads=$7
+  local phase=$1 tier=$2 cfg=$3 seeds=$4 base=$5 level=$6 threads=$(scaled_threads $7)
   local out=$G/$phase-$tier-$cfg
   $SMI --query-gpu=power.draw,utilization.gpu --format=csv,noheader -l 5 >> $out.gpu.csv 2>/dev/null &
   local smi=$!
@@ -32,7 +39,7 @@ play() {
   [ $rc -eq 0 ] && [ "$(wc -l < $out.jsonl)" -eq $((seeds * 4)) ]
 }
 bench_play() { # <label> <config.json> <level> <seeds> <seed-base> <threads>  -> $G/bench-<label>-L<level>.*
-  local label=$1 conf=$2 level=$3 seeds=$4 base=$5 threads=$6
+  local label=$1 conf=$2 level=$3 seeds=$4 base=$5 threads=$(scaled_threads $6)
   local out=$G/bench-$label-L$level
   $H/bin/blokee-pentobi --blokee $conf --blokee-name $label --pentobi $PENTOBI --book $BOOK --mode one-blokee \
     --gtp-processes per-seat --level $level --budget 300 --threads $threads --seeds $seeds --seed-base $base \
