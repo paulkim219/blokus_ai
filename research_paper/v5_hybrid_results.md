@@ -571,6 +571,23 @@ some sorts".
   read-out below.
 - Current best lineup: `v5.3-nano`, `v5.3-lite`, `v5.3`, `v5.5e-turbo`, `v5.5e-pro`, `v5.2-ultra` (`docs/V5_TRACKER.md`).
 
+## Naming: v5.5e, the base tier (2026-12-01)
+
+Paul, on 2026-12-01: "you can name the base just v5.5e".
+
+- `engine-rs/configs/v5.5e.json` is a byte copy of `tmp/h2b/configs/B-RI.json` (H2b's base arm: `v5.3` + the v5.5e
+  network as root prior, blend 1.0, and interior prior, T 512, blend 0.5; CPU provider, one thread; `iterationScale`
+  3.1556). It already uses the committed model `engine-rs/models/v5.5e-net.fp32.onnx`, so no field changed.
+- **Evidence:** the H2b confirmation against `v5.3` at Pentobi level 5, on 800 fresh seeds: paired Δ **+5.20
+  [+4.67, +5.72]**, first-place Δ +13.7 pp. **Equal time holds on both machines:** 0.97–1.03 in the PC calibration,
+  and in a one-game-at-a-time check on the Mac (prereg M3) 12.19 ms/move against `v5.3`'s 12.67.
+- **Nano and lite candidates (N-R100, L-R100): not named.** On the Mac's CPU, one game at a time, they take 4.14 and
+  4.84 ms/move, against 1.41 and 2.36 for `v5.3-nano` and `v5.3-lite` (2.9x and 2.1x). On the Mac they are therefore
+  not at the nano and lite tiers' time. Paul chose (2026-12-01) to treat them as stronger models at their real time per
+  move. The M3 benchmark reports their break-even level together with that time. Any name is still Paul's call.
+- Not in the app's version list (the app runs the TS engine; stage H5).
+- Current best lineup: `v5.3-nano`, `v5.3-lite`, `v5.5e`, `v5.5e-turbo`, `v5.5e-pro`, `v5.2-ultra`.
+
 ## H2b: the network at nano, lite and base
 
 <!-- H2B:AUTO:BEGIN -->
