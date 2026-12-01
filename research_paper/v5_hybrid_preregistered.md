@@ -453,3 +453,24 @@ Script: `engine-rs/scripts/mac-night-chain.sh`; raw output in `tmp/mac/` on the 
 **Seed blocks:** 108,000,000, 108,010,000–299, 108,020,000–799 (fresh: no use of 108,000,000+ in the prereg files, the
 scripts or the benchmark doc on 2026-11-30); M2 reuses stage 2's fixed blocks by design. Reserved for the Mac:
 108,000,000–108,099,999.
+
+## Mac benchmark M3: break-even levels of the nano, lite and base candidates (in force; written 2026-12-01, before any M3 game)
+
+Approved by Paul on 2026-12-01 ("Yes, run the benchmark on the Mac"). `docs/BENCHMARK.md`'s break-even level for the
+three confirmed lower-tier candidates, which have no name yet (Paul names them): **N-R100** (H2c nano), **L-R100**
+(H2c lite; the same iteration count as H2b's L-R100) and **B-RI** (H2b base). Their configs are copied unchanged from
+the PC's `tmp/h2c/configs/` and `tmp/h2b/configs/`, except that the evaluator runs on the Mac's CPU (`"device": "cpu"`,
+one intra-op thread). The setup is the same as M1/M2 (ONNX Runtime 1.31.1, Pentobi 31.0, book on, one process per seat).
+Script: `engine-rs/scripts/mac-bench-m3.sh`; raw output in `tmp/bench/<name>/` on the Mac.
+
+- **Anchors:** nano levels 3, 4 and 5; lite levels 4, 5 and 6; base levels 5, 6 and 7. If the advantage is still
+  positive at the highest anchor, the next level up is added; if it is negative at the lowest, the next level down. This
+  repeats until the score is bracketed or level 1 or 9 is reached.
+- **Seeds:** 200 per anchor, and 100 at levels 6 and above (`docs/BENCHMARK.md`). Each level uses seed-base + 10,000 ×
+  level, with seed-bases nano **108,200,000**, lite **108,300,000** and base **108,400,000**. 10 games at once. The
+  score and its interval are as in `docs/BENCHMARK.md`, read with `v53_report.py`.
+- **Timing check (descriptive, not a gate):** one seed (108,090,000; 4 games) per candidate and per v5.3 control at the
+  tier's own level, one game at a time on the idle Mac. Report ms/move on own moves 5+, against the tier's Pentobi
+  ms/move in `docs/BENCHMARK.md`.
+- **Seed blocks:** 108,090,000 and 108,200,000–108,490,099. Fresh: no use of 108,100,000+ in the prereg files, the
+  scripts or the benchmark doc, on the Mac or the PC, on 2026-12-01. Reserved for the Mac: 108,000,000–108,499,999.
