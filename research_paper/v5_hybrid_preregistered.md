@@ -419,3 +419,30 @@ right after H2b and before the queue's pro stages (`engine-rs/scripts/h2c-chain.
   no use of 107,600,000+ in the prereg files, the tracker, the benchmark doc or the scripts on 2026-11-30).
 - Time: about 1 h, plus about 1 h per confirmation.
 
+
+## Sparring benchmark validation (in force; written 2026-11-30 before any sparring game)
+
+Approved by Paul on 2026-11-30. Question: can a fast "sparring" field of Blokee opponents replace Pentobi in screens
+(Pentobi then kept for confirmations and the L7/L8 benchmark)? Screens spend most of their time in the three Pentobi
+seats. Runs beside the queue on spare capacity (`engine-rs/scripts/sparring-chain.sh`, tmux `spar`, not a queue stage):
+at most 4 threads (3 for pro configs), and a run starts only while at least 6 GB are available; results do not depend
+on load (fixed iterations).
+
+- **Fields:** **S-NO**, three seats of `N-NO` (`tmp/h2b/configs/N-NO.json`: network-only, CUDA); **S-T**, three seats of
+  `v5.5e-turbo`. The tested config is the lone seat (`blokee-match`: the challenger rotates through the four seats; it
+  already supports one challenger against three copies of a fixed config, so no engine change and no new identity test).
+- **Arms** (every arm with a Pentobi paired difference; Pentobi Δ = its **screen**'s paired difference, 300 seeds), each
+  paired against its own tier's control in the same field on the same seeds and seats: H2 T-R50, T-R100, T-RI (control
+  `v5.3-turbo`); H2 P-R50, P-RI (`v5.3-pro`, eager); H2b N-NO and H2c N-R100 (`v5.3-nano`); H2b L-R100, L-NO and H2c
+  L-R100 (`v5.3-lite`); H2b B-R100, B-RI (`v5.3`); and pblend P-R100I (`v5.5e-pro`), added once its Pentobi screen is
+  read. 13 arms, 6 controls.
+- **Seeds:** 100 seeds × 4 rotations per config, one fresh block per tier, shared by the tier's arms and its control,
+  the same in both fields: turbo **107,700,000–099**, pro **107,710,000–099**, nano **107,720,000–099**, lite
+  **107,730,000–099**, base **107,740,000–099**, pblend **107,750,000–099** (no use of 107,700,000+ found on 2026-11-30).
+- **Statistic:** the paired difference arm − control (per seed, mean over its rotations; mean over seeds; 95% bootstrap
+  over seeds, 2,000 resamples, seed 0), `sparring_report.py`.
+- **Criterion, per field** (a field that fails is not used): Spearman rank correlation of Pentobi Δ vs sparring Δ across
+  the arms **≥ 0.7**; **and** the sign matches on every arm whose Pentobi 95% interval excludes 0; **and** arms sharing a
+  control are ordered the same as by Pentobi (for example the pro arms, P-R50 < P-RI). Reported separately for S-NO and S-T.
+- **Throughput:** games per hour per thread (overall and per tier) and peak memory per process, per field.
+- Results: `tmp/spar/report.md` and `.json`; committed locally on the PC, not pushed (the coordinator pushes).
