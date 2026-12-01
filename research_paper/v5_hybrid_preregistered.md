@@ -501,3 +501,36 @@ Script: `engine-rs/scripts/mac-bench-m3.sh`; raw output in `tmp/bench/<name>/` o
   ms/move in `docs/BENCHMARK.md`.
 - **Seed blocks:** 108,090,000 and 108,200,000–108,490,099. Fresh: no use of 108,100,000+ in the prereg files, the
   scripts or the benchmark doc, on the Mac or the PC, on 2026-12-01. Reserved for the Mac: 108,000,000–108,499,999.
+
+## Mac screen M4: three pro arms against one shared v5.5e-pro control (in force; written 2026-12-01 14:00 CT, before any M4 game)
+
+Approved by Paul on 2026-12-01 ("Let's run the one multi-arm pro screen"). It runs on the Mac with the network on the CPU
+provider, as in M1–M3 (ONNX Runtime 1.31.1, one intra-op thread, Pentobi 31.0, book on, one process per seat). Script:
+`engine-rs/scripts/mac-m4-chain.sh`; raw output in `tmp/mac-m4/` on the Mac. Mac results are not pooled with PC games.
+
+- **Control:** `v5.5e-pro` (device cpu).
+- **Arms**, each `v5.5e-pro` with one change:
+  - **P-RIB:** `rootBlend` 1.0 *and* `interiorBlend` 1.0. These are the two changes that each came out positive
+    without clearing (pblend P-R100I +0.83 [−0.04, +1.65] on the PC; M1 P-IB100 +0.60 [−0.18, +1.38] on the Mac).
+  - **P-T512:** `interiorVisits` 512 instead of 1,024, so more interior nodes get a network call.
+  - **P-OPEN:** the canvas's experiment 2. New option `native.net.networkOpeningMaxOwnMove` = 3: on own moves 0–2 the
+    network's top legal move (teacher head, one call) replaces the opening shortcut; later moves are unchanged.
+    Identity check, done on 2026-12-01 at 13:50: with the option at 0 the engine plays the control's games move for move
+    (seed 108,590,000, 4 games vs L1), and with 3 the first own moves change. The cargo tests pass.
+- **Equal time:** P-RIB and P-T512 are calibrated with `hq_tools.py calibrate` on the idle Mac (one thread, 150 recorded
+  positions, own moves 3+, band 0.97–1.03, at most 6 rounds; an arm that does not converge is not run). P-OPEN keeps
+  the control's `iterationScale`: it changes only own moves 0–2, which the calibration positions do not contain. Its
+  opening cost (one network call instead of the shortcut) is reported descriptively, as whole-game time per seat.
+- **Screen:** smoke games at 108,500,000 (1 seed per arm, not results); **300 seeds 108,510,000–299** × 4 rotations
+  against Pentobi level 7, all four configs on the same seeds and seats, 10 games at once. An arm **clears** if its
+  paired difference against the control has a 95% bootstrap lower bound (2,000 seed resamples) above 0. There is no
+  multiplicity correction, as in H2's multi-arm screens; this is said in the read-out. Of the cleared arms, the one
+  with the largest point estimate is selected.
+- **Confirmation** of the selected arm on **800 fresh seeds 108,520,000–799** against the control, with the H2 rule:
+  paired lower bound > 0 and first-place upper bound ≥ 0. It starts on the Mac automatically after the screen and is
+  stopped at **07:00 CT on 2026-12-02** (Paul's window for the Mac). It is resumable and finished later, on the Mac or
+  on the PC (CUDA, with a fresh idle calibration), as Paul decides. It is read only when all 800 seeds are complete.
+  A pass is a candidate; Paul names versions.
+- **Seed blocks:** 108,500,000, 108,510,000–299, 108,520,000–799, and 108,590,000 (identity). Fresh: no use of
+  108,500,000+ in the prereg files, the scripts or the benchmark doc on 2026-12-01. They lie in the Mac's reserved
+  block, which now extends to 108,000,000–108,599,999.

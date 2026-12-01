@@ -62,6 +62,11 @@ pub struct NetOptions {
     /// legal move, and the move with the highest logit is played (`V12Search::network_move`).
     #[serde(default)]
     pub network_only: bool,
+    /// Mac M4 arm P-OPEN (network v3 only): on the seat's own moves below this (0, 1 and 2 for 3), play the
+    /// network's top legal move (one call, as `networkOnly`) in place of the opening shortcut; later moves
+    /// search as configured. 0 (default): off.
+    #[serde(default)]
+    pub network_opening_max_own_move: f64,
     /// Hybrid H3a (network v3, with `interiorVisits`): at each interior network call, also evaluate the node's
     /// first `interiorValueChildren` children (in the node's order before the call) in the same batch; each
     /// child's utility for the node's mover, re-centred on the evaluated siblings, enters that edge's Q in

@@ -688,6 +688,8 @@ impl BitboardParams {
         // RAVE and the priorLog rule (it adds counts to the root's Q that neither is defined against).
         let net_v3 = native.and_then(|n| n.net.as_ref()).is_some_and(|n| n.v3());
         reject(native.and_then(|n| n.net.as_ref()).is_some_and(|n| n.network_only && !n.v3()), "native.net.networkOnly needs a v3 network");
+        reject(native.and_then(|n| n.net.as_ref()).is_some_and(|n| n.network_opening_max_own_move > 0.0 && !n.v3()),
+            "native.net.networkOpeningMaxOwnMove needs a v3 network");
         reject(
             native.and_then(|n| n.net.as_ref()).is_some_and(|n| n.interior_value_visits > 0.0 && !(n.interior_visits > 0.0 && n.v3())),
             "native.net.interiorValueVisits needs a v3 network with interiorVisits",

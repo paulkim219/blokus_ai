@@ -114,6 +114,18 @@ impl Engine {
         let shape = shape_at(s.iteration_shape.as_deref(), own_moves);
         let scaled = f64::max(1.0, jsmath::round(budget as f64 * s.iteration_scale * shape)) as u32;
 
+        // Mac M4 (P-OPEN): the network's top move on the first own moves, before the opening shortcut.
+        let net_opening = params.native.as_ref().and_then(|n| n.net.as_ref()).map_or(0.0, |n| n.network_opening_max_own_move);
+        if net_opening > 0.0 && (own_moves as f64) < net_opening {
+            let (ranked, calls) = self.search.network_move(position, seat);
+            if !ranked.is_empty() {
+                stats.source = Source::Network;
+                stats.net_evaluations += calls;
+                let n = ranked.len() as i32;
+                return ranked.into_iter().enumerate().map(|(i, (mv, logit))| Ranked { mv, visits: n - i as i32, value: logit as f64 }).collect();
+            }
+        }
+
         let heuristic_max = s.opening_heuristic_max_own_move.unwrap_or(0.0);
         if heuristic_max > 0.0 && (own_moves as f64) < heuristic_max {
             let selected = self.heuristic_opening_moves(position, seat, phase, 3);
