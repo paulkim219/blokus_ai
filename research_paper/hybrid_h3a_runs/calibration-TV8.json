@@ -1,0 +1,37 @@
+{
+ "arm": "TV8",
+ "control": "tmp/h3a/configs/control-turbo.json",
+ "rounds": [
+  {
+   "round": 0,
+   "iterationScale": 24.31636306792701,
+   "controlMs": 165.56706666666668,
+   "armMs": 218.4954,
+   "ratio": 1.319679114928653,
+   "armNetEvalsPerSearched": 42.26845637583892,
+   "armIterations": 5512.5503355704695,
+   "controlIterations": 5501.832214765101
+  },
+  {
+   "round": 1,
+   "iterationScale": 18.4259664283932,
+   "controlMs": 168.66991333333334,
+   "armMs": 178.72633333333334,
+   "ratio": 1.0596218958156813,
+   "armNetEvalsPerSearched": 33.369127516778526,
+   "armIterations": 4217.557046979866,
+   "controlIterations": 5501.832214765101
+  },
+  {
+   "round": 2,
+   "iterationScale": 17.38918995648836,
+   "controlMs": 162.81644666666668,
+   "armMs": 158.9924,
+   "ratio": 0.976513142591205,
+   "armNetEvalsPerSearched": 31.449664429530202,
+   "armIterations": 3983.489932885906,
+   "controlIterations": 5501.832214765101
+  }
+ ],
+ "converged": true
+}

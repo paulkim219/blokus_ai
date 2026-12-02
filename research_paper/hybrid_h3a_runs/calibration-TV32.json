@@ -1,0 +1,37 @@
+{
+ "arm": "TV32",
+ "control": "tmp/h3a/configs/control-turbo.json",
+ "rounds": [
+  {
+   "round": 0,
+   "iterationScale": 24.31636306792701,
+   "controlMs": 160.91528666666667,
+   "armMs": 219.87394,
+   "ratio": 1.3663956020254633,
+   "armNetEvalsPerSearched": 42.006711409395976,
+   "armIterations": 5543.046979865771,
+   "controlIterations": 5501.832214765101
+  },
+  {
+   "round": 1,
+   "iterationScale": 17.795990437821878,
+   "controlMs": 159.50208666666668,
+   "armMs": 165.64795333333333,
+   "ratio": 1.0385315753235913,
+   "armNetEvalsPerSearched": 30.892617449664428,
+   "armIterations": 4051.442953020134,
+   "controlIterations": 5501.832214765101
+  },
+  {
+   "round": 2,
+   "iterationScale": 17.135723997873544,
+   "controlMs": 163.90327333333332,
+   "armMs": 166.14978666666667,
+   "ratio": 1.013706335984911,
+   "armNetEvalsPerSearched": 29.758389261744966,
+   "armIterations": 3902.993288590604,
+   "controlIterations": 5501.832214765101
+  }
+ ],
+ "converged": true
+}

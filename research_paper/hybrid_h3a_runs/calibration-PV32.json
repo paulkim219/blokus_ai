@@ -1,0 +1,27 @@
+{
+ "arm": "PV32",
+ "control": "tmp/h3a/configs/control-pro.json",
+ "rounds": [
+  {
+   "round": 0,
+   "iterationScale": 208.80240440096225,
+   "controlMs": 1509.1248733333334,
+   "armMs": 1694.2453600000001,
+   "ratio": 1.1226674412023805,
+   "armNetEvalsPerSearched": 180.65771812080536,
+   "armIterations": 45218.161073825504,
+   "controlIterations": 44767.58389261745
+  },
+  {
+   "round": 1,
+   "iterationScale": 185.98776159156643,
+   "controlMs": 1473.2488733333334,
+   "armMs": 1484.1585066666667,
+   "ratio": 1.0074051530130474,
+   "armNetEvalsPerSearched": 161.86577181208054,
+   "armIterations": 40464.5100671141,
+   "controlIterations": 44767.58389261745
+  }
+ ],
+ "converged": true
+}
