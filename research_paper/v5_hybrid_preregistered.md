@@ -534,3 +534,32 @@ provider, as in M1–M3 (ONNX Runtime 1.31.1, one intra-op thread, Pentobi 31.0,
 - **Seed blocks:** 108,500,000, 108,510,000–299, 108,520,000–799, and 108,590,000 (identity). Fresh: no use of
   108,500,000+ in the prereg files, the scripts or the benchmark doc on 2026-12-01. They lie in the Mac's reserved
   block, which now extends to 108,000,000–108,599,999.
+
+## Mac screen M5: H4's networks at turbo and base (in force; written 2026-12-02 15:00 CT, before any M5 game)
+
+Approved by Paul on 2026-12-02 ("we can run M5"). It runs on the Mac with the network on the CPU provider, as in M1–M4
+(ONNX Runtime 1.31.1, one intra-op thread, Pentobi 31.0, book on, one process per seat). Script:
+`engine-rs/scripts/mac-m5-chain.sh`; raw output in `tmp/mac-m5/` on the Mac. It is separate from H4, which scores the
+same networks at pro on the PC; M5 changes nothing in H4.
+
+- **Networks:** H4's generation networks, copied from the PC's `tmp/h4/onnx/` (fp32, `resnet3-b8w96`, the same
+  architecture and size as `v5.5e-net`), SHA-256 G1 `9832b94c…d490e`, G2 `ceefd7e3…477fc`, G3 `c16ad5b5…c0379`
+  (full hashes in the script, checked before any game).
+- **Arms:** at each tier, the tier's config with only `native.net.evaluator.model` replaced (**G1, G2, G3**). Head,
+  blends, `interiorVisits` and `iterationScale` are unchanged. Equal time holds by construction (same network cost
+  per call, same search), the rule H4 uses at pro; no calibration is run.
+- **Turbo:** control `v5.5e-turbo` (device cpu). Screen **300 seeds 108,540,000–299** × 4 rotations against Pentobi
+  level 6, 12 games at once.
+- **Base:** control `v5.5e` (device cpu). Screen **300 seeds 108,550,000–299** × 4 rotations against Pentobi level 5,
+  12 games at once.
+- **Smoke:** 1 seed (108,530,000) per arm and tier, not results.
+- **Rule (each tier separately):** an arm **clears** if its paired difference against the tier's control has a 95%
+  bootstrap lower bound (2,000 seed resamples) above 0. No multiplicity correction (three arms per tier, as in H2's
+  multi-arm screens); this is said in the read-out. Of the cleared arms, the one with the largest point estimate is
+  selected and confirmed on the Mac on **800 fresh seeds** (turbo **108,560,000–799** at L6, base **108,570,000–799**
+  at L5), pass = paired lower bound > 0 and first-place upper bound ≥ 0. A pass is a candidate for that tier; Paul
+  names versions. Nulls are reported as nulls.
+- **Seed blocks:** 108,530,000, 108,540,000–299, 108,550,000–299, 108,560,000–799, 108,570,000–799. Fresh: no use of
+  108,530,000–108,579,999 in the prereg files, the scripts or the benchmark doc on 2026-12-02. They lie in the Mac's
+  reserved block 108,000,000–108,599,999.
+
