@@ -804,3 +804,21 @@ saved no time.
 **Reading across the pro tier so far (all at equal time, vs `v5.5e-pro`):** P-R100I +0.82 [-0.04, +1.65], P-IB100 +0.60
 [-0.18, +1.38], P-RIB +0.17, PV8 +0.05, PV32 -0.01, P-T512 -0.35, P-OPEN -2.71. No prior, blend or interior-value
 setting has cleared; the two blend arms lean positive but neither clears alone.
+
+### M5: H4's networks G1–G3 at turbo (L6) and base (L5), 300 seeds each (2026-12-02)
+
+Each tier's config with only the network file replaced (same architecture and cost; no calibration, as preregistered).
+Turbo seeds 108,540,000–299, base 108,550,000–299; 12 games at once on the Mac's CPU.
+
+| Tier | Arm | Control adv. | Arm adv. | Paired Δ [95% CI] | First Δ [95% CI] | ms/move control / arm | Cleared |
+|---|---|---|---|---|---|---|---|
+| turbo | G1 | +3.30 [+2.64, +3.99] | +3.29 | -0.01 [-0.86, +0.84] | +0.8 pp [-1.8, +3.5] | 96 / 93 | no |
+| turbo | G2 | +3.30 | +2.92 | -0.39 [-1.21, +0.42] | -0.4 pp [-3.3, +2.3] | 96 / 92 | no |
+| turbo | G3 | +3.30 | +3.62 | +0.32 [-0.53, +1.17] | +1.3 pp [-1.7, +4.3] | 96 / 93 | no |
+| base | G1 | +6.28 [+5.55, +6.99] | +5.91 | -0.37 [-1.21, +0.49] | -1.4 pp [-4.5, +1.9] | 19 / 18 | no |
+| base | G2 | +6.28 | +5.85 | -0.43 [-1.27, +0.54] | -3.8 pp [-7.0, -0.7] | 19 / 18 | no |
+| base | G3 | +6.28 | +6.08 | -0.19 [-1.05, +0.69] | -0.9 pp [-3.9, +2.2] | 19 / 18 | no |
+
+Null at both tiers: no generation clears, so no confirmation ran (three arms per tier, no multiplicity correction).
+The networks' better fit in training (teacher top-1 0.456 → 0.523 from G1 to G3) did not show up as playing strength
+at turbo or base. H4's own scoring at pro (on the PC) is separate and still running.
