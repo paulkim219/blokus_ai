@@ -753,3 +753,54 @@ Selected for confirmation: none (null for this tier; no confirmation).
 
 
 <!-- H3A:AUTO:END -->
+
+## Mac runs M1–M4 (2026-12-01; network on the Mac's CPU, ONNX Runtime 1.31.1, one thread)
+
+Preregistered in `research_paper/v5_hybrid_preregistered.md` ("Mac night runs M1 and M2", "Mac benchmark M3", "Mac
+screen M4"). The Mac plays the same protocol as the PC: one Blokee seat against three Pentobi 31.0 seats (one GTP process
+per seat), book on, budget 300, 4 seat rotations, paired bootstrap with 2,000 resamples.
+
+**Correction to queue stage 2:** the `v5.5e-turbo` half of the benchmark above (L6 and L7) was played on the Mac (M2),
+then copied to the PC's stage 2 (`tmp/mac/handoff-m2.sh`); only the `v5.5e-pro` half was played on the PC.
+
+### M1: P-IB100 (v5.5e-pro with interiorBlend 1.0) vs v5.5e-pro, 300 seeds at L7
+
+| Arm | Control adv. | Arm adv. | Paired Δ [95% CI] | First Δ [95% CI] | Cleared |
+|---|---|---|---|---|---|
+| P-IB100 | -0.10 [-0.78, +0.61] | +0.50 [-0.21, +1.18] | **+0.60 [-0.18, +1.38]** | +3.7 pp [+1.4, +6.1] | no |
+
+Null by the screen rule (paired lower bound not above 0). First-place share rose; that is descriptive only.
+
+### M3: benchmark of the nano, lite and base candidates
+
+Equal-time check on the idle Mac (one game at a time): N-R100 4.14 ms/move against `v5.3-nano`'s 1.41 (2.9x), L-R100
+4.84 against `v5.3-lite`'s 2.36 (2.1x), B-RI (`v5.5e`) 12.19 against `v5.3`'s 12.67 (equal). Paul chose (2026-12-01) to
+treat N-R100 and L-R100 as stronger models at their real time per move. ms/move below is under benchmark load.
+
+| Engine | ms/move (own 4+, loaded) | Advantage vs anchors (level: adv [95% CI]) | Break-even level [95% CI] |
+|---|---:|---|---:|
+| N-R100 | 13.3 | L3 +8.47 [+7.62, +9.28]; L4 +3.91 [+3.11, +4.72]; L5 +0.75 [-0.00, +1.51]; L6 -3.11 [-4.29, -1.89] | **5.19** [4.99, 5.36] |
+| L-R100 | 11.6 | L4 +6.09 [+5.38, +6.82]; L5 +2.32 [+1.56, +3.12]; L6 -1.06 [-2.25, +0.07] | **5.69** [5.48, 5.94] |
+| `v5.5e` (B-RI) | 16.7 | L5 +5.35 [+4.61, +6.11]; L6 -0.36 [-1.46, +0.78]; L7 -5.40 [-6.62, -4.11] | **5.94** [5.78, 6.12] |
+
+For reference, `v5.3` (base tier) scored 5.16.
+
+### M4: three pro arms vs v5.5e-pro, 300 seeds at L7 (108,510,000–299)
+
+Equal time (idle calibration, 150 positions): P-RIB ratio 1.007 (round 0); P-T512 1.063 at the control's scale, then
+0.994 at `iterationScale` 196.398 (round 1). P-OPEN keeps the control's scale (opening-only change, as preregistered).
+
+| Arm | Change | Control adv. | Arm adv. | Paired Δ [95% CI] | First place control / arm | First Δ [95% CI] | ms/move control / arm | Cleared |
+|---|---|---|---|---|---|---|---|---|
+| P-T512 | interiorVisits 512 | +1.46 [+0.72, +2.15] | +1.11 [+0.42, +1.81] | -0.35 [-1.10, +0.43] | 0.231 / 0.227 | -0.4 pp [-3.1, +2.4] | 834 / 902 | no |
+| P-RIB | rootBlend 1.0 + interiorBlend 1.0 | +1.46 [+0.72, +2.15] | +1.63 [+0.90, +2.34] | +0.17 [-0.65, +0.95] | 0.231 / 0.231 | -0.1 pp [-2.7, +2.5] | 834 / 876 | no |
+| P-OPEN | network plays own moves 1–3 | +1.46 [+0.72, +2.15] | -1.25 [-1.95, -0.51] | **-2.71 [-3.75, -1.60]** | 0.231 / 0.188 | -4.3 pp [-7.1, -1.3] | 834 / 837 | no |
+
+Selected for confirmation: none (null; no confirmation). P-OPEN is significantly worse. Descriptive timing: Blokee's
+whole-game time per seat was 14.2 s (control) and 13.7 s (P-OPEN); the control already spends about 0 s on its first
+three own moves (book and opening shortcut), so the network's opening replaced a free opening policy with a worse one and
+saved no time.
+
+**Reading across the pro tier so far (all at equal time, vs `v5.5e-pro`):** P-R100I +0.82 [-0.04, +1.65], P-IB100 +0.60
+[-0.18, +1.38], P-RIB +0.17, PV8 +0.05, PV32 -0.01, P-T512 -0.35, P-OPEN -2.71. No prior, blend or interior-value
+setting has cleared; the two blend arms lean positive but neither clears alone.
