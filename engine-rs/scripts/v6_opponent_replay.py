@@ -34,6 +34,8 @@ def arguments():
     parser.add_argument("--transfer", action="store_true", help="run the frozen observer against three held-out synthetic policies (128 seed blocks)")
     parser.add_argument("--population", action="store_true",
                         help="add a generic planner with the correct mixture to --transfer")
+    parser.add_argument("--family", action="store_true",
+                        help="add the Bayesian history planner over the correct held-out family; implies --lineup")
     parser.add_argument("--lineup", action="store_true",
                         help="add the lineup-aware planner (actual types, permuted seats); implies --population")
     parser.add_argument("--followup", action="store_true", help="run the nested-budget, nomination and Bayesian history experiment")
@@ -48,6 +50,8 @@ def arguments():
     parser.add_argument("--evaluation", type=positive, help="fresh paired scoring samples (default 64)")
     parser.add_argument("--out", type=Path, help="new or matching result directory, resumed by complete seed")
     args = parser.parse_args()
+    if args.family:
+        args.lineup = True
     if args.lineup:
         args.population = True
     if args.population and not args.transfer:
@@ -81,7 +85,7 @@ def arguments():
     label = mode + ("-homogeneous" if args.homogeneous else "")
     family = "v6-replay-followup" if args.followup else "v6-replay"
     if args.transfer:
-        family = ("v6-replay-lineup" if args.lineup else
+        family = ("v6-replay-family" if args.family else "v6-replay-lineup" if args.lineup else
                   "v6-replay-population" if args.population else "v6-replay-transfer")
         label = "smoke" if args.smoke else "screen"
     args.out = (args.out or ROOT / "tmp" / family / label).resolve()
@@ -151,7 +155,7 @@ def run(args, binary):
         protocol.update(protocol=2, low_planning=args.low_planning, nomination_samples=args.nomination_samples,
                         max_outside_candidates=8)
     if args.transfer:
-        extra.append(3 if args.lineup else 2 if args.population else 1)
+        extra.append(4 if args.family else 3 if args.lineup else 2 if args.population else 1)
         protocol.update(protocol=3, league="n11-held-out-v1", primary="observable_history_own")
         check = followup.validate_transfer
         if args.population:
@@ -162,6 +166,10 @@ def run(args, binary):
             protocol.update(protocol=5, primary="oracle_vs_lineup_own",
                             lineup="actual-types-balanced-seat-permutations")
             check = followup.validate_lineup
+        if args.family:
+            protocol.update(protocol=6, primary="family_history_vs_population_own",
+                            family="bayesian-over-held-out-profiles")
+            check = followup.validate_family
     manifest = args.out / "manifest.json"
     if manifest.exists():
         if json.loads(manifest.read_text()) != protocol:

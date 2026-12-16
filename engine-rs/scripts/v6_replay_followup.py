@@ -77,6 +77,12 @@ def pairs(row, budget):
             ("lineup_vs_population", "lineup", "population"),
             ("lineup_vs_generic", "lineup", "generic"),
         ])
+    if "family_history" in picks:
+        comparisons.extend([
+            ("family_history_vs_population", "family_history", "population"),
+            ("oracle_vs_family_history", "oracle", "family_history"),
+            ("family_history_vs_lineup", "family_history", "lineup"),
+        ])
     for label, arm, control in comparisons:
         for scope in ("base", "own", "pool"):
             k, v = comparison(f"{label}_{scope}", picks[arm][scope], picks[control][scope])
@@ -107,7 +113,7 @@ def aggregate(by_seed):
 
 def summarize(blocks, low, high):
     rows = [r for block in blocks for r in block]
-    arms = ARMS + tuple(a for a in ("population", "lineup") if a in rows[0]["planning"])
+    arms = ARMS + tuple(a for a in ("population", "lineup", "family_history") if a in rows[0]["planning"])
     summary = {"seed_blocks": len(blocks), "scheduled_decisions": len(rows),
                "decisions_with_outside_candidates": sum(bool(r["proposal_candidates"]) for r in rows),
                "different_nominee_from_generic": {
@@ -153,6 +159,19 @@ def validate_lineup(rows, seed, homogeneous):
             raise ValueError(f"lineup/oracle identity failed for seed {seed}, hero {row['hero']}")
 
 
+def validate_family(rows, seed, homogeneous):
+    validate_transfer(rows, seed, homogeneous, ARMS + ("population", "lineup", "family_history"))
+    for row in rows:
+        for p in row["family_posterior"]:
+            if len(p) != 3 or any(not 0 <= x <= 1 for x in p) or not math.isclose(sum(p), 1.0):
+                raise ValueError(f"invalid family posterior for seed {seed}")
+        if not math.isfinite(row["family_log_likelihood_gain_sum"]):
+            raise ValueError(f"invalid family prediction gain for seed {seed}")
+    for row in rows:
+        if identical_opponents(row) and not lineup_matches_oracle(row):
+            raise ValueError(f"lineup/oracle identity failed for seed {seed}, hero {row['hero']}")
+
+
 def validate_population(rows, seed, homogeneous):
     validate_transfer(rows, seed, homogeneous, ARMS + ("population",))
 
@@ -173,7 +192,13 @@ def transfer_readout(blocks, result, high, primary="observable_history_own"):
     rows = [r for block in blocks for r in block]
     actions = sum(r["observed_actions_after_warmup"] for r in rows)
     gain = sum(r["history_log_likelihood_gain_sum"] for r in rows)
-    return {"primary_comparison": primary,
+    extra = {}
+    if "family_log_likelihood_gain_sum" in rows[0]:
+        fa = sum(r["family_observed_actions_after_warmup"] for r in rows)
+        extra["family_prediction_gain_nats_per_action"] = (
+            sum(r["family_log_likelihood_gain_sum"] for r in rows) / fa if fa else None)
+        extra["family_scored_prefix_actions"] = fa
+    return {**extra, "primary_comparison": primary,
             "primary_planning_samples": high,
             "primary": result["budgets"][str(high)][primary],
             "scored_prefix_actions": actions,

@@ -1,7 +1,7 @@
 //! Separate random streams for nomination, nested-budget choice and held-out scoring.
 use super::*;
 
-const ARMS: [&str; 7] = [
+const ARMS: [&str; 8] = [
     "generic",
     "generic_repeat",
     "oracle",
@@ -9,6 +9,7 @@ const ARMS: [&str; 7] = [
     "wrong_history",
     "population",
     "lineup",
+    "family_history",
 ];
 /// The six assignments of three opponent policies to three opponent seats.
 const PERMUTATIONS: [[usize; 3]; 6] = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
@@ -22,6 +23,18 @@ fn infer(
     prefix: &[i32],
     hero: usize,
     homogeneous: bool,
+) -> (Beliefs, f64, usize) {
+    infer_over(league, prefix, hero, homogeneous, 1)
+}
+
+/// Bayesian seat posteriors over the three models starting at `first` (1: the original styles; 4: the held-out
+/// family). Returns the posteriors, the summed log-likelihood gain over the uniform mixture, and the count.
+fn infer_over(
+    league: &mut League,
+    prefix: &[i32],
+    hero: usize,
+    homogeneous: bool,
+    first: usize,
 ) -> (Beliefs, f64, usize) {
     let mut history_gain = 0.0;
     let mut observed = 0;
@@ -42,7 +55,7 @@ fn infer(
             let context = PriorContext::new(&board.board, seat, &recent_placements(&prefix[..t]));
             let mut generic_likelihood = 0.0;
             for (k, weight) in belief[seat].iter_mut().enumerate() {
-                league.models[k + 1].score(&context, legal, &mut league.scores[..count]);
+                league.models[k + first].score(&context, legal, &mut league.scores[..count]);
                 softmax_priors(
                     &league.scores[..count],
                     1.0,
@@ -134,7 +147,7 @@ impl Trial<'_> {
                 };
                 // Draw one independent policy per seat for the entire continuation.
                 // Use the same uniform as generic, mapped to the held-out family.
-                if ARMS[arm] == "population" {
+                if ARMS[arm] == "population" || ARMS[arm] == "family_history" {
                     profiles[seat] += PROFILES.len() - 1;
                 }
             }
@@ -199,19 +212,26 @@ pub(super) fn replay(
         let seat = (hero + offset) % 4;
         wrong[seat] = history[(hero + 1 + offset % 3) % 4];
     }
+    let (family, family_gain, family_predictions) = if settings.family {
+        infer_over(league, &prefix, hero, settings.homogeneous, PROFILES.len())
+    } else {
+        (generic, 0.0, 0)
+    };
     let trial = Trial {
         root: &root,
         prefix: &prefix,
         seed,
         actual,
-        beliefs: [generic, generic, generic, history, wrong, generic, generic],
+        beliefs: [generic, generic, generic, history, wrong, generic, generic, family],
     };
-    let arms = if settings.lineup {
+    let arms = if settings.family {
         &ARMS[..]
-    } else if settings.population {
+    } else if settings.lineup {
         &ARMS[..ARMS.len() - 1]
-    } else {
+    } else if settings.population {
         &ARMS[..ARMS.len() - 2]
+    } else {
+        &ARMS[..ARMS.len() - 3]
     };
     let tail = tail_moves.as_slice();
     let mut nominees = Vec::new();
@@ -254,6 +274,11 @@ pub(super) fn replay(
     if settings.transfer {
         row["observed_actions_after_warmup"] = json!(predictions);
         row["history_log_likelihood_gain_sum"] = json!(prediction_gain);
+    }
+    if settings.family {
+        row["family_posterior"] = json!(family);
+        row["family_observed_actions_after_warmup"] = json!(family_predictions);
+        row["family_log_likelihood_gain_sum"] = json!(family_gain);
     }
     row
 }
