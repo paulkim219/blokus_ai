@@ -118,3 +118,22 @@ This remains a synthetic-league diagnostic: it does not estimate strength agains
 Run: `python3 engine-rs/scripts/v6_opponent_replay.py --transfer --lineup --workers N` (continuity; output `tmp/v6-replay-lineup/screen`), then the same with `--seed-base 149000000 --seeds 512 --out tmp/v6-replay-lineup/fresh`.
 
 **Result (2026-12-15):** primary +0.053 [+0.028, +0.081] on the fresh run, so per-player adaptation; composition adds +0.004 [−0.025, +0.031]. [Protocol-5 results](../research_paper/v6_opponent_replay_lineup_mac/README.md)
+
+## Can a game's history identify the seats, given the right family? (protocol 6, preregistered 2026-12-16)
+
+Written and committed before any protocol-6 replay. Protocol 5 found that knowing which opponent sits where is worth +0.053 [+0.028, +0.081] per decision over the correct population prior, and that the table's composition alone adds nothing. The frozen observer cannot recover that, but it models the wrong family (denial, frontier, center). This protocol asks the next question: with the *correct* family, does the public history before a decision identify the seats well enough to capture the oracle's advantage?
+
+**New planner, `family_history`.** The same Bayesian update as `history` (the acting seat's posterior multiplied by the probability each candidate policy gave the chosen placement among all legal ones; passes carry no evidence), but over the three held-out policies, starting uniform, which is the true population. Its continuations draw each opponent's policy from its posterior with the same uniform draw the `population` planner uses (which equals `population` when the posterior is uniform). It nominates its own outside move. This planner is privileged: it knows the held-out family, so it is an upper bound for an observer that must learn the family. Everything else (seven existing planners, candidates, streams, budgets, scoring) is unchanged.
+
+**Run.** 512 fresh seed blocks, 150,000,000–150,000,511 (2,048 decisions), 32 and 128 planning draws, 64 scoring draws, as in protocol 5.
+
+**Primary:** `family_history_vs_population_own` at 128 draws, with a 95% seed-block bootstrap interval. **Secondary:** `oracle_vs_family_history_own` at 128 (the gap history leaves), and the per-action log-likelihood gain of the family posterior over the uniform family predictor on observed opponent moves (`family_prediction_gain_nats_per_action`, same warm-up rule as `history_prediction_gain_nats_per_action`). Everything else is descriptive.
+
+**Decision rule.**
+- Primary lower bound > 0 → a game's history can identify seats when the family is right → next, an observer that learns the family (from earlier games or a policy embedding) and is scored against this planner.
+- Primary interval includes 0 and secondary lower bound > 0 → the history before a midgame decision is too short to identify seats even with the right family → per-player adaptation needs memory across games (the same opponent in several games), or is not viable within one game.
+- Both include 0 → inconclusive; report the blocks needed for +0.03 at 80% power.
+
+**Checks:** posteriors are valid probability vectors; the six protocol-4 planners and `lineup` keep their paired streams (they share random draws with the new planner by construction).
+
+Run: `python3 engine-rs/scripts/v6_opponent_replay.py --transfer --family --workers N --seed-base 150000000 --seeds 512 --out tmp/v6-replay-family/fresh`.
