@@ -271,9 +271,17 @@ fn main() {
             done.insert((v["seed"].as_u64().unwrap() as u32, v["seat"].as_str().unwrap().to_string()));
         }
     }
+    // M4B: `--only <file>` (lines "<seed> <colour>") plays only those of the seeds' games.
+    let only: Option<HashSet<(u32, String)>> = argv.iter().position(|a| a == "--only").and_then(|i| argv.get(i + 1)).map(|p| {
+        std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{p}: {e}")).lines().filter(|l| !l.trim().is_empty()).map(|l| {
+            let mut it = l.split_whitespace();
+            (it.next().unwrap().parse().unwrap(), it.next().unwrap().to_string())
+        }).collect()
+    });
     let assignments: Vec<(u32, usize)> = (0..seeds)
         .flat_map(|i| (0..slots).map(move |seat| (seed_base + i, seat)))
         .filter(|(seed, seat)| !done.contains(&(*seed, slot_name(*seat))))
+        .filter(|(seed, seat)| only.as_ref().is_none_or(|o| o.contains(&(*seed, slot_name(*seat)))))
         .collect();
     eprintln!(
         "{label}: {mode}, {} at level {}, {} of {} games to play ({} already in {out}), {threads} threads, budget {budget}",

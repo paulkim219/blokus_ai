@@ -8,7 +8,7 @@ use crate::jsmath;
 use crate::ordering::{MoveOrderer, sort_by_score};
 use crate::packer::solve_sealed_region;
 use crate::placements::*;
-use crate::position::{Position, new_move_buffer};
+use crate::position::{Position, SEAT_COUNT, new_move_buffer};
 use crate::rng::Rng;
 use crate::rollout_policy::RolloutPolicy;
 use crate::search::V12Search;
@@ -56,6 +56,63 @@ pub struct Engine {
     /// Iterations of the last decision if it was a tree search (its tree is still in `search`);
     /// None after an opening, packer or empty decision. Read only by diagnostics.
     last_tree: Option<u32>,
+}
+
+/// M4B: what the next-seat blocking rule saw and chose for one ranked root list (best first).
+#[derive(Clone, Debug, Default)]
+pub struct BlockDecision {
+    /// Index into the ranked list to promote; None keeps the leader.
+    pub switch_to: Option<usize>,
+    /// Next seat's legal placements before the move.
+    pub next_before: usize,
+    /// Per examined move (rank 0..4): (move, visits, piece size, own legal after, next legal after, block pp, eligible).
+    pub examined: Vec<(i32, i32, i32, usize, usize, f64, bool)>,
+}
+
+/// M4B rule (preregistered): among ranks 2-4 with visits >= ratio x the leader's, same piece size and at least
+/// the leader's own legal placements afterwards, take the one removing the largest share of the next seat's
+/// legal placements (ties: more visits, then better rank); switch if it beats the leader by >= minGainPp.
+/// Pure: works on a copy of the board and uses no random numbers.
+pub fn next_seat_block_pick(position: &Position, seat: usize, ranked: &[(i32, i32)], rule: &crate::config::NextSeatBlock) -> BlockDecision {
+    let mut decision = BlockDecision::default();
+    if ranked.len() < 2 {
+        return decision;
+    }
+    let table = placements();
+    let next = (seat + 1) % SEAT_COUNT;
+    let mut buf = new_move_buffer();
+    let next_before = position.generate_moves(next, &mut buf, usize::MAX);
+    decision.next_before = next_before;
+    if next_before == 0 {
+        return decision;
+    }
+    let (leader_mv, leader_visits) = ranked[0];
+    let measure = |mv: i32, buf: &mut Vec<i32>| {
+        let mut after = position.clone();
+        after.apply(mv);
+        let own = after.generate_moves(seat, buf, usize::MAX);
+        let nxt = after.generate_moves(next, buf, usize::MAX);
+        (own, nxt, 100.0 * (next_before - nxt) as f64 / next_before as f64)
+    };
+    let (leader_own, leader_next, leader_block) = measure(leader_mv, &mut buf);
+    let leader_size = table.size[leader_mv as usize] as i32;
+    decision.examined.push((leader_mv, leader_visits, leader_size, leader_own, leader_next, leader_block, false));
+    let mut best: Option<(usize, f64, i32)> = None;
+    for (i, &(mv, visits)) in ranked.iter().enumerate().take(4).skip(1) {
+        let size = table.size[mv as usize] as i32;
+        let (own, nxt, block) = measure(mv, &mut buf);
+        let eligible = f64::from(visits) >= rule.visit_ratio * f64::from(leader_visits) && size == leader_size && own >= leader_own;
+        decision.examined.push((mv, visits, size, own, nxt, block, eligible));
+        if eligible && best.is_none_or(|(_, b, v)| block > b || (block == b && visits > v)) {
+            best = Some((i, block, visits));
+        }
+    }
+    if let Some((i, block, _)) = best {
+        if block - leader_block >= rule.min_gain_pp {
+            decision.switch_to = Some(i);
+        }
+    }
+    decision
 }
 
 impl Engine {
@@ -193,6 +250,16 @@ impl Engine {
         {
             let promoted = ranked.remove(offset);
             ranked.insert(0, promoted);
+        }
+
+        if let Some(rule) = s.next_seat_block {
+            if (own_moves + 1) as f64 == rule.own_move {
+                let moves: Vec<(i32, i32)> = ranked.iter().map(|r| (r.mv, r.visits)).collect();
+                if let Some(pick) = next_seat_block_pick(position, seat, &moves, &rule).switch_to {
+                    let promoted = ranked.remove(pick);
+                    ranked.insert(0, promoted);
+                }
+            }
         }
 
         let scale = s.sigmoid_scale;

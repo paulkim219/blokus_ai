@@ -42,3 +42,7 @@ Blokee plays fixed iterations and Pentobi plays fixed levels with per-seat seeds
 **Deadline.** Work stops at 08:30 CT on 2026-12-16. If F is incomplete, the read-out uses completed seeds only (all four rotations probed and, where switched, replayed). It is labelled *interim*, not a decision, and the run is resumable.
 
 This is a single-tier screen at L7. A pass justifies an 800-seed confirmation on fresh seeds and a check that the switched move does not merely hand points to the other two opponents. It is not a promotion.
+
+## Frozen variant (2026-12-16 00:12 CT, before any arm game)
+
+Probe of all 3,600 development games (D): the search reproduced the recorded fourth move in **3,600 of 3,600** games, and the engine's rule agrees with the read-out's Python copy on every game. Switch rates: r = 0.5, g = 2.0 switched **206 (5.7%)**, below the 10% floor; r = 0.3, g = 1.0 switched 436 (12.1%); r = 0.7, g = 3.0 switched 87 (2.4%). By the rule above, the **frozen variant is r = 0.3, g = 1.0**. Rule cost: at most 2.1 ms against a median move-four search of 2,915 ms (under 0.1%), so this is equal time. Arm config: control plus `search.nextSeatBlock = {ownMove: 4, visitRatio: 0.3, minGainPp: 1.0}`. Probe records: `tmp/m4b/probe/D-probe.jsonl` (archived with the results).

@@ -95,6 +95,18 @@ impl<T> PerPhase<T> {
     }
 }
 
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct NextSeatBlock {
+    /// 1-based own move the rule applies to (4: the fourth own move).
+    pub own_move: f64,
+    /// Candidates are ranks 2-4 with real root visits >= visitRatio x the leader's.
+    pub visit_ratio: f64,
+    /// Switch only if the candidate removes at least this many more percentage points of the next seat's
+    /// legal placements than the leader.
+    pub min_gain_pp: f64,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SearchParams {
@@ -180,6 +192,11 @@ pub struct SearchParams {
     pub opening_rank_offset_max_own_move: Option<f64>,
     #[serde(default)]
     pub opening_rank_offset_min_own_move: Option<f64>,
+    /// M4B (research_paper/v5_move4_block_preregistered.md): on the seat's `ownMove`-th own move, after a
+    /// tree search, promote a near-equal same-size candidate that removes more of the next seat's legal
+    /// placements without costing own placements. Absent: off (engine unchanged).
+    #[serde(default)]
+    pub next_seat_block: Option<NextSeatBlock>,
     #[serde(default)]
     pub opening_heuristic_max_own_move: Option<f64>,
     #[serde(default)]
