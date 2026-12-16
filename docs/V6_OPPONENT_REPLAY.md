@@ -320,3 +320,11 @@ Pentobi plays its first moves from a book shared by all levels. Those decisions 
 - **Fail:** any of the three lower bounds ≤ 0. Identification of real opponents is not shown. Next, the 512-game synthetic diagnostic (separating data shortage from model limits) and richer opponent features.
 
 Code: `ml/v6_pentobi_discovery.py`. Run log and results: `research_paper/v6_pentobi_discovery_mac/`.
+
+**Result (2026-12-16): fail.**
+- **Primary:** +0.0007 [−0.0005, +0.0020].
+- **Seat-position control:** −0.0037 [−0.0054, −0.0020]. The wrong-seat control is +0.025, but only because EM's components split by seat colour (agreement with levels 0.38, below the 0.50 majority baseline).
+- **Levels barely differ through n11 features:** the labelled oracle beats pooled by +0.006 [+0.004, +0.008]; seat colour alone gives +0.004.
+- **Next:** this rules out data shortage, so the 512-game synthetic diagnostic would not explain the failure. Candidates are a labelled-oracle check across levels 1–7 and a search-aware opponent feature.
+
+[Protocol-9 stage A results](../research_paper/v6_pentobi_discovery_mac/README.md)
