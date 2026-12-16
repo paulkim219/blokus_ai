@@ -377,3 +377,9 @@ Under *small* or *null*, opponent identification against Pentobi 5–7 is closed
 - **Secondary (v5):** B − A = +0.322 [+0.315, +0.329], and +0.488 at 2,000 base iterations. Search features predict Pentobi's moves far better than the n11 prior, most in own moves 9–14.
 
 [Protocol-9 stage A2 results](../research_paper/v6_search_prediction_mac/README.md)
+
+**Secondary diagnostic result (2026-12-16, descriptive).**
+- **Across L1–L7, the known level beats seat colour by +0.082 [+0.077, +0.088] nats per decision.** That is U-shaped around L4: L1 +0.210, L4 +0.003, L7 +0.259.
+- **The n11 features do see playing strength.** Stage A's failure reflects how alike adjacent strong levels play, not a representation that is blind to strength. Opponent identification pays when the opponent population is diverse.
+
+[Level-oracle diagnostic](../research_paper/v6_level_oracle_mac/README.md)
