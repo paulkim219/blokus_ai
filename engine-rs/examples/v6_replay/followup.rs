@@ -1,12 +1,13 @@
 //! Separate random streams for nomination, nested-budget choice and held-out scoring.
 use super::*;
 
-const ARMS: [&str; 5] = [
+const ARMS: [&str; 6] = [
     "generic",
     "generic_repeat",
     "oracle",
     "history",
     "wrong_history",
+    "population",
 ];
 type Beliefs = [[f64; 3]; 4];
 
@@ -73,7 +74,7 @@ struct Trial<'a> {
     seed: u32,
     actual: [usize; 4],
     // The oracle alone plays continuations with the true per-seat generators.
-    beliefs: [Beliefs; 5],
+    beliefs: [Beliefs; ARMS.len()],
 }
 
 impl Trial<'_> {
@@ -107,6 +108,11 @@ impl Trial<'_> {
                 } else {
                     3
                 };
+                // Draw one independent policy per seat for the entire continuation.
+                // Use the same uniform as generic, mapped to the held-out family.
+                if ARMS[arm] == "population" {
+                    profiles[seat] += PROFILES.len() - 1;
+                }
             }
             if ARMS[arm] == "oracle" {
                 profiles = self.actual;
@@ -171,12 +177,17 @@ pub(super) fn replay(
         prefix: &prefix,
         seed,
         actual,
-        beliefs: [generic, generic, generic, history, wrong],
+        beliefs: [generic, generic, generic, history, wrong, generic],
+    };
+    let arms = if settings.population {
+        &ARMS[..]
+    } else {
+        &ARMS[..ARMS.len() - 1]
     };
     let tail = tail_moves.as_slice();
     let mut nominees = Vec::new();
     let mut pool = base.clone();
-    for arm in 0..ARMS.len() {
+    for arm in 0..arms.len() {
         let (_, scores) = trial.scores(league, arm, 20, tail, nominations, 0);
         let nominee = tail.get(best(&scores)).copied();
         nominees.push(nominee);
@@ -187,7 +198,7 @@ pub(super) fn replay(
         }
     }
     let mut planning = serde_json::Map::new();
-    for (i, arm) in ARMS.iter().enumerate() {
+    for (i, arm) in arms.iter().enumerate() {
         let (early, full) = trial.scores(league, i, 30, &pool, settings.planning, low);
         planning.insert(arm.to_string(), json!([early, full]));
     }
@@ -209,7 +220,7 @@ pub(super) fn replay(
         }
     });
     let mut row = json!({"seed":block,"hero":hero,"own_turn":own_turn,"prefix":prefix,"policies":labels,
-        "posterior":history,"base":base,"proposal_candidates":tail,"nominees":ARMS.into_iter().zip(nominees).collect::<std::collections::BTreeMap<_,_>>(),
+        "posterior":history,"base":base,"proposal_candidates":tail,"nominees":arms.iter().copied().zip(nominees).collect::<std::collections::BTreeMap<_,_>>(),
         "pool":pool,"planning":planning,"evaluation":evaluation});
     if settings.transfer {
         row["observed_actions_after_warmup"] = json!(predictions);

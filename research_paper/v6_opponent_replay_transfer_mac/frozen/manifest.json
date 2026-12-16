@@ -1,0 +1,20 @@
+{
+  "protocol": 3,
+  "commit": "cee871ea1e4d3a3c36913087de5fb4afee7a46d7",
+  "binary_sha256": "c810a40e13aef167551be4513f4e74a8364ff251ad326fdea4f5175e881dfb8c",
+  "config_sha256": "0514d2331c01b9994de54759e2e4992b682049d4e3f73d9a5e388c0443a02a86",
+  "table_sha256": "0570f92884f41d44cac76a8cd6d602902d44b22baa36b7c5c6c1c3c744e96979",
+  "smoke": false,
+  "homogeneous": false,
+  "seed_base": 148000000,
+  "seeds": 128,
+  "candidates": 4,
+  "planning": 128,
+  "evaluation": 64,
+  "root_budget": 300,
+  "low_planning": 32,
+  "nomination_samples": 16,
+  "max_outside_candidates": 8,
+  "league": "n11-held-out-v1",
+  "primary": "observable_history_own"
+}

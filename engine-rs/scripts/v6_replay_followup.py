@@ -7,7 +7,7 @@ import statistics
 ARMS = ("generic", "generic_repeat", "oracle", "history", "wrong_history")
 
 
-def validate(rows, seed, homogeneous):
+def validate(rows, seed, homogeneous, arms=ARMS):
     if [r["hero"] for r in rows] != list(range(4)):
         raise ValueError(f"incomplete rotations for seed {seed}")
     for r in rows:
@@ -15,12 +15,12 @@ def validate(rows, seed, homogeneous):
         nominees, planning = r["nominees"], r["planning"]
         if (r["seed"] != seed or pool[:len(base)] != base or len(set(pool)) != len(pool)
                 or set(base) & set(tail) or len(tail) != len(set(tail))
-                or set(nominees) != set(ARMS) or set(planning) != set(ARMS)
+                or set(nominees) != set(arms) or set(planning) != set(arms)
                 or any((m not in tail if tail else m is not None) for m in nominees.values())
                 or set(pool) != set(base) | (set(nominees.values()) - {None})):
             raise ValueError(f"invalid candidate lists for seed {seed}")
         vectors = [r["evaluation"]]
-        for arm in ARMS:
+        for arm in arms:
             if len(planning[arm]) != 2:
                 raise ValueError(f"missing planning budget for {arm}")
             vectors.extend(planning[arm])
@@ -51,19 +51,27 @@ def choices(row, arm, budget):
 
 
 def pairs(row, budget):
-    picks = {a: choices(row, a, budget) for a in ARMS}
+    arms = tuple(row["planning"])
+    picks = {a: choices(row, a, budget) for a in arms}
     values = row["evaluation"]
 
     def comparison(name, a, b):
         return name, (a != b, 0.0 if a == b else values[a] - values[b])
 
     results = {}
-    for label, arm, control in [
+    comparisons = [
         ("sampling_noise", "generic_repeat", "generic"),
         ("exact_information", "oracle", "generic"),
         ("observable_history", "history", "generic"),
         ("correct_vs_wrong_history", "history", "wrong_history"),
-    ]:
+    ]
+    if "population" in picks:
+        comparisons.extend([
+            ("population_vs_generic", "population", "generic"),
+            ("oracle_vs_population", "oracle", "population"),
+            ("history_vs_population", "history", "population"),
+        ])
+    for label, arm, control in comparisons:
         for scope in ("base", "own", "pool"):
             k, v = comparison(f"{label}_{scope}", picks[arm][scope], picks[control][scope])
             results[k] = v
@@ -93,10 +101,11 @@ def aggregate(by_seed):
 
 def summarize(blocks, low, high):
     rows = [r for block in blocks for r in block]
+    arms = ARMS + (("population",) if "population" in rows[0]["planning"] else ())
     summary = {"seed_blocks": len(blocks), "scheduled_decisions": len(rows),
                "decisions_with_outside_candidates": sum(bool(r["proposal_candidates"]) for r in rows),
                "different_nominee_from_generic": {
-                   a: sum(r["nominees"][a] != r["nominees"]["generic"] for r in rows) for a in ARMS[1:]},
+                   a: sum(r["nominees"][a] != r["nominees"]["generic"] for r in rows) for a in arms[1:]},
                "budgets": {}}
     effects = []
     for index, budget in enumerate((low, high)):
@@ -114,8 +123,12 @@ def summarize(blocks, low, high):
 TRANSFER_POLICIES = {"l7-imitation", "next-seat-response", "edge-preservation"}
 
 
-def validate_transfer(rows, seed, homogeneous):
-    validate(rows, seed, homogeneous)
+def validate_population(rows, seed, homogeneous):
+    validate_transfer(rows, seed, homogeneous, ARMS + ("population",))
+
+
+def validate_transfer(rows, seed, homogeneous, arms=ARMS):
+    validate(rows, seed, homogeneous, arms)
     for row in rows:
         hero = row["hero"]
         policies = row["policies"]
@@ -126,12 +139,12 @@ def validate_transfer(rows, seed, homogeneous):
             raise ValueError(f"invalid held-out transfer evidence for seed {seed}")
 
 
-def transfer_readout(blocks, result, high):
+def transfer_readout(blocks, result, high, primary="observable_history_own"):
     rows = [r for block in blocks for r in block]
     actions = sum(r["observed_actions_after_warmup"] for r in rows)
     gain = sum(r["history_log_likelihood_gain_sum"] for r in rows)
-    return {"primary_comparison": "observable_history_own",
+    return {"primary_comparison": primary,
             "primary_planning_samples": high,
-            "primary": result["budgets"][str(high)]["observable_history_own"],
+            "primary": result["budgets"][str(high)][primary],
             "scored_prefix_actions": actions,
             "history_prediction_gain_nats_per_action": gain / actions if actions else None}

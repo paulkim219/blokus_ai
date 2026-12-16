@@ -168,6 +168,7 @@ struct Settings {
     budget: u32,
     homogeneous: bool,
     transfer: bool,
+    population: bool,
 }
 
 fn make_root(
@@ -263,9 +264,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .skip(1)
         .map(|s| s.parse::<u32>())
         .collect::<Result<Vec<_>, _>>()?;
-    let (args, transfer) = match args.as_slice() {
-        [base @ .., 1] if base.len() == 8 => (base, true),
-        rest => (rest, false),
+    let (args, transfer, population) = match args.as_slice() {
+        [base @ .., 1] if base.len() == 8 => (base, true, false),
+        [base @ .., 2] if base.len() == 8 => (base, true, true),
+        rest => (rest, false, false),
     };
     let (args, followup_budgets) = match args {
         [base @ .., low, nominations] if base.len() == 6 => (base, Some((*low, *nominations))),
@@ -286,6 +288,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         budget: *budget,
         homogeneous: *homogeneous == 1,
         transfer,
+        population,
     };
     if transfer && settings.homogeneous {
         return Err("use the mixed table for held-out transfer".into());

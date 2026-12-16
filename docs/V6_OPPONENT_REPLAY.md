@@ -82,3 +82,11 @@ The CPU runner writes each complete four-seat block atomically and resumes it us
 Use 128 fresh seed blocks starting at 148,000,000, four rotations, one scheduled decision per rotation, 128 planning continuations and 64 fresh scoring continuations per candidate. Keep forced and unavailable decisions. **Primary endpoint:** paired final score margin of correct observable history minus generic planning, each with its own nominee, averaged over all 512 scheduled decisions. A positive lower 95% seed-block bootstrap bound justifies testing the frozen observer against actual engines in full games at equal wall time. An interval spanning zero leaves the strength gain unresolved. Report the upper bound as well. Wrong-seat, oracle, lower-budget, and pooled-shortlist comparisons are secondary.
 
 To distinguish prediction from decision quality, `history_prediction_gain_nats_per_action` is the mean log probability gain over the generic predictor for the observed opponent moves. Each prediction uses only preceding public actions, after three earlier non-forced choices by that seat. Positive means history predicted moves better. A positive predictive gain alongside an inconclusive score gain suggests investigating which replies can change a move’s payoff. An oracle gain with little predictive gain instead motivates improving the observer.
+
+## Separate the population prior from exact opponent knowledge
+
+Run `python3 engine-rs/scripts/v6_opponent_replay.py --transfer --population --workers 2` for protocol 4. This additional diagnostic writes to `tmp/v6-replay-population/screen`. The original transfer protocol and output directory remain available. The new planner samples one held-out policy per opponent per continuation from the true uniform population. Only the oracle receives the actual assignment. All existing random streams remain paired.
+
+Read `oracle_vs_population_own` for the value of the exact lineup above the correct prior and `population_vs_generic_own` for the effect of the prior alone. The two differences add up to `exact_information_own` on every decision. Use `base` for the common native shortlist. The pooled set can grow when the additional planner proposes another move.
+
+[Mac transfer results and archived records](../research_paper/v6_opponent_replay_transfer_mac/README.md)

@@ -1,0 +1,4 @@
+77d62e435d53f5f9a78a9155bc201ec520533cd0ed94b1e6c363ffb4eb59e009  engine-rs/examples/v6_opponent_replay.rs
+eb8a7018dc142e3b80cea82aeb1de79022cde07e91e7584b518cf73791b16e5c  engine-rs/examples/v6_replay/followup.rs
+d5f3f159076324694f1c06dedc5199ac3e58b7774047f0cde0d66de80d9dcd6c  engine-rs/scripts/v6_opponent_replay.py
+702fccc73dd399ce0ece38932a3e913649d62d0e8193146094ea279f8745604c  engine-rs/scripts/v6_replay_followup.py
