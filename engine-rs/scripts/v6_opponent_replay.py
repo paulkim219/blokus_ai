@@ -6,6 +6,7 @@ import fcntl
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import random
 import statistics
@@ -36,6 +37,8 @@ def arguments():
                         help="add a generic planner with the correct mixture to --transfer")
     parser.add_argument("--family", action="store_true",
                         help="add the Bayesian history planner over the correct held-out family; implies --lineup")
+    parser.add_argument("--learned", type=Path,
+                        help="protocol 7: add planners over the fitted family in this JSON list; implies --family")
     parser.add_argument("--lineup", action="store_true",
                         help="add the lineup-aware planner (actual types, permuted seats); implies --population")
     parser.add_argument("--followup", action="store_true", help="run the nested-budget, nomination and Bayesian history experiment")
@@ -50,6 +53,9 @@ def arguments():
     parser.add_argument("--evaluation", type=positive, help="fresh paired scoring samples (default 64)")
     parser.add_argument("--out", type=Path, help="new or matching result directory, resumed by complete seed")
     args = parser.parse_args()
+    if args.learned:
+        args.learned = args.learned.resolve()
+        args.family = True
     if args.family:
         args.lineup = True
     if args.lineup:
@@ -85,7 +91,7 @@ def arguments():
     label = mode + ("-homogeneous" if args.homogeneous else "")
     family = "v6-replay-followup" if args.followup else "v6-replay"
     if args.transfer:
-        family = ("v6-replay-family" if args.family else "v6-replay-lineup" if args.lineup else
+        family = ("v6-replay-learned" if args.learned else "v6-replay-family" if args.family else "v6-replay-lineup" if args.lineup else
                   "v6-replay-population" if args.population else "v6-replay-transfer")
         label = "smoke" if args.smoke else "screen"
     args.out = (args.out or ROOT / "tmp" / family / label).resolve()
@@ -155,7 +161,7 @@ def run(args, binary):
         protocol.update(protocol=2, low_planning=args.low_planning, nomination_samples=args.nomination_samples,
                         max_outside_candidates=8)
     if args.transfer:
-        extra.append(4 if args.family else 3 if args.lineup else 2 if args.population else 1)
+        extra.append(5 if args.learned else 4 if args.family else 3 if args.lineup else 2 if args.population else 1)
         protocol.update(protocol=3, league="n11-held-out-v1", primary="observable_history_own")
         check = followup.validate_transfer
         if args.population:
@@ -170,6 +176,11 @@ def run(args, binary):
             protocol.update(protocol=6, primary="family_history_vs_population_own",
                             family="bayesian-over-held-out-profiles")
             check = followup.validate_family
+        if args.learned:
+            protocol.update(protocol=7, primary="learned_history_vs_learned_population_own",
+                            learned="bayesian-over-fitted-profiles", learned_models=args.learned.name,
+                            learned_models_sha256=sha256(args.learned))
+            check = followup.validate_learned
     manifest = args.out / "manifest.json"
     if manifest.exists():
         if json.loads(manifest.read_text()) != protocol:
@@ -185,8 +196,9 @@ def run(args, binary):
             rows = json.loads(path.read_text())
             check(rows, seed, args.homogeneous)
             return rows
+        env = dict(os.environ, V6_LEARNED_MODELS=str(args.learned)) if args.learned else None
         raw = subprocess.check_output([str(binary), *map(str, (seed, candidates, args.planning,
-                                      args.evaluation, budget, int(args.homogeneous), *extra))], cwd=ROOT)
+                                      args.evaluation, budget, int(args.homogeneous), *extra))], cwd=ROOT, env=env)
         rows = json.loads(raw)
         check(rows, seed, args.homogeneous)
         write_json(path, rows)

@@ -83,6 +83,14 @@ def pairs(row, budget):
             ("oracle_vs_family_history", "oracle", "family_history"),
             ("family_history_vs_lineup", "family_history", "lineup"),
         ])
+    if "learned_history" in picks:
+        comparisons.extend([
+            ("learned_history_vs_learned_population", "learned_history", "learned_population"),
+            ("family_history_vs_learned_history", "family_history", "learned_history"),
+            ("learned_population_vs_population", "learned_population", "population"),
+            ("learned_history_vs_population", "learned_history", "population"),
+            ("oracle_vs_learned_history", "oracle", "learned_history"),
+        ])
     for label, arm, control in comparisons:
         for scope in ("base", "own", "pool"):
             k, v = comparison(f"{label}_{scope}", picks[arm][scope], picks[control][scope])
@@ -113,7 +121,8 @@ def aggregate(by_seed):
 
 def summarize(blocks, low, high):
     rows = [r for block in blocks for r in block]
-    arms = ARMS + tuple(a for a in ("population", "lineup", "family_history") if a in rows[0]["planning"])
+    arms = ARMS + tuple(a for a in ("population", "lineup", "family_history", "learned_population", "learned_history")
+                        if a in rows[0]["planning"])
     summary = {"seed_blocks": len(blocks), "scheduled_decisions": len(rows),
                "decisions_with_outside_candidates": sum(bool(r["proposal_candidates"]) for r in rows),
                "different_nominee_from_generic": {
@@ -172,6 +181,34 @@ def validate_family(rows, seed, homogeneous):
             raise ValueError(f"lineup/oracle identity failed for seed {seed}, hero {row['hero']}")
 
 
+LEARNED_ARMS = ARMS + ("population", "lineup", "family_history", "learned_population", "learned_history")
+
+
+def valid_posteriors(posteriors):
+    return len(posteriors) == 4 and all(
+        len(p) == 3 and all(0 <= x <= 1 for x in p) and math.isclose(sum(p), 1.0) for p in posteriors)
+
+
+def validate_learned(rows, seed, homogeneous):
+    validate_transfer(rows, seed, homogeneous, LEARNED_ARMS)
+    for row in rows:
+        if not valid_posteriors(row["family_posterior"]) or not valid_posteriors(row["learned_posterior"]):
+            raise ValueError(f"invalid family or learned posterior for seed {seed}")
+        if not (math.isfinite(row["family_log_likelihood_gain_sum"]) and math.isfinite(row["learned_log_likelihood_gain_sum"])):
+            raise ValueError(f"invalid prediction gain for seed {seed}")
+        if identical_opponents(row) and not lineup_matches_oracle(row):
+            raise ValueError(f"lineup/oracle identity failed for seed {seed}, hero {row['hero']}")
+
+
+def learned_matches_true(row):
+    """Identity gate: with the true policies supplied as the fitted family, the learned planners equal
+    population and family_history exactly."""
+    p, n = row["planning"], row["nominees"]
+    return (p["learned_population"] == p["population"] and n["learned_population"] == n["population"]
+            and p["learned_history"] == p["family_history"] and n["learned_history"] == n["family_history"]
+            and row["learned_posterior"] == row["family_posterior"])
+
+
 def validate_population(rows, seed, homogeneous):
     validate_transfer(rows, seed, homogeneous, ARMS + ("population",))
 
@@ -198,6 +235,17 @@ def transfer_readout(blocks, result, high, primary="observable_history_own"):
         extra["family_prediction_gain_nats_per_action"] = (
             sum(r["family_log_likelihood_gain_sum"] for r in rows) / fa if fa else None)
         extra["family_scored_prefix_actions"] = fa
+    if "learned_log_likelihood_gain_sum" in rows[0]:
+        la = sum(r["learned_observed_actions_after_warmup"] for r in rows)
+        extra["learned_prediction_gain_nats_per_action"] = (
+            sum(r["learned_log_likelihood_gain_sum"] for r in rows) / la if la else None)
+        extra["learned_scored_prefix_actions"] = la
+        # Posterior mass on each opponent's actual policy at the decision (labels are TRANSFER order).
+        order = ["l7-imitation", "next-seat-response", "edge-preservation"]
+        for key in ("family", "learned"):
+            mass = [r[f"{key}_posterior"][s][order.index(p)] for r in rows for s, p in enumerate(r["policies"])
+                    if s != r["hero"]]
+            extra[f"{key}_posterior_mass_on_actual"] = statistics.mean(mass)
     return {**extra, "primary_comparison": primary,
             "primary_planning_samples": high,
             "primary": result["budgets"][str(high)][primary],

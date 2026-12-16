@@ -171,6 +171,7 @@ struct Settings {
     population: bool,
     lineup: bool,
     family: bool,
+    learned: bool,
 }
 
 fn make_root(
@@ -266,12 +267,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .skip(1)
         .map(|s| s.parse::<u32>())
         .collect::<Result<Vec<_>, _>>()?;
-    let (args, transfer, population, lineup, family) = match args.as_slice() {
-        [base @ .., 1] if base.len() == 8 => (base, true, false, false, false),
-        [base @ .., 2] if base.len() == 8 => (base, true, true, false, false),
-        [base @ .., 3] if base.len() == 8 => (base, true, true, true, false),
-        [base @ .., 4] if base.len() == 8 => (base, true, true, true, true),
-        rest => (rest, false, false, false, false),
+    let (args, transfer, population, lineup, family, learned) = match args.as_slice() {
+        [base @ .., 1] if base.len() == 8 => (base, true, false, false, false, false),
+        [base @ .., 2] if base.len() == 8 => (base, true, true, false, false, false),
+        [base @ .., 3] if base.len() == 8 => (base, true, true, true, false, false),
+        [base @ .., 4] if base.len() == 8 => (base, true, true, true, true, false),
+        // Protocol 7: the fitted family comes from the JSON list named by V6_LEARNED_MODELS.
+        [base @ .., 5] if base.len() == 8 => (base, true, true, true, true, true),
+        rest => (rest, false, false, false, false, false),
     };
     let (args, followup_budgets) = match args {
         [base @ .., low, nominations] if base.len() == 6 => (base, Some((*low, *nominations))),
@@ -295,6 +298,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         population,
         lineup,
         family,
+        learned,
     };
     if transfer && settings.homogeneous {
         return Err("use the mixed table for held-out transfer".into());
@@ -320,6 +324,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut league = League::new(prior);
     if transfer {
         league.add_transfer_profiles()?;
+    }
+    if learned {
+        // Models 7-9: the three policies fitted from earlier games, in TRANSFER_PROFILES order.
+        let path = env::var("V6_LEARNED_MODELS").map_err(|_| "set V6_LEARNED_MODELS to the fitted family")?;
+        let fitted: Vec<PriorModel> = serde_json::from_str(&fs::read_to_string(path)?)?;
+        if fitted.len() != TRANSFER_PROFILES.len() {
+            return Err("the fitted family must list three models".into());
+        }
+        for model in fitted {
+            model.check()?;
+            league.models.push(model);
+        }
     }
     let table = RolloutPolicy::from_file(params.search.playout_table_path.as_ref().unwrap())?;
     let mut engine = Engine::new(params, Some(Arc::new(table)))?;

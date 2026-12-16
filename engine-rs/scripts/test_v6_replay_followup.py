@@ -67,6 +67,36 @@ class DiscoveryContrasts(unittest.TestCase):
                 self.assertEqual(r[f"oracle_vs_population_{scope}"][1],
                                  r[f"oracle_vs_family_history_{scope}"][1] + r[f"family_history_vs_population_{scope}"][1])
 
+    def test_learned_contrasts_add_up(self):
+        from v6_replay_followup import LEARNED_ARMS
+        row = {"base": [10], "pool": [10, 20, 30, 40], "nominees": {a: 20 for a in LEARNED_ARMS},
+               "planning": {a: [[3, 2, 1, 0], [3, 2, 1, 0]] for a in LEARNED_ARMS}, "evaluation": [1, 6, 3, 8]}
+        row["planning"]["family_history"] = [[0, 1, 2, 3], [0, 1, 2, 3]]
+        row["nominees"]["family_history"] = 40
+        row["planning"]["learned_history"] = [[0, 2, 1, 0], [0, 2, 1, 0]]
+        row["nominees"]["learned_history"] = 30
+        row["nominees"]["learned_population"] = 40
+        for budget in (0, 1):
+            r = pairs(row, budget)
+            # learned_history picks 30 (3) from {10, 30}; learned_population keeps 10 (1); family_history picks 40 (8).
+            self.assertEqual(r["learned_history_vs_learned_population_own"], (True, 2))
+            self.assertEqual(r["family_history_vs_learned_history_own"], (True, 5))
+            self.assertEqual(r["learned_population_vs_population_own"], (False, 0))
+            for scope in ("base", "own", "pool"):
+                self.assertEqual(r[f"family_history_vs_population_{scope}"][1],
+                                 r[f"family_history_vs_learned_history_{scope}"][1]
+                                 + r[f"learned_history_vs_learned_population_{scope}"][1]
+                                 + r[f"learned_population_vs_population_{scope}"][1])
+
+    def test_learned_identity_gate(self):
+        from v6_replay_followup import learned_matches_true
+        row = {"planning": {a: [[1.0], [2.0]] for a in ("population", "learned_population", "family_history", "learned_history")},
+               "nominees": dict.fromkeys(("population", "learned_population", "family_history", "learned_history")),
+               "family_posterior": [[0.2, 0.3, 0.5]] * 4, "learned_posterior": [[0.2, 0.3, 0.5]] * 4}
+        self.assertTrue(learned_matches_true(row))
+        row["learned_posterior"] = [[0.2, 0.31, 0.49]] * 4
+        self.assertFalse(learned_matches_true(row))
+
     def test_lineup_identity_gate(self):
         from v6_replay_followup import identical_opponents, lineup_matches_oracle
         row = {"hero": 1, "policies": ["l7-imitation", "population-prior", "l7-imitation", "l7-imitation"],

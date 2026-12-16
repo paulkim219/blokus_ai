@@ -1,7 +1,7 @@
 //! Separate random streams for nomination, nested-budget choice and held-out scoring.
 use super::*;
 
-const ARMS: [&str; 8] = [
+const ARMS: [&str; 10] = [
     "generic",
     "generic_repeat",
     "oracle",
@@ -10,7 +10,12 @@ const ARMS: [&str; 8] = [
     "population",
     "lineup",
     "family_history",
+    "learned_population",
+    "learned_history",
 ];
+/// Offset from a drawn style (1-3) to the held-out family (4-6) and to the fitted family (7-9).
+const FAMILY_OFFSET: usize = PROFILES.len() - 1;
+const LEARNED_OFFSET: usize = 2 * FAMILY_OFFSET;
 /// The six assignments of three opponent policies to three opponent seats.
 const PERMUTATIONS: [[usize; 3]; 6] = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
 /// Seat-permutation stream for the lineup planner: 50 + stage (70 nomination, 80 planning).
@@ -148,7 +153,10 @@ impl Trial<'_> {
                 // Draw one independent policy per seat for the entire continuation.
                 // Use the same uniform as generic, mapped to the held-out family.
                 if ARMS[arm] == "population" || ARMS[arm] == "family_history" {
-                    profiles[seat] += PROFILES.len() - 1;
+                    profiles[seat] += FAMILY_OFFSET;
+                }
+                if ARMS[arm] == "learned_population" || ARMS[arm] == "learned_history" {
+                    profiles[seat] += LEARNED_OFFSET;
                 }
             }
             if ARMS[arm] == "oracle" {
@@ -217,21 +225,28 @@ pub(super) fn replay(
     } else {
         (generic, 0.0, 0)
     };
+    let (learned, learned_gain, learned_predictions) = if settings.learned {
+        infer_over(league, &prefix, hero, settings.homogeneous, 1 + LEARNED_OFFSET)
+    } else {
+        (generic, 0.0, 0)
+    };
     let trial = Trial {
         root: &root,
         prefix: &prefix,
         seed,
         actual,
-        beliefs: [generic, generic, generic, history, wrong, generic, generic, family],
+        beliefs: [generic, generic, generic, history, wrong, generic, generic, family, generic, learned],
     };
-    let arms = if settings.family {
+    let arms = if settings.learned {
         &ARMS[..]
-    } else if settings.lineup {
-        &ARMS[..ARMS.len() - 1]
-    } else if settings.population {
+    } else if settings.family {
         &ARMS[..ARMS.len() - 2]
-    } else {
+    } else if settings.lineup {
         &ARMS[..ARMS.len() - 3]
+    } else if settings.population {
+        &ARMS[..ARMS.len() - 4]
+    } else {
+        &ARMS[..ARMS.len() - 5]
     };
     let tail = tail_moves.as_slice();
     let mut nominees = Vec::new();
@@ -279,6 +294,11 @@ pub(super) fn replay(
         row["family_posterior"] = json!(family);
         row["family_observed_actions_after_warmup"] = json!(family_predictions);
         row["family_log_likelihood_gain_sum"] = json!(family_gain);
+    }
+    if settings.learned {
+        row["learned_posterior"] = json!(learned);
+        row["learned_observed_actions_after_warmup"] = json!(learned_predictions);
+        row["learned_log_likelihood_gain_sum"] = json!(learned_gain);
     }
     row
 }
