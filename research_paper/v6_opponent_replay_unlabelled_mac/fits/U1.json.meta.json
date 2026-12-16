@@ -1,0 +1,111 @@
+{
+ "sample": "tmp/v6-unlab/S1",
+ "seat_games": 768,
+ "decisions": 12743,
+ "selected_restart": 0,
+ "lowest_restart": 5,
+ "restarts": [
+  {
+   "restart": 0,
+   "iterations": 27,
+   "final_loglik": -2.6925968838449443,
+   "likelihood_drops": [],
+   "agreement_with_selected": 1.0,
+   "agreement_with_true_labels": 0.88671875
+  },
+  {
+   "restart": 1,
+   "iterations": 19,
+   "final_loglik": -2.6927344428606763,
+   "likelihood_drops": [],
+   "agreement_with_selected": 0.9921875,
+   "agreement_with_true_labels": 0.8841145833333334
+  },
+  {
+   "restart": 2,
+   "iterations": 18,
+   "final_loglik": -2.692808436113851,
+   "likelihood_drops": [],
+   "agreement_with_selected": 0.9856770833333334,
+   "agreement_with_true_labels": 0.8880208333333334
+  },
+  {
+   "restart": 3,
+   "iterations": 19,
+   "final_loglik": -2.692600664063447,
+   "likelihood_drops": [],
+   "agreement_with_selected": 0.99609375,
+   "agreement_with_true_labels": 0.8880208333333334
+  },
+  {
+   "restart": 4,
+   "iterations": 20,
+   "final_loglik": -2.6925981281842892,
+   "likelihood_drops": [],
+   "agreement_with_selected": 0.99609375,
+   "agreement_with_true_labels": 0.8854166666666666
+  },
+  {
+   "restart": 5,
+   "iterations": 21,
+   "final_loglik": -2.692852780614951,
+   "likelihood_drops": [],
+   "agreement_with_selected": 0.9921875,
+   "agreement_with_true_labels": 0.8841145833333334
+  },
+  {
+   "restart": 6,
+   "iterations": 32,
+   "final_loglik": -2.692609284737423,
+   "likelihood_drops": [],
+   "agreement_with_selected": 0.99609375,
+   "agreement_with_true_labels": 0.8854166666666666
+  },
+  {
+   "restart": 7,
+   "iterations": 29,
+   "final_loglik": -2.692616310774886,
+   "likelihood_drops": [],
+   "agreement_with_selected": 0.9934895833333334,
+   "agreement_with_true_labels": 0.8854166666666666
+  }
+ ],
+ "selected": {
+  "path": "U1.json",
+  "component_order": [
+   0,
+   2,
+   1
+  ],
+  "component_shares": [
+   0.34076079646667745,
+   0.3398900377019769,
+   0.3193491658313456
+  ],
+  "true_policy_of_written_component": [
+   1,
+   0,
+   2
+  ],
+  "agreement_with_true_labels": 0.88671875
+ },
+ "lowest": {
+  "path": "U1.low.json",
+  "component_order": [
+   1,
+   2,
+   0
+  ],
+  "component_shares": [
+   0.34101419261699323,
+   0.338887274182546,
+   0.3200985332004607
+  ],
+  "true_policy_of_written_component": [
+   1,
+   0,
+   2
+  ],
+  "agreement_with_true_labels": 0.8841145833333334
+ }
+}

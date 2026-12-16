@@ -256,3 +256,13 @@ Individual fits, the cost of removing labels and the sensitivity to initialisati
 - **Lineup identity:** holds in every run.
 - **Validity:** the protocol-7 validation passes.
 - **EM likelihood:** never decreases by more than 1e-9 per decision between iterations; any violation is reported.
+
+**Result (2026-12-16):**
+- **Primary:** +0.012 [+0.001, +0.024], a pass (not strong).
+- **Cost of removing labels:** +0.010 [+0.001, +0.020]. The labelled controls on the same games average +0.024 [+0.012, +0.035].
+- **Individual fits:** U1 +0.025, U2 +0.006, U3 +0.017, U4 +0.001. The components match the true policies on 86–89% of seat-games, and the unlabelled fits recover most of the labelled prediction gain (0.051–0.055 vs 0.056–0.059 nats per action).
+- **Initialisation:** restarts end within 2e-4 nats per decision and agree on ≥ 0.967 of seat-games. U1-low minus U1 is +0.007 [−0.009, +0.022].
+- **Context on these blocks:** unlabelled history vs population is +0.007 [−0.009, +0.025]; even true-family history vs population is only +0.015 [−0.005, +0.035].
+- **Checks:** 0 cross-run mismatches in 254,262 shared candidates; lineup identity 540 of 540 in every run; no EM likelihood drops.
+
+[Protocol-8 results](../research_paper/v6_opponent_replay_unlabelled_mac/README.md)

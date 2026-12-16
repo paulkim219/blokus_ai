@@ -1,0 +1,1234 @@
+{
+  "seed_blocks": 1024,
+  "scheduled_decisions": 4096,
+  "decisions_with_outside_candidates": 3939,
+  "different_nominee_from_generic": {
+    "generic_repeat": 2368,
+    "oracle": 2316,
+    "history": 2089,
+    "wrong_history": 2110,
+    "population": 2287,
+    "lineup": 2320,
+    "family_history": 2301,
+    "learned_population": 2288,
+    "learned_history": 2323
+  },
+  "budgets": {
+    "32": {
+      "sampling_noise_base": {
+        "mean_paired_margin_gain": -0.01499557495117187,
+        "seed_bootstrap_95": [
+          -0.046007792154947935,
+          0.01557032267252608
+        ],
+        "changed_decisions": 1497,
+        "changed_fraction": 0.365478515625,
+        "mean_gain_when_changed": -0.04102997661990646
+      },
+      "sampling_noise_own": {
+        "mean_paired_margin_gain": -0.014503479003906245,
+        "seed_bootstrap_95": [
+          -0.04894892374674478,
+          0.01950200398763024
+        ],
+        "changed_decisions": 1694,
+        "changed_fraction": 0.41357421875,
+        "mean_gain_when_changed": -0.035068624557260904
+      },
+      "sampling_noise_pool": {
+        "mean_paired_margin_gain": -0.010646820068359401,
+        "seed_bootstrap_95": [
+          -0.04910405476888025,
+          0.02590433756510421
+        ],
+        "changed_decisions": 1780,
+        "changed_fraction": 0.4345703125,
+        "mean_gain_when_changed": -0.024499648876404552
+      },
+      "exact_information_base": {
+        "mean_paired_margin_gain": 0.08178202311197914,
+        "seed_bootstrap_95": [
+          0.05161031087239588,
+          0.11205927530924477
+        ],
+        "changed_decisions": 1497,
+        "changed_fraction": 0.365478515625,
+        "mean_gain_when_changed": 0.22376697840124687
+      },
+      "exact_information_own": {
+        "mean_paired_margin_gain": 0.0923334757486979,
+        "seed_bootstrap_95": [
+          0.059174855550130225,
+          0.12484868367513019
+        ],
+        "changed_decisions": 1684,
+        "changed_fraction": 0.4111328125,
+        "mean_gain_when_changed": 0.2245830859065716
+      },
+      "exact_information_pool": {
+        "mean_paired_margin_gain": 0.11317698160807291,
+        "seed_bootstrap_95": [
+          0.07884724934895838,
+          0.1472956339518229
+        ],
+        "changed_decisions": 1771,
+        "changed_fraction": 0.432373046875,
+        "mean_gain_when_changed": 0.2617577169207604
+      },
+      "observable_history_base": {
+        "mean_paired_margin_gain": -0.017033894856770832,
+        "seed_bootstrap_95": [
+          -0.05042775472005211,
+          0.013682047526041637
+        ],
+        "changed_decisions": 1378,
+        "changed_fraction": 0.33642578125,
+        "mean_gain_when_changed": -0.05063195452346395
+      },
+      "observable_history_own": {
+        "mean_paired_margin_gain": -0.04922612508138021,
+        "seed_bootstrap_95": [
+          -0.08583704630533855,
+          -0.01321411132812495
+        ],
+        "changed_decisions": 1592,
+        "changed_fraction": 0.388671875,
+        "mean_gain_when_changed": -0.12665214091289784
+      },
+      "observable_history_pool": {
+        "mean_paired_margin_gain": -0.047543843587239586,
+        "seed_bootstrap_95": [
+          -0.08764648437500003,
+          -0.009815216064453116
+        ],
+        "changed_decisions": 1646,
+        "changed_fraction": 0.40185546875,
+        "mean_gain_when_changed": -0.11831080396921831
+      },
+      "correct_vs_wrong_history_base": {
+        "mean_paired_margin_gain": 0.013314565022786422,
+        "seed_bootstrap_95": [
+          -0.017453511555989638,
+          0.04302215576171874
+        ],
+        "changed_decisions": 1148,
+        "changed_fraction": 0.2802734375,
+        "mean_gain_when_changed": 0.04750562572589999
+      },
+      "correct_vs_wrong_history_own": {
+        "mean_paired_margin_gain": 0.021804809570312462,
+        "seed_bootstrap_95": [
+          -0.012018839518229223,
+          0.05446370442708328
+        ],
+        "changed_decisions": 1322,
+        "changed_fraction": 0.32275390625,
+        "mean_gain_when_changed": 0.06755862329803317
+      },
+      "correct_vs_wrong_history_pool": {
+        "mean_paired_margin_gain": 0.013413747151692678,
+        "seed_bootstrap_95": [
+          -0.022633870442708377,
+          0.04937489827473955
+        ],
+        "changed_decisions": 1328,
+        "changed_fraction": 0.32421875,
+        "mean_gain_when_changed": 0.04137252133534127
+      },
+      "population_vs_generic_base": {
+        "mean_paired_margin_gain": 0.0742111206054688,
+        "seed_bootstrap_95": [
+          0.04270299275716152,
+          0.10568745930989593
+        ],
+        "changed_decisions": 1469,
+        "changed_fraction": 0.358642578125,
+        "mean_gain_when_changed": 0.20692222600408455
+      },
+      "population_vs_generic_own": {
+        "mean_paired_margin_gain": 0.07737350463867192,
+        "seed_bootstrap_95": [
+          0.04403813680013023,
+          0.11023330688476568
+        ],
+        "changed_decisions": 1678,
+        "changed_fraction": 0.40966796875,
+        "mean_gain_when_changed": 0.18886881704410022
+      },
+      "population_vs_generic_pool": {
+        "mean_paired_margin_gain": 0.09019851684570315,
+        "seed_bootstrap_95": [
+          0.05471801757812507,
+          0.12336603800455735
+        ],
+        "changed_decisions": 1757,
+        "changed_fraction": 0.428955078125,
+        "mean_gain_when_changed": 0.21027497154240188
+      },
+      "oracle_vs_population_base": {
+        "mean_paired_margin_gain": 0.007570902506510345,
+        "seed_bootstrap_95": [
+          -0.01947275797526047,
+          0.03591028849283851
+        ],
+        "changed_decisions": 1312,
+        "changed_fraction": 0.3203125,
+        "mean_gain_when_changed": 0.023635988313007908
+      },
+      "oracle_vs_population_own": {
+        "mean_paired_margin_gain": 0.014959971110025977,
+        "seed_bootstrap_95": [
+          -0.014678955078125073,
+          0.043679555257161405
+        ],
+        "changed_decisions": 1506,
+        "changed_fraction": 0.36767578125,
+        "mean_gain_when_changed": 0.04068794267374927
+      },
+      "oracle_vs_population_pool": {
+        "mean_paired_margin_gain": 0.02297846476236976,
+        "seed_bootstrap_95": [
+          -0.009148915608723975,
+          0.05347696940104161
+        ],
+        "changed_decisions": 1593,
+        "changed_fraction": 0.388916015625,
+        "mean_gain_when_changed": 0.059083359489432864
+      },
+      "history_vs_population_base": {
+        "mean_paired_margin_gain": -0.09124501546223963,
+        "seed_bootstrap_95": [
+          -0.12306467692057296,
+          -0.06067021687825521
+        ],
+        "changed_decisions": 1516,
+        "changed_fraction": 0.3701171875,
+        "mean_gain_when_changed": -0.2465300681618295
+      },
+      "history_vs_population_own": {
+        "mean_paired_margin_gain": -0.12659962972005212,
+        "seed_bootstrap_95": [
+          -0.1619580586751303,
+          -0.09366480509440107
+        ],
+        "changed_decisions": 1751,
+        "changed_fraction": 0.427490234375,
+        "mean_gain_when_changed": -0.29614624976204085
+      },
+      "history_vs_population_pool": {
+        "mean_paired_margin_gain": -0.13774236043294275,
+        "seed_bootstrap_95": [
+          -0.1754353841145834,
+          -0.10073216756184894
+        ],
+        "changed_decisions": 1808,
+        "changed_fraction": 0.44140625,
+        "mean_gain_when_changed": -0.3120534891224189
+      },
+      "oracle_vs_lineup_base": {
+        "mean_paired_margin_gain": -0.00541941324869795,
+        "seed_bootstrap_95": [
+          -0.02814865112304691,
+          0.017372131347656233
+        ],
+        "changed_decisions": 922,
+        "changed_fraction": 0.22509765625,
+        "mean_gain_when_changed": -0.024075831525668983
+      },
+      "oracle_vs_lineup_own": {
+        "mean_paired_margin_gain": -0.0024706522623698522,
+        "seed_bootstrap_95": [
+          -0.02903238932291672,
+          0.023103078206380166
+        ],
+        "changed_decisions": 1087,
+        "changed_fraction": 0.265380859375,
+        "mean_gain_when_changed": -0.009309835939895969
+      },
+      "oracle_vs_lineup_pool": {
+        "mean_paired_margin_gain": 0.016864776611328094,
+        "seed_bootstrap_95": [
+          -0.00986607869466148,
+          0.04335530598958329
+        ],
+        "changed_decisions": 1153,
+        "changed_fraction": 0.281494140625,
+        "mean_gain_when_changed": 0.05991164353859486
+      },
+      "lineup_vs_population_base": {
+        "mean_paired_margin_gain": 0.012990315755208296,
+        "seed_bootstrap_95": [
+          -0.011867523193359387,
+          0.03867467244466141
+        ],
+        "changed_decisions": 1263,
+        "changed_fraction": 0.308349609375,
+        "mean_gain_when_changed": 0.04212852995513316
+      },
+      "lineup_vs_population_own": {
+        "mean_paired_margin_gain": 0.01743062337239583,
+        "seed_bootstrap_95": [
+          -0.011058807373046889,
+          0.04517364501953126
+        ],
+        "changed_decisions": 1454,
+        "changed_fraction": 0.35498046875,
+        "mean_gain_when_changed": 0.04910304906006418
+      },
+      "lineup_vs_population_pool": {
+        "mean_paired_margin_gain": 0.00611368815104167,
+        "seed_bootstrap_95": [
+          -0.021915435791015642,
+          0.03531901041666668
+        ],
+        "changed_decisions": 1528,
+        "changed_fraction": 0.373046875,
+        "mean_gain_when_changed": 0.016388525305410132
+      },
+      "lineup_vs_generic_base": {
+        "mean_paired_margin_gain": 0.08720143636067709,
+        "seed_bootstrap_95": [
+          0.05797068277994794,
+          0.11607360839843751
+        ],
+        "changed_decisions": 1490,
+        "changed_fraction": 0.36376953125,
+        "mean_gain_when_changed": 0.239716163310962
+      },
+      "lineup_vs_generic_own": {
+        "mean_paired_margin_gain": 0.09480412801106775,
+        "seed_bootstrap_95": [
+          0.060909271240234424,
+          0.1283988952636719
+        ],
+        "changed_decisions": 1681,
+        "changed_fraction": 0.410400390625,
+        "mean_gain_when_changed": 0.2310039906801508
+      },
+      "lineup_vs_generic_pool": {
+        "mean_paired_margin_gain": 0.09631220499674482,
+        "seed_bootstrap_95": [
+          0.061654408772786495,
+          0.13000488281250003
+        ],
+        "changed_decisions": 1748,
+        "changed_fraction": 0.4267578125,
+        "mean_gain_when_changed": 0.22568351926010685
+      },
+      "family_history_vs_population_base": {
+        "mean_paired_margin_gain": 0.010941823323567662,
+        "seed_bootstrap_95": [
+          -0.01498413085937505,
+          0.038324991861979095
+        ],
+        "changed_decisions": 1215,
+        "changed_fraction": 0.296630859375,
+        "mean_gain_when_changed": 0.036887002743484075
+      },
+      "family_history_vs_population_own": {
+        "mean_paired_margin_gain": 0.024762471516927054,
+        "seed_bootstrap_95": [
+          -0.0017852783203125301,
+          0.05327733357747392
+        ],
+        "changed_decisions": 1409,
+        "changed_fraction": 0.343994140625,
+        "mean_gain_when_changed": 0.07198515495623366
+      },
+      "family_history_vs_population_pool": {
+        "mean_paired_margin_gain": 0.022513071695963532,
+        "seed_bootstrap_95": [
+          -0.007907867431640639,
+          0.05446751912434895
+        ],
+        "changed_decisions": 1483,
+        "changed_fraction": 0.362060546875,
+        "mean_gain_when_changed": 0.0621804057091481
+      },
+      "oracle_vs_family_history_base": {
+        "mean_paired_margin_gain": -0.0033709208170573175,
+        "seed_bootstrap_95": [
+          -0.02309290568033857,
+          0.014984130859374991
+        ],
+        "changed_decisions": 746,
+        "changed_fraction": 0.18212890625,
+        "mean_gain_when_changed": -0.018508433869526508
+      },
+      "oracle_vs_family_history_own": {
+        "mean_paired_margin_gain": -0.00980250040690108,
+        "seed_bootstrap_95": [
+          -0.03233337402343753,
+          0.012683868408203116
+        ],
+        "changed_decisions": 874,
+        "changed_fraction": 0.21337890625,
+        "mean_gain_when_changed": -0.04593940694126638
+      },
+      "oracle_vs_family_history_pool": {
+        "mean_paired_margin_gain": 0.0004653930664062289,
+        "seed_bootstrap_95": [
+          -0.02427927652994792,
+          0.024232228597005193
+        ],
+        "changed_decisions": 894,
+        "changed_fraction": 0.21826171875,
+        "mean_gain_when_changed": 0.002132270693512209
+      },
+      "family_history_vs_lineup_base": {
+        "mean_paired_margin_gain": -0.002048492431640632,
+        "seed_bootstrap_95": [
+          -0.026053110758463546,
+          0.02243804931640626
+        ],
+        "changed_decisions": 1104,
+        "changed_fraction": 0.26953125,
+        "mean_gain_when_changed": -0.007600203804347852
+      },
+      "family_history_vs_lineup_own": {
+        "mean_paired_margin_gain": 0.007331848144531226,
+        "seed_bootstrap_95": [
+          -0.020113627115885442,
+          0.03384526570638018
+        ],
+        "changed_decisions": 1267,
+        "changed_fraction": 0.309326171875,
+        "mean_gain_when_changed": 0.023702644041041752
+      },
+      "family_history_vs_lineup_pool": {
+        "mean_paired_margin_gain": 0.016399383544921865,
+        "seed_bootstrap_95": [
+          -0.012081146240234377,
+          0.046841939290364586
+        ],
+        "changed_decisions": 1338,
+        "changed_fraction": 0.32666015625,
+        "mean_gain_when_changed": 0.05020319506726454
+      },
+      "learned_history_vs_learned_population_base": {
+        "mean_paired_margin_gain": 0.0009015401204427299,
+        "seed_bootstrap_95": [
+          -0.025197347005208346,
+          0.02806599934895838
+        ],
+        "changed_decisions": 1237,
+        "changed_fraction": 0.302001953125,
+        "mean_gain_when_changed": 0.0029852128806252404
+      },
+      "learned_history_vs_learned_population_own": {
+        "mean_paired_margin_gain": -0.0008227030436197763,
+        "seed_bootstrap_95": [
+          -0.03143310546874995,
+          0.029894510904947894
+        ],
+        "changed_decisions": 1437,
+        "changed_fraction": 0.350830078125,
+        "mean_gain_when_changed": -0.0023450185571792653
+      },
+      "learned_history_vs_learned_population_pool": {
+        "mean_paired_margin_gain": -0.018257141113281243,
+        "seed_bootstrap_95": [
+          -0.048529307047526025,
+          0.01347605387369794
+        ],
+        "changed_decisions": 1498,
+        "changed_fraction": 0.36572265625,
+        "mean_gain_when_changed": -0.04992072763684911
+      },
+      "family_history_vs_learned_history_base": {
+        "mean_paired_margin_gain": 0.012822469075520794,
+        "seed_bootstrap_95": [
+          -0.014661153157552165,
+          0.03999455769856764
+        ],
+        "changed_decisions": 1261,
+        "changed_fraction": 0.307861328125,
+        "mean_gain_when_changed": 0.04165014538725866
+      },
+      "family_history_vs_learned_history_own": {
+        "mean_paired_margin_gain": 0.026779174804687476,
+        "seed_bootstrap_95": [
+          -0.002574920654296869,
+          0.0565668741861979
+        ],
+        "changed_decisions": 1444,
+        "changed_fraction": 0.3525390625,
+        "mean_gain_when_changed": 0.07596087257617722
+      },
+      "family_history_vs_learned_history_pool": {
+        "mean_paired_margin_gain": 0.036654154459635414,
+        "seed_bootstrap_95": [
+          0.006131490071614539,
+          0.06794357299804688
+        ],
+        "changed_decisions": 1531,
+        "changed_fraction": 0.373779296875,
+        "mean_gain_when_changed": 0.0980636294360984
+      },
+      "learned_population_vs_population_base": {
+        "mean_paired_margin_gain": -0.0027821858723958612,
+        "seed_bootstrap_95": [
+          -0.0317408243815104,
+          0.025175730387369772
+        ],
+        "changed_decisions": 1341,
+        "changed_fraction": 0.327392578125,
+        "mean_gain_when_changed": -0.00849801143425313
+      },
+      "learned_population_vs_population_own": {
+        "mean_paired_margin_gain": -0.001194000244140642,
+        "seed_bootstrap_95": [
+          -0.03200403849283855,
+          0.02979405721028644
+        ],
+        "changed_decisions": 1546,
+        "changed_fraction": 0.37744140625,
+        "mean_gain_when_changed": -0.0031634055627426075
+      },
+      "learned_population_vs_population_pool": {
+        "mean_paired_margin_gain": 0.004116058349609365,
+        "seed_bootstrap_95": [
+          -0.02563349405924478,
+          0.03449503580729172
+        ],
+        "changed_decisions": 1593,
+        "changed_fraction": 0.388916015625,
+        "mean_gain_when_changed": 0.010583411801632114
+      },
+      "learned_history_vs_population_base": {
+        "mean_paired_margin_gain": -0.0018806457519531309,
+        "seed_bootstrap_95": [
+          -0.028516133626302103,
+          0.025984446207682314
+        ],
+        "changed_decisions": 1331,
+        "changed_fraction": 0.324951171875,
+        "mean_gain_when_changed": -0.005787471825694985
+      },
+      "learned_history_vs_population_own": {
+        "mean_paired_margin_gain": -0.002016703287760419,
+        "seed_bootstrap_95": [
+          -0.030089060465494786,
+          0.028021494547526064
+        ],
+        "changed_decisions": 1567,
+        "changed_fraction": 0.382568359375,
+        "mean_gain_when_changed": -0.005271484790470119
+      },
+      "learned_history_vs_population_pool": {
+        "mean_paired_margin_gain": -0.01414108276367188,
+        "seed_bootstrap_95": [
+          -0.04482014973958337,
+          0.018751780192057244
+        ],
+        "changed_decisions": 1638,
+        "changed_fraction": 0.39990234375,
+        "mean_gain_when_changed": -0.03536134004884006
+      },
+      "oracle_vs_learned_history_base": {
+        "mean_paired_margin_gain": 0.009451548258463475,
+        "seed_bootstrap_95": [
+          -0.01696268717447924,
+          0.03578058878580722
+        ],
+        "changed_decisions": 1259,
+        "changed_fraction": 0.307373046875,
+        "mean_gain_when_changed": 0.030749437384167116
+      },
+      "oracle_vs_learned_history_own": {
+        "mean_paired_margin_gain": 0.016976674397786395,
+        "seed_bootstrap_95": [
+          -0.012482961018880337,
+          0.045200347900390604
+        ],
+        "changed_decisions": 1434,
+        "changed_fraction": 0.35009765625,
+        "mean_gain_when_changed": 0.04849125406787523
+      },
+      "oracle_vs_learned_history_pool": {
+        "mean_paired_margin_gain": 0.037119547526041644,
+        "seed_bootstrap_95": [
+          0.004834493001302053,
+          0.06743621826171874
+        ],
+        "changed_decisions": 1531,
+        "changed_fraction": 0.373779296875,
+        "mean_gain_when_changed": 0.09930873067711729
+      },
+      "generic_nomination_vs_base": {
+        "mean_paired_margin_gain": 0.026248931884765618,
+        "seed_bootstrap_95": [
+          0.006562550862630207,
+          0.04543431599934896
+        ],
+        "changed_decisions": 393,
+        "changed_fraction": 0.095947265625,
+        "mean_gain_when_changed": 0.2735766539440203
+      },
+      "oracle_nomination_vs_base": {
+        "mean_paired_margin_gain": 0.03680038452148437,
+        "seed_bootstrap_95": [
+          0.018178304036458315,
+          0.0563036600748698
+        ],
+        "changed_decisions": 394,
+        "changed_fraction": 0.09619140625,
+        "mean_gain_when_changed": 0.3825745558375634
+      },
+      "oracle_own_vs_generic_nomination": {
+        "mean_paired_margin_gain": -0.000670115152994792,
+        "seed_bootstrap_95": [
+          -0.013125101725260406,
+          0.011959075927734361
+        ],
+        "changed_decisions": 255,
+        "changed_fraction": 0.062255859375,
+        "mean_gain_when_changed": -0.010763888888888892
+      },
+      "history_nomination_vs_base": {
+        "mean_paired_margin_gain": -0.005943298339843765,
+        "seed_bootstrap_95": [
+          -0.026234944661458343,
+          0.014158884684244784
+        ],
+        "changed_decisions": 440,
+        "changed_fraction": 0.107421875,
+        "mean_gain_when_changed": -0.055326704545454686
+      },
+      "history_own_vs_generic_nomination": {
+        "mean_paired_margin_gain": -0.013697306315104164,
+        "seed_bootstrap_95": [
+          -0.02984619140625,
+          0.0015106201171875178
+        ],
+        "changed_decisions": 257,
+        "changed_fraction": 0.062744140625,
+        "mean_gain_when_changed": -0.21830415045395585
+      }
+    },
+    "128": {
+      "sampling_noise_base": {
+        "mean_paired_margin_gain": -0.010042826334635418,
+        "seed_bootstrap_95": [
+          -0.03093719482421875,
+          0.009457906087239624
+        ],
+        "changed_decisions": 946,
+        "changed_fraction": 0.23095703125,
+        "mean_gain_when_changed": -0.04348352713178295
+      },
+      "sampling_noise_own": {
+        "mean_paired_margin_gain": -0.007394154866536448,
+        "seed_bootstrap_95": [
+          -0.030433654785156247,
+          0.015080769856770836
+        ],
+        "changed_decisions": 1129,
+        "changed_fraction": 0.275634765625,
+        "mean_gain_when_changed": -0.026825915264245603
+      },
+      "sampling_noise_pool": {
+        "mean_paired_margin_gain": -0.004833221435546899,
+        "seed_bootstrap_95": [
+          -0.025170644124348947,
+          0.016487121582031226
+        ],
+        "changed_decisions": 1092,
+        "changed_fraction": 0.2666015625,
+        "mean_gain_when_changed": -0.0181290064102565
+      },
+      "exact_information_base": {
+        "mean_paired_margin_gain": 0.07916641235351561,
+        "seed_bootstrap_95": [
+          0.05706532796223957,
+          0.10159428914388025
+        ],
+        "changed_decisions": 1083,
+        "changed_fraction": 0.264404296875,
+        "mean_gain_when_changed": 0.29941424284395196
+      },
+      "exact_information_own": {
+        "mean_paired_margin_gain": 0.1022046407063802,
+        "seed_bootstrap_95": [
+          0.07737731933593749,
+          0.12785593668619794
+        ],
+        "changed_decisions": 1278,
+        "changed_fraction": 0.31201171875,
+        "mean_gain_when_changed": 0.32756667318727173
+      },
+      "exact_information_pool": {
+        "mean_paired_margin_gain": 0.11459986368815102,
+        "seed_bootstrap_95": [
+          0.08750025431315102,
+          0.14186859130859372
+        ],
+        "changed_decisions": 1301,
+        "changed_fraction": 0.317626953125,
+        "mean_gain_when_changed": 0.3608001857545477
+      },
+      "observable_history_base": {
+        "mean_paired_margin_gain": -0.043107350667317725,
+        "seed_bootstrap_95": [
+          -0.06715393066406254,
+          -0.01870346069335939
+        ],
+        "changed_decisions": 1022,
+        "changed_fraction": 0.24951171875,
+        "mean_gain_when_changed": -0.17276683789954345
+      },
+      "observable_history_own": {
+        "mean_paired_margin_gain": -0.0516955057779948,
+        "seed_bootstrap_95": [
+          -0.07706705729166666,
+          -0.02372868855794271
+        ],
+        "changed_decisions": 1218,
+        "changed_fraction": 0.29736328125,
+        "mean_gain_when_changed": -0.17384629857690206
+      },
+      "observable_history_pool": {
+        "mean_paired_margin_gain": -0.04325993855794271,
+        "seed_bootstrap_95": [
+          -0.07104873657226562,
+          -0.01547241210937501
+        ],
+        "changed_decisions": 1241,
+        "changed_fraction": 0.302978515625,
+        "mean_gain_when_changed": -0.1427821984958367
+      },
+      "correct_vs_wrong_history_base": {
+        "mean_paired_margin_gain": 0.011531829833984346,
+        "seed_bootstrap_95": [
+          -0.012168884277343773,
+          0.03504053751627604
+        ],
+        "changed_decisions": 865,
+        "changed_fraction": 0.211181640625,
+        "mean_gain_when_changed": 0.05460621387283223
+      },
+      "correct_vs_wrong_history_own": {
+        "mean_paired_margin_gain": 0.010420481363932258,
+        "seed_bootstrap_95": [
+          -0.016624450683593812,
+          0.0377731323242187
+        ],
+        "changed_decisions": 1015,
+        "changed_fraction": 0.247802734375,
+        "mean_gain_when_changed": 0.04205151888341531
+      },
+      "correct_vs_wrong_history_pool": {
+        "mean_paired_margin_gain": 0.020609537760416654,
+        "seed_bootstrap_95": [
+          -0.005654652913411463,
+          0.04803593953450518
+        ],
+        "changed_decisions": 1003,
+        "changed_fraction": 0.244873046875,
+        "mean_gain_when_changed": 0.08416417414423391
+      },
+      "population_vs_generic_base": {
+        "mean_paired_margin_gain": 0.0620269775390625,
+        "seed_bootstrap_95": [
+          0.04075241088867181,
+          0.08396402994791671
+        ],
+        "changed_decisions": 1008,
+        "changed_fraction": 0.24609375,
+        "mean_gain_when_changed": 0.25204613095238093
+      },
+      "population_vs_generic_own": {
+        "mean_paired_margin_gain": 0.07474390665690106,
+        "seed_bootstrap_95": [
+          0.050395965576171896,
+          0.09988784790039061
+        ],
+        "changed_decisions": 1221,
+        "changed_fraction": 0.298095703125,
+        "mean_gain_when_changed": 0.25073795386295394
+      },
+      "population_vs_generic_pool": {
+        "mean_paired_margin_gain": 0.08518600463867188,
+        "seed_bootstrap_95": [
+          0.05910746256510418,
+          0.10891596476236978
+        ],
+        "changed_decisions": 1253,
+        "changed_fraction": 0.305908203125,
+        "mean_gain_when_changed": 0.27846917398244214
+      },
+      "oracle_vs_population_base": {
+        "mean_paired_margin_gain": 0.01713943481445311,
+        "seed_bootstrap_95": [
+          -0.00027338663736978323,
+          0.03398895263671871
+        ],
+        "changed_decisions": 891,
+        "changed_fraction": 0.217529296875,
+        "mean_gain_when_changed": 0.0787913860830527
+      },
+      "oracle_vs_population_own": {
+        "mean_paired_margin_gain": 0.02746073404947914,
+        "seed_bootstrap_95": [
+          0.00691350301106766,
+          0.04769261678059892
+        ],
+        "changed_decisions": 1027,
+        "changed_fraction": 0.250732421875,
+        "mean_gain_when_changed": 0.10952207075624787
+      },
+      "oracle_vs_population_pool": {
+        "mean_paired_margin_gain": 0.02941385904947914,
+        "seed_bootstrap_95": [
+          0.007829030354817695,
+          0.050834655761718736
+        ],
+        "changed_decisions": 1046,
+        "changed_fraction": 0.25537109375,
+        "mean_gain_when_changed": 0.1151808476736774
+      },
+      "history_vs_population_base": {
+        "mean_paired_margin_gain": -0.10513432820638022,
+        "seed_bootstrap_95": [
+          -0.12849171956380212,
+          -0.08097966512044273
+        ],
+        "changed_decisions": 1101,
+        "changed_fraction": 0.268798828125,
+        "mean_gain_when_changed": -0.39112643808658804
+      },
+      "history_vs_population_own": {
+        "mean_paired_margin_gain": -0.12643941243489587,
+        "seed_bootstrap_95": [
+          -0.15470504760742188,
+          -0.09824371337890625
+        ],
+        "changed_decisions": 1289,
+        "changed_fraction": 0.314697265625,
+        "mean_gain_when_changed": -0.40178109645720206
+      },
+      "history_vs_population_pool": {
+        "mean_paired_margin_gain": -0.1284459431966146,
+        "seed_bootstrap_95": [
+          -0.1559766133626302,
+          -0.09873708089192705
+        ],
+        "changed_decisions": 1317,
+        "changed_fraction": 0.321533203125,
+        "mean_gain_when_changed": -0.39947956213616803
+      },
+      "oracle_vs_lineup_base": {
+        "mean_paired_margin_gain": 0.020117441813151025,
+        "seed_bootstrap_95": [
+          0.004777272542317688,
+          0.035568237304687486
+        ],
+        "changed_decisions": 649,
+        "changed_fraction": 0.158447265625,
+        "mean_gain_when_changed": 0.12696616589625054
+      },
+      "oracle_vs_lineup_own": {
+        "mean_paired_margin_gain": 0.022293090820312486,
+        "seed_bootstrap_95": [
+          0.003430684407552059,
+          0.039844512939453104
+        ],
+        "changed_decisions": 796,
+        "changed_fraction": 0.1943359375,
+        "mean_gain_when_changed": 0.11471419597989942
+      },
+      "oracle_vs_lineup_pool": {
+        "mean_paired_margin_gain": 0.028853098551432265,
+        "seed_bootstrap_95": [
+          0.010130564371744788,
+          0.04778544108072912
+        ],
+        "changed_decisions": 785,
+        "changed_fraction": 0.191650390625,
+        "mean_gain_when_changed": 0.15055069002123128
+      },
+      "lineup_vs_population_base": {
+        "mean_paired_margin_gain": -0.002978006998697913,
+        "seed_bootstrap_95": [
+          -0.020727793375651005,
+          0.014233907063802053
+        ],
+        "changed_decisions": 826,
+        "changed_fraction": 0.20166015625,
+        "mean_gain_when_changed": -0.014767453591606116
+      },
+      "lineup_vs_population_own": {
+        "mean_paired_margin_gain": 0.005167643229166656,
+        "seed_bootstrap_95": [
+          -0.014241536458333367,
+          0.025184631347656274
+        ],
+        "changed_decisions": 976,
+        "changed_fraction": 0.23828125,
+        "mean_gain_when_changed": 0.021687158469945313
+      },
+      "lineup_vs_population_pool": {
+        "mean_paired_margin_gain": 0.0005607604980468768,
+        "seed_bootstrap_95": [
+          -0.01989110310872397,
+          0.021485646565755228
+        ],
+        "changed_decisions": 981,
+        "changed_fraction": 0.239501953125,
+        "mean_gain_when_changed": 0.0023413608562691214
+      },
+      "lineup_vs_generic_base": {
+        "mean_paired_margin_gain": 0.059048970540364586,
+        "seed_bootstrap_95": [
+          0.03675969441731769,
+          0.08184560139973958
+        ],
+        "changed_decisions": 1064,
+        "changed_fraction": 0.259765625,
+        "mean_gain_when_changed": 0.22731633771929827
+      },
+      "lineup_vs_generic_own": {
+        "mean_paired_margin_gain": 0.07991154988606772,
+        "seed_bootstrap_95": [
+          0.053328196207682296,
+          0.10501352945963548
+        ],
+        "changed_decisions": 1265,
+        "changed_fraction": 0.308837890625,
+        "mean_gain_when_changed": 0.2587491765480896
+      },
+      "lineup_vs_generic_pool": {
+        "mean_paired_margin_gain": 0.08574676513671875,
+        "seed_bootstrap_95": [
+          0.05914306640625,
+          0.11115264892578122
+        ],
+        "changed_decisions": 1287,
+        "changed_fraction": 0.314208984375,
+        "mean_gain_when_changed": 0.27289724164724166
+      },
+      "family_history_vs_population_base": {
+        "mean_paired_margin_gain": 0.004689534505208347,
+        "seed_bootstrap_95": [
+          -0.014157613118489563,
+          0.022595723470052093
+        ],
+        "changed_decisions": 801,
+        "changed_fraction": 0.195556640625,
+        "mean_gain_when_changed": 0.023980441115272647
+      },
+      "family_history_vs_population_own": {
+        "mean_paired_margin_gain": 0.01527786254882813,
+        "seed_bootstrap_95": [
+          -0.0054130554199218394,
+          0.03506215413411458
+        ],
+        "changed_decisions": 947,
+        "changed_fraction": 0.231201171875,
+        "mean_gain_when_changed": 0.06608038542766634
+      },
+      "family_history_vs_population_pool": {
+        "mean_paired_margin_gain": 0.009653727213541678,
+        "seed_bootstrap_95": [
+          -0.011590321858723949,
+          0.029071807861328156
+        ],
+        "changed_decisions": 945,
+        "changed_fraction": 0.230712890625,
+        "mean_gain_when_changed": 0.04184303350970022
+      },
+      "oracle_vs_family_history_base": {
+        "mean_paired_margin_gain": 0.012449900309244767,
+        "seed_bootstrap_95": [
+          -0.0008697509765625306,
+          0.026543935139973954
+        ],
+        "changed_decisions": 492,
+        "changed_fraction": 0.1201171875,
+        "mean_gain_when_changed": 0.10364795054200521
+      },
+      "oracle_vs_family_history_own": {
+        "mean_paired_margin_gain": 0.012182871500651012,
+        "seed_bootstrap_95": [
+          -0.0033734639485677345,
+          0.028385162353515608
+        ],
+        "changed_decisions": 604,
+        "changed_fraction": 0.1474609375,
+        "mean_gain_when_changed": 0.08261761865342143
+      },
+      "oracle_vs_family_history_pool": {
+        "mean_paired_margin_gain": 0.019760131835937465,
+        "seed_bootstrap_95": [
+          0.003841400146484348,
+          0.036026000976562444
+        ],
+        "changed_decisions": 600,
+        "changed_fraction": 0.146484375,
+        "mean_gain_when_changed": 0.13489583333333308
+      },
+      "family_history_vs_lineup_base": {
+        "mean_paired_margin_gain": 0.00766754150390626,
+        "seed_bootstrap_95": [
+          -0.010461171468098917,
+          0.025179545084635418
+        ],
+        "changed_decisions": 764,
+        "changed_fraction": 0.1865234375,
+        "mean_gain_when_changed": 0.04110765706806288
+      },
+      "family_history_vs_lineup_own": {
+        "mean_paired_margin_gain": 0.010110219319661475,
+        "seed_bootstrap_95": [
+          -0.010815938313802061,
+          0.029280344645182307
+        ],
+        "changed_decisions": 927,
+        "changed_fraction": 0.226318359375,
+        "mean_gain_when_changed": 0.044672554836389856
+      },
+      "family_history_vs_lineup_pool": {
+        "mean_paired_margin_gain": 0.009092966715494801,
+        "seed_bootstrap_95": [
+          -0.012130737304687505,
+          0.028296152750651078
+        ],
+        "changed_decisions": 918,
+        "changed_fraction": 0.22412109375,
+        "mean_gain_when_changed": 0.04057166848220774
+      },
+      "learned_history_vs_learned_population_base": {
+        "mean_paired_margin_gain": 0.02095158894856769,
+        "seed_bootstrap_95": [
+          0.002035776774088519,
+          0.04103597005208328
+        ],
+        "changed_decisions": 853,
+        "changed_fraction": 0.208251953125,
+        "mean_gain_when_changed": 0.10060692653380218
+      },
+      "learned_history_vs_learned_population_own": {
+        "mean_paired_margin_gain": 0.024922688802083294,
+        "seed_bootstrap_95": [
+          0.003027598063150968,
+          0.04644393920898432
+        ],
+        "changed_decisions": 1032,
+        "changed_fraction": 0.251953125,
+        "mean_gain_when_changed": 0.09891795865633059
+      },
+      "learned_history_vs_learned_population_pool": {
+        "mean_paired_margin_gain": 0.025342305501302044,
+        "seed_bootstrap_95": [
+          0.0031267801920572347,
+          0.04749425252278641
+        ],
+        "changed_decisions": 1003,
+        "changed_fraction": 0.244873046875,
+        "mean_gain_when_changed": 0.10349160850780975
+      },
+      "family_history_vs_learned_history_base": {
+        "mean_paired_margin_gain": 0.003045399983723974,
+        "seed_bootstrap_95": [
+          -0.015853881835937503,
+          0.02243550618489586
+        ],
+        "changed_decisions": 804,
+        "changed_fraction": 0.1962890625,
+        "mean_gain_when_changed": 0.015514873548922137
+      },
+      "family_history_vs_learned_history_own": {
+        "mean_paired_margin_gain": 0.003748575846354195,
+        "seed_bootstrap_95": [
+          -0.01747512817382807,
+          0.025271097819010453
+        ],
+        "changed_decisions": 944,
+        "changed_fraction": 0.23046875,
+        "mean_gain_when_changed": 0.016265007062147018
+      },
+      "family_history_vs_learned_history_pool": {
+        "mean_paired_margin_gain": -0.0063311258951822755,
+        "seed_bootstrap_95": [
+          -0.027292887369791644,
+          0.013927459716796873
+        ],
+        "changed_decisions": 956,
+        "changed_fraction": 0.2333984375,
+        "mean_gain_when_changed": -0.02712582810320774
+      },
+      "learned_population_vs_population_base": {
+        "mean_paired_margin_gain": -0.01930745442708332,
+        "seed_bootstrap_95": [
+          -0.03750991821289062,
+          -0.0009651184082030975
+        ],
+        "changed_decisions": 823,
+        "changed_fraction": 0.200927734375,
+        "mean_gain_when_changed": -0.09609153503442681
+      },
+      "learned_population_vs_population_own": {
+        "mean_paired_margin_gain": -0.01339340209960936,
+        "seed_bootstrap_95": [
+          -0.034033457438151046,
+          0.007910410563151025
+        ],
+        "changed_decisions": 990,
+        "changed_fraction": 0.24169921875,
+        "mean_gain_when_changed": -0.05541351010101003
+      },
+      "learned_population_vs_population_pool": {
+        "mean_paired_margin_gain": -0.009357452392578092,
+        "seed_bootstrap_95": [
+          -0.030506134033203094,
+          0.012725830078125052
+        ],
+        "changed_decisions": 972,
+        "changed_fraction": 0.2373046875,
+        "mean_gain_when_changed": -0.039432227366255006
+      },
+      "learned_history_vs_population_base": {
+        "mean_paired_margin_gain": 0.0016441345214843726,
+        "seed_bootstrap_95": [
+          -0.015687306722005228,
+          0.020636240641276032
+        ],
+        "changed_decisions": 897,
+        "changed_fraction": 0.218994140625,
+        "mean_gain_when_changed": 0.007507664437012253
+      },
+      "learned_history_vs_population_own": {
+        "mean_paired_margin_gain": 0.011529286702473935,
+        "seed_bootstrap_95": [
+          -0.008706410725911488,
+          0.032624562581380204
+        ],
+        "changed_decisions": 1070,
+        "changed_fraction": 0.26123046875,
+        "mean_gain_when_changed": 0.04413454049844227
+      },
+      "learned_history_vs_population_pool": {
+        "mean_paired_margin_gain": 0.015984853108723954,
+        "seed_bootstrap_95": [
+          -0.004000345865885403,
+          0.036570231119791664
+        ],
+        "changed_decisions": 1077,
+        "changed_fraction": 0.262939453125,
+        "mean_gain_when_changed": 0.06079290467347568
+      },
+      "oracle_vs_learned_history_base": {
+        "mean_paired_margin_gain": 0.01549530029296874,
+        "seed_bootstrap_95": [
+          -0.0007171630859375118,
+          0.03155136108398439
+        ],
+        "changed_decisions": 810,
+        "changed_fraction": 0.19775390625,
+        "mean_gain_when_changed": 0.07835648148148143
+      },
+      "oracle_vs_learned_history_own": {
+        "mean_paired_margin_gain": 0.015931447347005207,
+        "seed_bootstrap_95": [
+          -0.004247029622395804,
+          0.035891215006510456
+        ],
+        "changed_decisions": 967,
+        "changed_fraction": 0.236083984375,
+        "mean_gain_when_changed": 0.06748211823509134
+      },
+      "oracle_vs_learned_history_pool": {
+        "mean_paired_margin_gain": 0.013429005940755188,
+        "seed_bootstrap_95": [
+          -0.006726582845052116,
+          0.03316497802734375
+        ],
+        "changed_decisions": 980,
+        "changed_fraction": 0.2392578125,
+        "mean_gain_when_changed": 0.05612776360544209
+      },
+      "generic_nomination_vs_base": {
+        "mean_paired_margin_gain": 0.03516133626302082,
+        "seed_bootstrap_95": [
+          0.019274393717447918,
+          0.05301539103190103
+        ],
+        "changed_decisions": 340,
+        "changed_fraction": 0.0830078125,
+        "mean_gain_when_changed": 0.42359068627450963
+      },
+      "oracle_nomination_vs_base": {
+        "mean_paired_margin_gain": 0.05819956461588541,
+        "seed_bootstrap_95": [
+          0.04250081380208335,
+          0.07475916544596355
+        ],
+        "changed_decisions": 338,
+        "changed_fraction": 0.08251953125,
+        "mean_gain_when_changed": 0.7052822978303747
+      },
+      "oracle_own_vs_generic_nomination": {
+        "mean_paired_margin_gain": 0.005031585693359375,
+        "seed_bootstrap_95": [
+          -0.0049324035644531285,
+          0.015413920084635414
+        ],
+        "changed_decisions": 200,
+        "changed_fraction": 0.048828125,
+        "mean_gain_when_changed": 0.10304687500000001
+      },
+      "history_nomination_vs_base": {
+        "mean_paired_margin_gain": 0.026573181152343743,
+        "seed_bootstrap_95": [
+          0.008665720621744784,
+          0.04470316569010418
+        ],
+        "changed_decisions": 376,
+        "changed_fraction": 0.091796875,
+        "mean_gain_when_changed": 0.28947805851063824
+      },
+      "history_own_vs_generic_nomination": {
+        "mean_paired_margin_gain": -0.017529805501302096,
+        "seed_bootstrap_95": [
+          -0.030044555664062517,
+          -0.005620320638020848
+        ],
+        "changed_decisions": 197,
+        "changed_fraction": 0.048095703125,
+        "mean_gain_when_changed": -0.3644775803722507
+      }
+    }
+  },
+  "lineup_identity": {
+    "identical_opponent_decisions": 540,
+    "exact_matches_with_oracle": 540,
+    "differs_from_oracle_elsewhere": 3499
+  },
+  "extra_exact_information_gain_high_minus_low_base": {
+    "mean_paired_margin_gain": -0.002615610758463531,
+    "seed_bootstrap_95": [
+      -0.03266016642252609,
+      0.027013142903645822
+    ]
+  },
+  "family_prediction_gain_nats_per_action": 0.07343600944199101,
+  "family_scored_prefix_actions": 97539,
+  "learned_prediction_gain_nats_per_action": 0.05453122111039989,
+  "learned_scored_prefix_actions": 97539,
+  "family_posterior_mass_on_actual": 0.8029526822749289,
+  "learned_posterior_mass_on_actual": 0.34629703805179374,
+  "primary_comparison": "learned_history_vs_learned_population_own",
+  "primary_planning_samples": 128,
+  "primary": {
+    "mean_paired_margin_gain": 0.024922688802083294,
+    "seed_bootstrap_95": [
+      0.003027598063150968,
+      0.04644393920898432
+    ],
+    "changed_decisions": 1032,
+    "changed_fraction": 0.251953125,
+    "mean_gain_when_changed": 0.09891795865633059
+  },
+  "scored_prefix_actions": 97539,
+  "history_prediction_gain_nats_per_action": -0.13414551729683202
+}
