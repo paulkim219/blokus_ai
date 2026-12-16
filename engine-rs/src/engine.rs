@@ -98,6 +98,23 @@ impl Engine {
         self.search.set_squeeze_target(target);
     }
 
+    /// Diagnostic (v5.6 teacher pilot): set the tree up for `seat` at `position` and return the root's
+    /// candidate moves and priors, with no iteration. With `native.net` and `rootBlend` 1.0 the priors are
+    /// the network's softmax over the root moves. Reads the recent placements set by `set_recent`.
+    pub fn root_prior(&mut self, position: &mut Position, seat: usize) -> (Vec<i32>, Vec<f64>) {
+        let recent = std::mem::take(&mut self.recent);
+        self.search.set_recent(&recent);
+        self.last_tree = None;
+        if position.turn != seat {
+            position.force_turn(seat);
+        }
+        if self.search.prepare(position, seat) == 0 {
+            return (Vec::new(), Vec::new());
+        }
+        let (moves, priors) = self.search.root_candidates();
+        (moves.to_vec(), priors.to_vec())
+    }
+
     /// `searchBestMoveV12` with an iteration budget. Returns the ranked root moves, best first.
     pub fn search(&mut self, position: &mut Position, seat: usize, budget: u32, rng: &mut Rng, stats: &mut MoveStats) -> Vec<Ranked> {
         let recent = std::mem::take(&mut self.recent);
