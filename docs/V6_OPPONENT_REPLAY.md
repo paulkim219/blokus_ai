@@ -369,3 +369,11 @@ v5.2 returns all legal moves at the root (`rootFull`). Below own move 3, it uses
 Under *small* or *null*, opponent identification against Pentobi 5–7 is closed. v6 is redirected towards behaviour differences that change the best move, with more diverse opponents, including humans. B − A is reported for v5 either way.
 
 **Secondary diagnostic (descriptive, after the pilot).** Labelled per-level models across levels 1–7 (all 8,800 ladder games, the same seed rule), each compared with the seat-colour model.
+
+**Result (2026-12-16): small.**
+- **Primary:** C − B = +0.0061 [+0.0049, +0.0074]; at 2,000 base iterations, +0.0056 [+0.0044, +0.0066].
+- **Where the level adds:** mostly in own moves 0–2 (+0.026, likely book differences); 0.001–0.004 in the middlegame.
+- **Decision:** opponent identification against Pentobi 5–7 is closed; v6 is redirected as preregistered.
+- **Secondary (v5):** B − A = +0.322 [+0.315, +0.329], and +0.488 at 2,000 base iterations. Search features predict Pentobi's moves far better than the n11 prior, most in own moves 9–14.
+
+[Protocol-9 stage A2 results](../research_paper/v6_search_prediction_mac/README.md)
