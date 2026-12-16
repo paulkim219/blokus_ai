@@ -198,3 +198,61 @@ Run: `V6_LEARNED_MODELS=<fit.json> python3 engine-rs/scripts/v6_opponent_replay.
 - **Next:** protocol 8, unlabelled learning (EM).
 
 [Protocol-7 results](../research_paper/v6_opponent_replay_learned_mac/README.md)
+
+## Can useful opponent policies be discovered from unlabelled game records? (protocol 8, preregistered 2026-12-16)
+
+Written and committed before any protocol-8 training game, fit or replay. Protocol 7 fitted the held-out family from labelled games. Here the training games carry no opponent labels. The policies must be discovered as a mixture, then used by the unchanged protocol-7 planners (`learned_population`, `learned_history`; replay code `68d81507`, unchanged).
+
+**Training games.** `v6_league_games` (unchanged), four independent samples of 256 games:
+- **S1:** 154,000,000–255;
+- **S2:** 154,001,000–255;
+- **S3:** 154,002,000–255;
+- **S4:** 154,003,000–255.
+
+The unlabelled fit sees every opponent seat's decisions (not the hero's), grouped by seat-game (game seed, seat), with no policy labels. Labels are used only for the labelled control, and for reporting how well the discovered components match the true policies.
+
+**Unlabelled fit (EM)** (`ml/v6_fit_unlabelled_family.py`):
+- **Model:** a mixture of three components, each a 6-band n11 logit (bands [0, 3, 6, 9, 12, 15, 22], 39 features, L2 1e-3 on standardised columns).
+- **Latent identity:** one per seat-game, so an opponent keeps one type for the whole game.
+- **Mixing weights:** fixed at 1/3, matching the planners' uniform prior. The planners already assume three equally common types, as the true population is.
+- **E-step:** responsibilities ∝ ∏ over the seat-game's decisions of p_k(chosen move).
+- **M-step:** per component and band, a logit fitted with each decision weighted by its seat-game's responsibility, by L-BFGS warm-started from the previous weights.
+- **Stopping:** when the mean training log-likelihood per decision improves by less than 1e-5, or after 60 iterations.
+- **Initialisation:** 8 deterministic restarts (numpy `default_rng(r)`, r = 0–7), each drawing Dirichlet(1, 1, 1) responsibilities per seat-game.
+- **Selection:** the restart with the highest final training log-likelihood. No replay outcome and no label is consulted.
+- **Component order:** by descending total responsibility, a rule that uses no labels.
+
+**Labelled control:** the protocol-7 fit (`ml/v6_fit_learned_family.py`) on the identical 256 games of each sample.
+
+**Runs.** Eight replays: U1–U4 (unlabelled) and L1–L4 (labelled). Each runs the protocol-7 command on the same 1,024 fresh seed blocks, 155,000,000–155,001,023, with 128 planning draws (32 nested) and 64 scoring draws. A descriptive ninth run, U1-low, uses S1's lowest-likelihood restart.
+
+**Cross-run pairing.**
+- **Per decision:** a planner's value is the scoring value of the move it picks in the `own` scope.
+- **Shared scoring:** scoring draws and the true policies are shared across runs, so the same move has the same value in every run. The read-out checks this on every shared candidate and stops on any mismatch.
+- **Averages:** four-fit averages are taken per decision, then bootstrapped over seed blocks (2,000 resamples, seed 611).
+
+**Endpoints (`own` scope, 128 draws):**
+- **Primary:** the unlabelled history advantage averaged over U1–U4, i.e. the per-decision mean over the four fits of `learned_history − learned_population`.
+- **Secondary:** the cost of removing labels, mean over k of `learned_history(L_k) − learned_history(U_k)`.
+- **Descriptive:**
+  - each fit's history advantage;
+  - the labelled four-fit average;
+  - `learned_history(U) − population` and `family_history − learned_history(U)`, as four-fit averages;
+  - the prediction gain;
+  - each selected fit's agreement with the true labels: the fraction of seat-games whose highest-responsibility component matches its true policy, under the best permutation;
+  - every restart's final training log-likelihood and its agreement with the selected restart;
+  - U1-low against U1.
+
+**Decision rule (primary):**
+- **Strong pass:** lower bound > 0 and mean ≥ +0.020.
+- **Pass:** lower bound > 0.
+- **Inconclusive:** the interval spans 0.
+- **Fail:** upper bound < 0.
+
+Individual fits, the cost of removing labels and the sensitivity to initialisation are reported separately. Intervals are conditional on the fitted models.
+
+**Checks:**
+- **Shared scoring:** the cross-run value check above.
+- **Lineup identity:** holds in every run.
+- **Validity:** the protocol-7 validation passes.
+- **EM likelihood:** never decreases by more than 1e-9 per decision between iterations; any violation is reported.
