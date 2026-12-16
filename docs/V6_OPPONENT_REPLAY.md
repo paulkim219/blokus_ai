@@ -139,3 +139,53 @@ Written and committed before any protocol-6 replay. Protocol 5 found that knowin
 Run: `python3 engine-rs/scripts/v6_opponent_replay.py --transfer --family --workers N --seed-base 150000000 --seeds 512 --out tmp/v6-replay-family/fresh`.
 
 **Result (2026-12-16):** primary +0.044 [+0.015, +0.075]; oracle gap +0.017 [−0.005, +0.038]. [Protocol-6 results](../research_paper/v6_opponent_replay_family_mac/README.md)
+
+## Can the advantage survive learning the family from earlier games? (protocol 7, preregistered 2026-12-16)
+
+Written and committed before any protocol-7 training game, fit or replay. Protocol 6: Bayesian history over the *true* held-out family beats the population prior by +0.044 [+0.015, +0.075]. Both planners were privileged. Here the planner's only knowledge of the opponents comes from earlier games. The design was agreed with the user after a descriptive feasibility check (`research_paper/v6_learned_family_draft.md`, `c485f3f1`; seeds 151,000,000–999, used only to choose G). Labels are available only in training. At evaluation the observer infers each seat from public moves.
+
+**Training games.** `engine-rs/examples/v6_league_games.rs` (unchanged from `c485f3f1`):
+- the hero seat (seed mod 4) plays the base v5 prior, as the replay's hero does before the evaluated decision;
+- each other seat plays one of the three held-out policies, drawn uniformly per seat;
+- each policy's seats are labelled.
+
+Samples:
+- **A:** 153,000,000–153,000,255 (256 games);
+- **B:** 153,001,000–127; **C:** 153,002,000–127; **D:** 153,003,000–127 (128 games each).
+
+**Fit.** Per policy, the n11 model: a multinomial logit over all legal moves, 39 features, bands [0, 3, 6, 9, 12, 15, 22], L2 1e-3 on standardised columns, L-BFGS. It uses every decision that policy made in the training games, and nothing else. There are seven fits:
+- **A128 (primary):** the first 128 games of A;
+- **A32, A64, A256:** the first G games of A (a nested learning curve);
+- **B128, C128, D128:** replicates.
+
+Each fit is a JSON list of three models, in the order l7-imitation, next-seat-response, edge-preservation. Its SHA-256 is recorded in the replay manifest.
+
+**New planners** (models 7–9 of the league are the fitted ones; the true held-out policies stay at 4–6 and are used only by `oracle`, `lineup`, `population`, `family_history` and the scoring draws):
+- `learned_population`: the population planner, but its continuations simulate the fitted models;
+- `learned_history`: `family_history`'s Bayesian update and draws over the fitted models;
+- both nominate their own outside move;
+- the eight protocol-6 planners are unchanged and keep their streams, and only the shared candidate pool gains the new nominees.
+
+**Run.** Per fit, 1,024 fresh seed blocks, 152,000,000–152,001,023 (4,096 decisions); the same blocks for all seven fits. 128 planning draws (32 nested), 64 scoring draws. The evaluation always uses the true policies.
+
+**Endpoints (`own` scope, 128 draws, 95% seed-block bootstrap):**
+- **Primary (fit A128):** `learned_history_vs_learned_population_own`.
+- **Secondary (A128):** `family_history_vs_learned_history_own`, the cost of learning.
+- **Descriptive:**
+  - `learned_population_vs_population_own`;
+  - the learned posterior's prediction gain in nats per action (same warm-up rule as protocol 6);
+  - the same endpoints for A32, A64, A256, B128, C128 and D128;
+  - each fit's log-likelihood per action on the feasibility test games (151,000,000–999, seeds ending in 4 or 9) against the true policies'.
+
+**Decision rule (primary):**
+- **Pass:** lower bound > 0 → protocol 8, unlabelled learning (EM). Labelled **strong pass** if also the point estimate ≥ +0.030. That label is descriptive, not a second test.
+- **Inconclusive:** the interval spans 0 → report the blocks needed to resolve +0.030 at 80% power.
+- **Fail:** upper bound < 0 → investigate the fits and the posterior's calibration before more observer work.
+- **Replicates:** if the primary passes but any of B128, C128 or D128 has a lower bound below 0, the result is labelled *depends on the training sample*. All four 128-game intervals are reported, including the smallest.
+- **Caveat:** the intervals are conditional on each fit. They describe evaluation uncertainty, not training uncertainty. The replicates are the check on the training sample.
+
+**Checks:**
+- **Identity gate (before any primary replay):** with the true policies supplied as the "fitted" models, `learned_population` must equal `population`, and `learned_history` must equal `family_history` (planning vectors and nominees), on 8 smoke blocks 152,900,000–007.
+- **Validity:** posteriors are valid probability vectors, and the protocol-6 validation still holds.
+
+Run: `V6_LEARNED_MODELS=<fit.json> python3 engine-rs/scripts/v6_opponent_replay.py --transfer --learned <fit.json> --workers 12 --seed-base 152000000 --seeds 1024 --out tmp/v6-replay-learned/<fit>`.
