@@ -1,0 +1,222 @@
+{
+ "seed_base": 153000000,
+ "games": 64,
+ "order": [
+  "l7-imitation",
+  "next-seat-response",
+  "edge-preservation"
+ ],
+ "bands": [
+  0,
+  3,
+  6,
+  9,
+  12,
+  15,
+  22
+ ],
+ "l2": 0.001,
+ "policies": [
+  {
+   "policy": "l7-imitation",
+   "decisions": 1117,
+   "games_present": 47,
+   "bands": [
+    {
+     "band": [
+      0,
+      3
+     ],
+     "decisions": 201,
+     "iterations": 148,
+     "converged": true
+    },
+    {
+     "band": [
+      3,
+      6
+     ],
+     "decisions": 201,
+     "iterations": 91,
+     "converged": true
+    },
+    {
+     "band": [
+      6,
+      9
+     ],
+     "decisions": 201,
+     "iterations": 66,
+     "converged": true
+    },
+    {
+     "band": [
+      9,
+      12
+     ],
+     "decisions": 200,
+     "iterations": 37,
+     "converged": true
+    },
+    {
+     "band": [
+      12,
+      15
+     ],
+     "decisions": 184,
+     "iterations": 61,
+     "converged": true
+    },
+    {
+     "band": [
+      15,
+      22
+     ],
+     "decisions": 130,
+     "iterations": 39,
+     "converged": true
+    }
+   ],
+   "check": {
+    "decisions": 3560,
+    "fitted_loglik": -3.019736844987853,
+    "true_loglik": -2.8805327562698753,
+    "fitted_minus_true": -0.13920408871797774
+   }
+  },
+  {
+   "policy": "next-seat-response",
+   "decisions": 1088,
+   "games_present": 46,
+   "bands": [
+    {
+     "band": [
+      0,
+      3
+     ],
+     "decisions": 195,
+     "iterations": 168,
+     "converged": true
+    },
+    {
+     "band": [
+      3,
+      6
+     ],
+     "decisions": 195,
+     "iterations": 95,
+     "converged": true
+    },
+    {
+     "band": [
+      6,
+      9
+     ],
+     "decisions": 195,
+     "iterations": 87,
+     "converged": true
+    },
+    {
+     "band": [
+      9,
+      12
+     ],
+     "decisions": 195,
+     "iterations": 43,
+     "converged": true
+    },
+    {
+     "band": [
+      12,
+      15
+     ],
+     "decisions": 179,
+     "iterations": 37,
+     "converged": true
+    },
+    {
+     "band": [
+      15,
+      22
+     ],
+     "decisions": 129,
+     "iterations": 51,
+     "converged": true
+    }
+   ],
+   "check": {
+    "decisions": 3125,
+    "fitted_loglik": -2.6263685688574263,
+    "true_loglik": -2.476400949815356,
+    "fitted_minus_true": -0.14996761904207023
+   }
+  },
+  {
+   "policy": "edge-preservation",
+   "decisions": 1003,
+   "games_present": 44,
+   "bands": [
+    {
+     "band": [
+      0,
+      3
+     ],
+     "decisions": 180,
+     "iterations": 147,
+     "converged": true
+    },
+    {
+     "band": [
+      3,
+      6
+     ],
+     "decisions": 180,
+     "iterations": 71,
+     "converged": true
+    },
+    {
+     "band": [
+      6,
+      9
+     ],
+     "decisions": 180,
+     "iterations": 108,
+     "converged": true
+    },
+    {
+     "band": [
+      9,
+      12
+     ],
+     "decisions": 178,
+     "iterations": 42,
+     "converged": true
+    },
+    {
+     "band": [
+      12,
+      15
+     ],
+     "decisions": 165,
+     "iterations": 50,
+     "converged": true
+    },
+    {
+     "band": [
+      15,
+      22
+     ],
+     "decisions": 120,
+     "iterations": 54,
+     "converged": true
+    }
+   ],
+   "check": {
+    "decisions": 3286,
+    "fitted_loglik": -2.7895115159843127,
+    "true_loglik": -2.6341062418243073,
+    "fitted_minus_true": -0.15540527416000538
+   }
+  }
+ ]
+}
