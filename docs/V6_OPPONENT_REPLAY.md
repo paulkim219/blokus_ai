@@ -90,3 +90,29 @@ Run `python3 engine-rs/scripts/v6_opponent_replay.py --transfer --population --w
 Read `oracle_vs_population_own` for the value of the exact lineup above the correct prior and `population_vs_generic_own` for the effect of the prior alone. The two differences add up to `exact_information_own` on every decision. Use `base` for the common native shortlist. The pooled set can grow when the additional planner proposes another move.
 
 [Mac transfer results and archived records](../research_paper/v6_opponent_replay_transfer_mac/README.md)
+
+## Lineup-aware control: is seat identity worth anything? (protocol 5, preregistered 2026-12-15)
+
+Written and committed before any protocol-5 decision is replayed. Protocol 4 found the oracle +0.100 [+0.045, +0.157] above the correct population prior at 128 planning draws (−0.022 at 32). This control asks how much of that needs to know *which* opponent sits in which seat, rather than *which three* policies are at the table.
+
+**New planner, `lineup`.** It is given the actual three opponent policies of the decision but not their seats. In each continuation it assigns them to the three opponent seats by one of the six seat permutations and keeps that assignment for the whole continuation. Permutations are balanced: continuations are taken in cycles of six, and each cycle uses all six permutations once in an order shuffled by a dedicated stream (`stream(seed, 50 + stage, cycle)`, i.e. channels 70 for nomination and 80 for planning). That stream is used by no other planner and never touches the playout stream, so `lineup` shares every playout draw with `generic`, `oracle` and `population` (channel `stage + 1`). It nominates its own outside move like the other planners. Candidate generation, nomination, planning budgets, the held-out scoring draws (channel 40) and the other six planners are unchanged.
+
+**Identity gate (checked by the runner on every block; any failure stops the run).** When the three opponents use the same policy, every permutation is the actual assignment, so `lineup` must equal `oracle` exactly: identical planning vectors at both budgets and the same nominee. In the archived run (seeds 148,000,000–127) that is 18 of 128 blocks. On the archived seeds, the six existing planners' planning margins and the evaluation margins for every candidate that also appears in the archived protocol-4 records must reproduce those records exactly (checked after the run, before reading any lineup contrast).
+
+**Runs.**
+1. *Continuity (descriptive):* the archived 128 seed blocks, 148,000,000–148,000,127 (512 decisions). These decisions have been analysed three times already; they decide nothing.
+2. *Deciding run:* 512 fresh seed blocks, 149,000,000–149,000,511 (2,048 decisions), never used before.
+Both at 32 and 128 planning draws, 64 fresh scoring draws, four native candidates at root budget 300, 16 nomination samples, all decisions counted (forced and unavailable ones as zero).
+
+**Primary endpoint (deciding run, 128 draws, `own` scope):** `oracle_vs_lineup_own`, the paired final-margin difference per scheduled decision, with the 95% seed-block bootstrap interval (2,000 resamples of whole four-seat blocks).
+**Secondary:** `lineup_vs_population_own` at 128 draws (same run). Everything at 32 draws, the `base` and `pool` scopes, `lineup_vs_generic`, and all continuity-run numbers are descriptive. The share `lineup_vs_population / oracle_vs_population` is reported descriptively only; it is a ratio of two noisy differences and decides nothing.
+
+**Decision rule.**
+- Primary lower bound > 0 → knowing who sits where is worth something beyond knowing the lineup → pursue per-player adaptation.
+- Otherwise, secondary lower bound > 0 → the value is in the table's composition → prioritise estimating the table's composition.
+- Otherwise → inconclusive; report the number of seed blocks needed to detect a +0.05-point primary difference (half the protocol-4 oracle gain) with 80% power at two-sided α = 0.05, from the observed SD of per-block means.
+- If the primary lower bound > 0 *and* the secondary lower bound > 0, both parts carry value; per-player adaptation is pursued and composition estimation is reported as contributing.
+
+This remains a synthetic-league diagnostic: it does not estimate strength against Pentobi or in full games, and it says nothing about whether an observer can recover either kind of knowledge from public history.
+
+Run: `python3 engine-rs/scripts/v6_opponent_replay.py --transfer --lineup --workers N` (continuity; output `tmp/v6-replay-lineup/screen`), then the same with `--seed-base 149000000 --seeds 512 --out tmp/v6-replay-lineup/fresh`.
