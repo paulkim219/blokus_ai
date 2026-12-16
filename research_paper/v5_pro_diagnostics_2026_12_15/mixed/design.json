@@ -1,0 +1,46 @@
+{
+  "status": "Proposed schedule. No matches scheduled or launched. Check proposed seed ranges against other runs before use.",
+  "lineups": {
+    "S1": [
+      "Pentobi 31 L6",
+      "v5.2-pro",
+      "v5.3-turbo"
+    ],
+    "S2": [
+      "Pentobi 31 L6",
+      "v5.3",
+      "v5.2-turbo"
+    ],
+    "C1": [
+      "Pentobi 31 L7",
+      "v5.5e-turbo",
+      "v5.3-pro"
+    ],
+    "C2": [
+      "Pentobi 31 L7",
+      "v5.5e",
+      "v4.2-ultra"
+    ]
+  },
+  "opponent_config_hashes": {
+    "v5.2-pro": "0514d2331c01b9994de54759e2e4992b682049d4e3f73d9a5e388c0443a02a86",
+    "v5.3-turbo": "924fcaf1e89dd488c97db2126bc1796b3d07da45c9c33b216d6e8a70891ab7a7",
+    "v5.3": "77cc1ad00bb4a4dbbd67b327dc6a78e59ea4ad1e208ce702c6dc346edbee49c9",
+    "v5.2-turbo": "f3da64744d999446c5768f9ce14a7774b51c1fac09399a96b9b8e4cc41de06e2",
+    "v5.5e-turbo": "c3b8c040ce6400b93f511aa49785ee1c262f342666472290748dfa9b1640f089",
+    "v5.3-pro": "81b2579492ecac2014329ac94013d98f5ddee46f4cc7651bcfcc2773b17e77a9",
+    "v5.5e": "5f05e67fee3c6fe64b3623c967a10edf868107daf9e682d554813035f780fbcb",
+    "v4.2-ultra": "7cec1a65cdf301da04547ca23fa940da262bed5294e91e020f172e1a157e0d2e"
+  },
+  "schedule_sha256": "f635d0b94689b951a481d083151f177f1da9a35d82ba7c4bda176f64bb2ec3f4",
+  "design": "Each JSON line gives one independent seed block. Four rotations use blue, green, purple and yellow in order. Use identical blocks, openings, per-seat seeds and opponent versions for all arms. No access to identities or unplayed moves. Reset state each game. Pentobi 31.0 uses its book and one thread. Freeze deployment-specific configs, engine versions, hardware and RNG protocol before play.",
+  "arms": [
+    "v5.5e Pro control",
+    "same planner with frozen population prior",
+    "same planner with correct public history",
+    "same planner with cyclically reassigned opponent histories"
+  ],
+  "entry": "A new frozen observer must first improve held-out prediction and clear a fresh positive lower 95% margin bound in transfer. Keep separate training data and openings. Charge all observation, planning and inference time. Use one search thread and equal wall time within 3% for each arm.",
+  "analysis": "Use score minus mean opponent score. Pair each arm within seat and seed, average the four rotations, then average the two lineup means equally. Resample whole seed blocks within lineups using 10,000 bootstrap draws. Advance only if the lower 95% bounds versus both fixed-prior planning and Pro exceed zero. Confirm independently and require no clear decline in tie-split first place. Report correct versus permuted history, log loss, per-lineup results and timings. Keep an independent three-L7 control with a proposed margin noninferiority floor of −0.5 vs Pro. No rating from mixed tables.",
+  "sample": "300 development and 800 confirmation blocks, giving 1,200 and 3,200 games per arm. Adjust confirmation size from blinded paired variance before freezing the plan. The confirmation opponent configurations and lineups are disjoint from the screen."
+}

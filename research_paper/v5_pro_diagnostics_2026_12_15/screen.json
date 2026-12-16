@@ -1,0 +1,628 @@
+{
+  "status": "Exploratory analysis of recorded games. No new benchmark matches.",
+  "source_sha256": {
+    "/Users/paulkim/Blokee-hybrid/tmp/mac/games/screen-pro-control.moves.jsonl": "b5db64c143d23b610096090749ecc728fe24158123a408a699d05c35b7b751f2",
+    "/Users/paulkim/Blokee-hybrid/tmp/mac-m4/games/screen-pro-control.moves.jsonl": "a3d5b7cde110f71b3d192f3c79614d9b05355a147504bd954df6cc942384c2a9",
+    "/Users/paulkim/Blokee-hybrid/tmp/mac-m6/games/screen-pro-control.moves.jsonl": "667af9703804e7ba5d895a1d5c400dfc98ece4f28744b43a448109152911c2e4",
+    "/Users/paulkim/Blokee-hybrid/tmp/mac-m4/configs/control.json": "75ba04061a0d1f638a1313d1d18d11102e9b7ddf92ec0a1cf519fbf8966a6415",
+    "/Users/paulkim/Blokee/engine-rs/models/v5.5e-net.fp32.onnx": "409668db8dd2cd322a0a545c767bc40775e890a2f99e7ab7e7a270bafc7ac315",
+    "/Users/paulkim/Blokee/engine-rs/configs/v5.3-nano.json": "1cca866aa44678ba3af3b276454d8212647462d26869a2c9130a23fb1f4d5d71"
+  },
+  "seeds": 900,
+  "games": 3600,
+  "roles": [
+    "Pro",
+    "next",
+    "opposite",
+    "previous"
+  ],
+  "seat_rows": [
+    "Blue → Green",
+    "Green → Purple",
+    "Purple → Yellow",
+    "Yellow → Blue",
+    "All"
+  ],
+  "seat_note": "Compare a fixed L7 color with Pro immediately before it against the same color in rotations with an L7 predecessor. For self counts compare the same mover color across all other rotations. Each gap is [mean, low 95%, high 95%], with 4,000 whole-seed bootstrap draws. The next, opposite and previous fields give percent of legal placements removed on turns 3–7. Self gives change in own legal placements. Role scores are relative to the four-seat mean.",
+  "seat_diagnostic": {
+    "score": [
+      {
+        "after_pro": -2.7778,
+        "after_l7": -9.1978,
+        "gap": [
+          6.42,
+          5.5371,
+          7.3
+        ]
+      },
+      {
+        "after_pro": -11.9033,
+        "after_l7": -15.1983,
+        "gap": [
+          3.295,
+          2.5844,
+          4.0234
+        ]
+      },
+      {
+        "after_pro": -14.2556,
+        "after_l7": -17.6306,
+        "gap": [
+          3.375,
+          2.585,
+          4.1683
+        ]
+      },
+      {
+        "after_pro": 0.08,
+        "after_l7": -2.1728,
+        "gap": [
+          2.2528,
+          1.2378,
+          3.2467
+        ]
+      },
+      {
+        "after_pro": -7.2142,
+        "after_l7": -11.0499,
+        "gap": [
+          3.8357,
+          3.3527,
+          4.3168
+        ]
+      }
+    ],
+    "first_pp": [
+      {
+        "after_pro": 45.8056,
+        "after_l7": 19.5648,
+        "gap": [
+          26.2407,
+          22.7127,
+          29.7225
+        ]
+      },
+      {
+        "after_pro": 18.7037,
+        "after_l7": 9.0972,
+        "gap": [
+          9.6065,
+          6.9073,
+          12.4541
+        ]
+      },
+      {
+        "after_pro": 10.8333,
+        "after_l7": 8.0417,
+        "gap": [
+          2.7917,
+          0.444,
+          5.088
+        ]
+      },
+      {
+        "after_pro": 61.0185,
+        "after_l7": 52.8426,
+        "gap": [
+          8.1759,
+          4.4024,
+          11.926
+        ]
+      },
+      {
+        "after_pro": 34.0903,
+        "after_l7": 22.3866,
+        "gap": [
+          11.7037,
+          9.9166,
+          13.5255
+        ]
+      }
+    ],
+    "relative": [
+      {
+        "after_pro": 7.0222,
+        "after_l7": 0.2621,
+        "gap": [
+          6.7601,
+          5.9578,
+          7.5709
+        ]
+      },
+      {
+        "after_pro": -2.1617,
+        "after_l7": -5.5699,
+        "gap": [
+          3.4082,
+          2.6925,
+          4.149
+        ]
+      },
+      {
+        "after_pro": -4.7928,
+        "after_l7": -7.8597,
+        "gap": [
+          3.0669,
+          2.2889,
+          3.8557
+        ]
+      },
+      {
+        "after_pro": 9.5369,
+        "after_l7": 7.4294,
+        "gap": [
+          2.1075,
+          1.22,
+          2.9651
+        ]
+      },
+      {
+        "after_pro": 2.4012,
+        "after_l7": -1.4345,
+        "gap": [
+          3.8357,
+          3.3527,
+          4.3168
+        ]
+      }
+    ],
+    "role_score": [
+      [
+        0.4678,
+        0.1479,
+        0.7874
+      ],
+      [
+        2.4012,
+        2.0765,
+        2.724
+      ],
+      [
+        -1.6638,
+        -2.0207,
+        -1.326
+      ],
+      [
+        -1.2052,
+        -1.5358,
+        -0.8553
+      ]
+    ],
+    "next": [
+      {
+        "after_pro": 5.9894,
+        "after_l7": 7.819,
+        "gap": [
+          -1.8296,
+          -2.0837,
+          -1.5685
+        ]
+      },
+      {
+        "after_pro": 4.691,
+        "after_l7": 7.2954,
+        "gap": [
+          -2.6044,
+          -2.9105,
+          -2.3025
+        ]
+      },
+      {
+        "after_pro": 7.3257,
+        "after_l7": 7.9007,
+        "gap": [
+          -0.575,
+          -0.9074,
+          -0.2349
+        ]
+      },
+      {
+        "after_pro": 7.4715,
+        "after_l7": 8.1361,
+        "gap": [
+          -0.6646,
+          -0.9596,
+          -0.3717
+        ]
+      },
+      {
+        "after_pro": 6.3694,
+        "after_l7": 7.7878,
+        "gap": [
+          -1.4184,
+          -1.5686,
+          -1.2612
+        ]
+      }
+    ],
+    "previous": [
+      {
+        "after_pro": 6.0542,
+        "after_l7": 4.7007,
+        "gap": [
+          1.3535,
+          1.0767,
+          1.6204
+        ]
+      },
+      {
+        "after_pro": 6.9188,
+        "after_l7": 5.6579,
+        "gap": [
+          1.261,
+          1.0097,
+          1.5145
+        ]
+      },
+      {
+        "after_pro": 4.0855,
+        "after_l7": 4.9989,
+        "gap": [
+          -0.9134,
+          -1.1402,
+          -0.6797
+        ]
+      },
+      {
+        "after_pro": 3.945,
+        "after_l7": 4.9466,
+        "gap": [
+          -1.0017,
+          -1.2863,
+          -0.7135
+        ]
+      },
+      {
+        "after_pro": 5.2509,
+        "after_l7": 5.076,
+        "gap": [
+          0.1748,
+          0.0435,
+          0.3061
+        ]
+      }
+    ],
+    "opposite": [
+      {
+        "after_pro": 3.2432,
+        "after_l7": 5.2411,
+        "gap": [
+          -1.9979,
+          -2.2373,
+          -1.7549
+        ]
+      },
+      {
+        "after_pro": 2.2345,
+        "after_l7": 3.1287,
+        "gap": [
+          -0.8942,
+          -1.0948,
+          -0.6886
+        ]
+      },
+      {
+        "after_pro": 2.946,
+        "after_l7": 3.1334,
+        "gap": [
+          -0.1874,
+          -0.3772,
+          -0.0023
+        ]
+      },
+      {
+        "after_pro": 2.574,
+        "after_l7": 1.7602,
+        "gap": [
+          0.8138,
+          0.62,
+          1.0196
+        ]
+      },
+      {
+        "after_pro": 2.7494,
+        "after_l7": 3.3159,
+        "gap": [
+          -0.5664,
+          -0.6778,
+          -0.4549
+        ]
+      }
+    ],
+    "self": [
+      {
+        "after_pro": 48.264,
+        "after_l7": 66.7713,
+        "gap": [
+          -18.5073,
+          -20.5531,
+          -16.4686
+        ]
+      },
+      {
+        "after_pro": 42.9736,
+        "after_l7": 59.1424,
+        "gap": [
+          -16.1689,
+          -17.8502,
+          -14.4107
+        ]
+      },
+      {
+        "after_pro": 39.1527,
+        "after_l7": 52.2847,
+        "gap": [
+          -13.132,
+          -14.9326,
+          -11.2701
+        ]
+      },
+      {
+        "after_pro": 40.3678,
+        "after_l7": 46.0956,
+        "gap": [
+          -5.7279,
+          -7.501,
+          -3.8689
+        ]
+      },
+      {
+        "after_pro": 42.6895,
+        "after_l7": 56.0735,
+        "gap": [
+          -13.384,
+          -14.4007,
+          -12.3194
+        ]
+      }
+    ]
+  },
+  "percent_of_next_legal_moves_removed": {
+    "blue_4": {
+      "pro": 6.280755619505767,
+      "l7": 13.784010804443769,
+      "gap": -7.503255184938002,
+      "lower": -7.864314442966367,
+      "upper": -7.147645805061129,
+      "n_pro": 900,
+      "n_l7": 1800
+    },
+    "all_4_7": {
+      "pro": 7.856697248057965,
+      "l7": 9.512616811367401,
+      "gap": -1.6559195633094363,
+      "lower": -1.8438044673766973,
+      "upper": -1.4604013804018416,
+      "n_pro": 14400,
+      "n_l7": 28800
+    },
+    "all_8_15": {
+      "pro": 6.959244854719399,
+      "l7": 6.952545114315229,
+      "gap": 0.006699740404170207,
+      "lower": -0.17513007924120466,
+      "upper": 0.1953978913180982,
+      "n_pro": 28455,
+      "n_l7": 56065
+    }
+  },
+  "near_ties": {
+    "own_8_to_15": {
+      "total": 480,
+      "at_least_pct_of_leader_visits": {
+        "70": {
+          "count": 98,
+          "by_mover_seat": [
+            21,
+            28,
+            26,
+            23
+          ]
+        },
+        "80": {
+          "count": 67,
+          "by_mover_seat": [
+            14,
+            17,
+            19,
+            17
+          ]
+        },
+        "90": {
+          "count": 30,
+          "by_mover_seat": [
+            3,
+            8,
+            11,
+            8
+          ]
+        }
+      }
+    },
+    "own_4_to_7": {
+      "total": 64,
+      "at_least_pct_of_leader_visits": {
+        "70": {
+          "count": 14,
+          "by_mover_seat": [
+            1,
+            3,
+            4,
+            6
+          ]
+        },
+        "80": {
+          "count": 6,
+          "by_mover_seat": [
+            1,
+            0,
+            3,
+            2
+          ]
+        },
+        "90": {
+          "count": 4,
+          "by_mover_seat": [
+            0,
+            0,
+            2,
+            2
+          ]
+        }
+      }
+    }
+  },
+  "position_note": "544 different seeds, matching Pro CPU config, new deterministic prefix searches with budget 300. Balanced by color and turn among played placements. own_idx is zero-based. Counts 0, 1 and 2 in probe-all are before, after leader and after runner-up. All decisions were tree searches.",
+  "pilot_note": "First 64 eligible near ties on moves 8–15, with 12 paired v5.3 Nano continuations per candidate for all four seats. Each array is [mean difference, lower, upper] using 10,000 paired root resamples including unchanged choices. First place splits ties. Gain is against visit leader except win_vs_margin. Raw win rule needs a 2 percentage point forecast gain and nondecreasing point margin. The separate margin rule switches for any predicted margin increase. Root 65 is an early pressure-only case.",
+  "pilot": {
+    "runner": {
+      "first_pp": [
+        -1.3237847222222223,
+        -3.2986111111111116,
+        0.6293402777777777
+      ],
+      "margin": [
+        -0.2256944444444445,
+        -0.8893337673611109,
+        0.4396701388888888
+      ],
+      "own": [
+        -0.01171874999999998,
+        -0.5638020833333333,
+        0.5456054687499998
+      ],
+      "next": [
+        0.4908854166666667,
+        -0.23567708333333334,
+        1.2291666666666665
+      ],
+      "opposite": [
+        0.13541666666666669,
+        -0.2708658854166667,
+        0.562532552083333
+      ],
+      "previous": [
+        0.015625,
+        -0.49869791666666674,
+        0.5482096354166662
+      ],
+      "roots": 64,
+      "changes": 64,
+      "paired_sd": 2.749924285919029,
+      "power_n_for_half_pt": 238,
+      "power_n_for_one_pt": 60
+    },
+    "win_guard": {
+      "first_pp": [
+        -1.0416666666666667,
+        -2.409396701388889,
+        0.06510416666666664
+      ],
+      "margin": [
+        -0.1640625,
+        -0.5790039062500001,
+        0.18359374999999994
+      ],
+      "own": [
+        -0.13151041666666666,
+        -0.4857096354166667,
+        0.16536458333333331
+      ],
+      "next": [
+        0.15885416666666669,
+        -0.13281249999999997,
+        0.4700520833333333
+      ],
+      "opposite": [
+        0.03645833333333333,
+        -0.16666666666666669,
+        0.25784505208333286
+      ],
+      "previous": [
+        -0.09765625,
+        -0.3020833333333333,
+        0.06249999999999999
+      ],
+      "roots": 64,
+      "changes": 13,
+      "paired_sd": 1.549210088922052
+    },
+    "margin": {
+      "first_pp": [
+        -1.0416666666666667,
+        -2.7126736111111107,
+        0.45572916666666663
+      ],
+      "margin": [
+        -0.171875,
+        -0.7326497395833331,
+        0.3528862847222219
+      ],
+      "own": [
+        0.01562500000000002,
+        -0.4453450520833333,
+        0.4713867187499997
+      ],
+      "next": [
+        0.45703125,
+        -0.04427083333333327,
+        1.0143229166666665
+      ],
+      "opposite": [
+        0.08333333333333331,
+        -0.22786458333333334,
+        0.4010416666666667
+      ],
+      "previous": [
+        0.022135416666666685,
+        -0.32815755208333336,
+        0.36588541666666663
+      ],
+      "roots": 64,
+      "changes": 37,
+      "paired_sd": 2.257951715263568
+    },
+    "win_vs_margin": {
+      "first_pp": [
+        2.7755575615628914e-17,
+        -0.9765625,
+        0.9114583333333335
+      ],
+      "margin": [
+        0.0078125,
+        -0.38933376736111114,
+        0.4240451388888889
+      ],
+      "own": [
+        -0.14713541666666666,
+        -0.48437500000000006,
+        0.1680013020833329
+      ],
+      "next": [
+        -0.29817708333333337,
+        -0.7825520833333331,
+        0.11848958333333333
+      ],
+      "opposite": [
+        -0.04687499999999999,
+        -0.296875,
+        0.18492838541666629
+      ],
+      "previous": [
+        -0.11979166666666666,
+        -0.40498046875,
+        0.17317708333333334
+      ],
+      "roots": 64,
+      "changes": 24,
+      "paired_sd": 1.6434409680638011
+    }
+  },
+  "pressure_note": "At least 80% of leader visits, an extra 5% of the next seat’s initial placements removed and no fewer own legal placements than the leader would allow. Only four cases across 544. The four raw pairs are descriptive.",
+  "pressure_changed_ids": [
+    69,
+    92,
+    107,
+    487
+  ]
+}
