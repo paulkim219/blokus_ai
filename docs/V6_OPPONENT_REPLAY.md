@@ -137,3 +137,5 @@ Written and committed before any protocol-6 replay. Protocol 5 found that knowin
 **Checks:** posteriors are valid probability vectors; the six protocol-4 planners and `lineup` keep their paired streams (they share random draws with the new planner by construction).
 
 Run: `python3 engine-rs/scripts/v6_opponent_replay.py --transfer --family --workers N --seed-base 150000000 --seeds 512 --out tmp/v6-replay-family/fresh`.
+
+**Result (2026-12-16):** primary +0.044 [+0.015, +0.075]; oracle gap +0.017 [−0.005, +0.038]. [Protocol-6 results](../research_paper/v6_opponent_replay_family_mac/README.md)
