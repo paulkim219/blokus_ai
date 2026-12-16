@@ -193,7 +193,8 @@ Run: `V6_LEARNED_MODELS=<fit.json> python3 engine-rs/scripts/v6_opponent_replay.
 **Result (2026-12-16):**
 - **Primary (A128):** +0.033 [+0.015, +0.051], a strong pass. The cost of learning is +0.011 [−0.008, +0.029].
 - **Replicates:** B128 +0.028 [+0.008, +0.047]; C128 +0.009 [−0.012, +0.030]; D128 +0.019 [−0.000, +0.037]. So the result is labelled *depends on the training sample*.
-- **Learning curve:** the cost of learning is +0.043, +0.021, +0.011 and −0.003 at 32, 64, 128 and 256 games.
+- **Learning curve:** the cost of learning is +0.043, +0.021, +0.011 and −0.003 at 32, 64, 128 and 256 games (one sample each).
+- **Pooled over the four 128-game fits** (descriptive): +0.022 [+0.011, +0.033]. A256 minus that average: +0.010 [−0.011, +0.030].
 - **Next:** protocol 8, unlabelled learning (EM).
 
 [Protocol-7 results](../research_paper/v6_opponent_replay_learned_mac/README.md)

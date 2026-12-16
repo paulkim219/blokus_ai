@@ -12,6 +12,12 @@ Preregistered in [docs/V6_OPPONENT_REPLAY.md](../../docs/V6_OPPONENT_REPLAY.md) 
 
 **Replicates: the result depends on the training sample.** Of the three replicates, B128 passes, but C128 and D128 have lower bounds at or below 0. Under the preregistered rule the result is therefore labelled *depends on the training sample*. The four 128-game fits average **+0.022** for history over learned population, and the smallest is C128's +0.009 [−0.012, +0.030]. Against the privileged population prior, learned history is steadier: +0.016 to +0.025 in all four, each with its lower bound at or near 0. Learning from 128 labelled games keeps a real but smaller advantage than A128 alone suggests: about +0.02 per decision, roughly half to two thirds of protocol 6's +0.044.
 
+**Pooled across fits** (computed after the run, descriptive; each decision's value of each fit's pick, paired on the shared blocks; the same move has the same scoring value in every run, checked on every shared candidate):
+- the history advantage averaged over the four 128-game fits is **+0.022 [+0.011, +0.033]**;
+- A256 minus that average is +0.010 [−0.011, +0.030], so more data may help, but that isn't established.
+
+These intervals are still conditional on the fitted models.
+
 ## Results (own scope, 128 draws; gain per decision [95% CI])
 
 | Fit | Learned history vs learned population (primary) | Family history vs learned history (cost of learning) | Learned population vs population | Learned history vs population | Prediction gain (nats/action) | Posterior mass on actual policy |
@@ -29,7 +35,7 @@ For reference, the true family on these blocks (in every run; the A128 figures):
 - oracle vs family history: +0.004 [−0.012, +0.020];
 - the family posterior's mass on the actual policy: 0.810, and its prediction gain +0.074 nats per action.
 
-**Learning curve.** The cost of learning falls steadily with data: +0.043 at 32 games, +0.021 at 64, +0.011 at 128, −0.003 at 256. At 256 games, learned history is indistinguishable from history over the true family and beats the privileged population prior by +0.038 [+0.018, +0.057]. At 32 games the fitted models are worse than knowing the population: the learned posterior predicts worse than its own uniform mixture (−0.063 nats per action).
+**Learning curve.** The cost of learning falls steadily with data: +0.043 at 32 games, +0.021 at 64, +0.011 at 128, −0.003 at 256. The single 256-game sample shows no detectable cost: learned history is indistinguishable from history over the true family and beats the privileged population prior by +0.038 [+0.018, +0.057]. At 32 games the fitted models are worse than knowing the population: the learned posterior predicts worse than its own uniform mixture (−0.063 nats per action).
 
 **Why the replicates differ.** The four 128-game fits predict equally well: the same prediction gain (0.043–0.044), posterior mass (0.768–0.774) and held-out fit quality (`fits/*.meta.json`, 0.05–0.08 nats per action short of the truth). Most of the spread in the primary comparison comes from the learned-population baseline (−0.009 to +0.007 against the true prior), not from history. The replicates share evaluation blocks and streams, so their differences reflect the training samples. But planning value is noisier than prediction quality: fits that are equally good at prediction still differ by up to ±0.012 per decision in what they are worth for planning.
 
@@ -46,7 +52,7 @@ For reference, the true family on these blocks (in every run; the A128 figures):
 ## Decision
 
 By the preregistered rule, the primary passes and the next step is **protocol 8, unlabelled learning (EM)**. The result carries the label *depends on the training sample*. So protocol 8 should:
-- use 256 games as its primary amount, where the cost of learning is gone; or
+- use 256 games as its primary amount (the one 256-game sample showed no detectable cost); or
 - keep 128 games and average over several training samples, since a single 128-game sample is not reliably enough.
 
 ## Scope
