@@ -1,0 +1,24 @@
+{
+ "reproduction": {
+  "probed": 3600,
+  "ok": 3600,
+  "recorded_move_reproduced": 3600,
+  "all_reproduced": true,
+  "rule_us_max": 2083.4579999999996,
+  "search_ms_median": 2915.1490835000004
+ },
+ "r=0.5,g=2.0": {
+  "switched": 206,
+  "rate": 0.05722222222222222
+ },
+ "r=0.3,g=1.0": {
+  "switched": 436,
+  "rate": 0.12111111111111111
+ },
+ "r=0.7,g=3.0": {
+  "switched": 87,
+  "rate": 0.024166666666666666
+ },
+ "engine_agrees_with_python_at_primary": true,
+ "frozen_variant": "r=0.3,g=1.0"
+}

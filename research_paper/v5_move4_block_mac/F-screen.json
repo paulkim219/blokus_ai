@@ -1,0 +1,53 @@
+{
+ "seeds": 400,
+ "games": 1600,
+ "incomplete_seeds_dropped": 0,
+ "switched": 179,
+ "switch_rate": 0.111875,
+ "primary_margin_delta": {
+  "mean": -0.276875,
+  "ci95": [
+   -0.5270833333333333,
+   -0.029583333333333336
+  ]
+ },
+ "first_place_delta": {
+  "mean": 0.0008333333333333333,
+  "ci95": [
+   -0.0075,
+   0.008958333333333334
+  ]
+ },
+ "pass": false,
+ "mean_delta_switched_games": -2.474860335195531,
+ "sd_delta_switched_games": 14.576192331841423,
+ "switched_score_delta_own": -1.5139664804469273,
+ "switched_score_delta_next": -0.3854748603351955,
+ "switched_score_delta_others": 1.6340782122905029,
+ "by_pro_seat": {
+  "blue": {
+   "games": 400,
+   "switched": 30,
+   "mean_delta_all": -0.6416666666666666,
+   "mean_delta_switched": -8.555555555555555
+  },
+  "green": {
+   "games": 400,
+   "switched": 38,
+   "mean_delta_all": -0.2675,
+   "mean_delta_switched": -2.8157894736842106
+  },
+  "purple": {
+   "games": 400,
+   "switched": 55,
+   "mean_delta_all": -0.24749999999999997,
+   "mean_delta_switched": -1.7999999999999998
+  },
+  "yellow": {
+   "games": 400,
+   "switched": 56,
+   "mean_delta_all": 0.04916666666666665,
+   "mean_delta_switched": 0.3511904761904761
+  }
+ }
+}
