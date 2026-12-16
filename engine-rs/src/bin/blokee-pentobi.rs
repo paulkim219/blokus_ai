@@ -60,6 +60,17 @@ fn per_seat_seed(seed: u32, seat: usize) -> u32 {
     seed ^ 0x9E37_79B9u32.wrapping_mul(seat as u32 + 1)
 }
 
+/// v6 protocol 10: the order of the mixed levels over the three Pentobi seats (in turn order) of one game,
+/// uniform over the six permutations, from the game seed and the Blokee seat.
+fn mixed_order(seed: u32, blokee_seat: usize) -> [usize; 3] {
+    const PERMS: [[usize; 3]; 6] = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+    let mut x = seed ^ 0x85EB_CA6Bu32.wrapping_mul(blokee_seat as u32 + 7);
+    x = (x ^ (x >> 16)).wrapping_mul(0x7FEB_352D);
+    x = (x ^ (x >> 15)).wrapping_mul(0x846C_A68B);
+    x ^= x >> 16;
+    PERMS[(x % 6) as usize]
+}
+
 fn pair_name(k: usize) -> String {
     format!("{}+{}", SEAT_COLORS[PAIRS[k].0], SEAT_COLORS[PAIRS[k].1])
 }
@@ -192,7 +203,8 @@ fn main() {
         "two-two" => (true, true),
         "pentobi-control" => (false, false),
         "pentobi-ladder" => (false, false),
-        other => panic!("--mode must be one-blokee, one-pentobi, two-two, pentobi-control or pentobi-ladder, not {other}"),
+        "pentobi-mixed" => (true, false),
+        other => panic!("--mode must be one-blokee, one-pentobi, two-two, pentobi-control, pentobi-ladder or pentobi-mixed, not {other}"),
     };
     let control = mode == "pentobi-control";
     // Squeeze benchmark: `--mode one-pentobi --squeeze`, the Blokee config is the squeeze adversary
@@ -206,6 +218,15 @@ fn main() {
     let ladder = mode == "pentobi-ladder";
     let lone_level: u32 = arg(&argv, "lone-level", &spec.level.to_string()).parse().unwrap();
     let spec_lone = Arc::new(PentobiSpec { program: spec.program.clone(), level: lone_level, book: spec.book.clone() });
+    // v6 protocol 10: `--mode pentobi-mixed --mixed-levels 1,4,7`: one Blokee seat (rotated) against three Pentobi
+    // seats at the three levels, each in its own process (seat-derived seeds), in an order drawn per game
+    // (`mixed_order`). The moves log records each seat's level (0 for Blokee).
+    let mixed = mode == "pentobi-mixed";
+    let mixed_levels: Vec<u32> = arg(&argv, "mixed-levels", "1,4,7").split(',').map(|x| x.parse().unwrap()).collect();
+    assert!(!mixed || mixed_levels.len() == 3, "--mixed-levels needs three levels");
+    let mixed_specs: Arc<Vec<PentobiSpec>> = Arc::new(
+        mixed_levels.iter().map(|&level| PentobiSpec { program: spec.program.clone(), level, book: spec.book.clone() }).collect(),
+    );
     // Round 4: `--per-seat-seed game` seeds every per-seat process with the game seed (round 3's behaviour);
     // the default `seat` derives one seed per seat.
     let same_seed = match &arg(&argv, "per-seat-seed", "seat")[..] {
@@ -218,6 +239,7 @@ fn main() {
         std::fs::create_dir_all(dir).unwrap();
     }
     let per_seat = ladder
+        || mixed
         || match &arg(&argv, "gtp-processes", "shared")[..] {
             "shared" => false,
             "per-seat" => true,
@@ -229,7 +251,13 @@ fn main() {
     let slot_name = move |k: usize| if two_two { pair_name(k) } else { DISPLAY[k].to_string() };
     let blokee_name = arg(&argv, "blokee-name", &stem(&blokee_path));
     let pentobi_name = format!("pentobi-{}-L{}", version.trim_start_matches("Pentobi ").replace(' ', "_"), spec.level);
-    let (challenger_name, champion_name) = if ladder {
+    let (challenger_name, champion_name) = if mixed {
+        (
+            blokee_name.clone(),
+            format!("pentobi-{}-mixed-{}", version.trim_start_matches("Pentobi ").replace(' ', "_"),
+                mixed_levels.iter().map(|l| format!("L{l}")).collect::<Vec<_>>().join("-")),
+        )
+    } else if ladder {
         (format!("pentobi-{}-L{lone_level}", version.trim_start_matches("Pentobi ").replace(' ', "_")), pentobi_name.clone())
     } else if control {
         (format!("{pentobi_name}-own-process"), pentobi_name.clone())
@@ -293,6 +321,8 @@ fn main() {
             let moves_log = moves_log.clone();
             let pentobi_log = pentobi_log.clone();
             let spec_lone = Arc::clone(&spec_lone);
+            let mixed_specs = Arc::clone(&mixed_specs);
+            let mixed_levels = mixed_levels.clone();
             std::thread::spawn(move || {
                 let mut pool = vec![Engine::new(blokee.0, blokee.1).unwrap_or_else(|e| panic!("blokee: {e}"))];
                 loop {
@@ -316,6 +346,24 @@ fn main() {
                     if control || ladder {
                         players = [Player::Gtp; 4];
                     }
+                    // Per seat: the Pentobi level (0 for a Blokee seat); in mixed mode also each Pentobi seat's spec index.
+                    let mut seat_levels = [0u32; 4];
+                    let mut seat_mixed = [usize::MAX; 4];
+                    {
+                        let order = mixed_order(seed, challenger_seat);
+                        let mut k = 0;
+                        for s in 0..4 {
+                            if matches!(players[s], Player::Gtp) {
+                                if mixed {
+                                    seat_mixed[s] = order[k];
+                                    seat_levels[s] = mixed_levels[order[k]];
+                                    k += 1;
+                                } else {
+                                    seat_levels[s] = if ladder && s == challenger_seat { lone_level } else { spec.level };
+                                }
+                            }
+                        }
+                    }
                     let game_started = Instant::now();
                     let result = if control || per_seat {
                         // Process 0 plays the shared seats; the lone control seat, or every Pentobi seat
@@ -325,6 +373,7 @@ fn main() {
                         // game seed and the seat it plays (the control mode keeps the game seed).
                         let mut process_seed: Vec<u32> = Vec::new();
                         let mut process_lone: Vec<bool> = Vec::new();
+                        let mut process_mixed: Vec<usize> = Vec::new();
                         let mut n = 1;
                         for s in 0..4 {
                             if matches!(players[s], Player::Gtp) && (per_seat || (control && s == challenger_seat)) {
@@ -332,6 +381,7 @@ fn main() {
                                 if per_seat {
                                     process_seed.push(if same_seed { seed } else { per_seat_seed(seed, s) });
                                     process_lone.push(ladder && s == challenger_seat);
+                                    process_mixed.push(seat_mixed[s]);
                                     n += 1;
                                 }
                             }
@@ -342,7 +392,11 @@ fn main() {
                         }
                         (0..count)
                             .map(|p| {
-                                let spec = if process_lone.get(p).copied().unwrap_or(false) { &spec_lone } else { &spec };
+                                let spec = match process_mixed.get(p) {
+                                    Some(&m) if mixed => &mixed_specs[m],
+                                    _ if process_lone.get(p).copied().unwrap_or(false) => &spec_lone,
+                                    _ => &spec,
+                                };
                                 match &pentobi_log {
                                 // Round 4: per-process Pentobi logs (search statistics) for diagnostics.
                                 Some(dir) => {
@@ -427,7 +481,7 @@ fn main() {
                         let engines: Vec<&str> = players.iter().map(|p| if matches!(p, Player::Blokee(_)) { "blokee" } else { "pentobi" }).collect();
                         let moves_line = json!({
                             "seed": seed, "seat": color, "label": label,
-                            "seatOrder": SEAT_COLORS, "engines": engines,
+                            "seatOrder": SEAT_COLORS, "engines": engines, "levels": seat_levels,
                             "scores": scores, "moves": record.moves,
                         });
                         writeln!(moves_log.lock().unwrap(), "{moves_line}").unwrap();

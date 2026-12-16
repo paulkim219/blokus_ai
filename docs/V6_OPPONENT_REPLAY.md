@@ -383,3 +383,45 @@ Under *small* or *null*, opponent identification against Pentobi 5–7 is closed
 - **The n11 features do see playing strength.** Stage A's failure reflects how alike adjacent strong levels play, not a representation that is blind to strength. Opponent identification pays when the opponent population is diverse.
 
 [Level-oracle diagnostic](../research_paper/v6_level_oracle_mac/README.md)
+
+## Can individual opponents be identified at a mixed-strength table? (protocol 10, stage A, preregistered 2026-12-16)
+
+Written and committed before any protocol-10 game. In the protocol-9 ladder, 93.3% of the level variance was between games, so the L1–L7 diagnostic's +0.082 may reflect recognising the table's strength rather than individual players. Here every table holds three very different opponents. Identification must come from within the game.
+
+**Games** (`blokee-pentobi --mode pentobi-mixed --mixed-levels 1,4,7`):
+- one Blokee seat, `configs/v5.2.json` at budget 300, rotated through the four seats;
+- three Pentobi 31.0 seats at levels 1, 4 and 7, each in its own process (seat-derived seeds, book on, one thread). Their order over the three seats is drawn per game by `mixed_order(seed, Blokee seat)`, uniform over the six permutations;
+- seeds 156,000,000–156,000,599 × 4 rotations = 2,400 games, each with one L1, one L4 and one L7 seat;
+- smoke games at 156,900,000–001 (not results).
+
+**Split.** Held out: seeds with seed mod 3 = 2, all rotations. Fitted on the rest.
+
+**Models** (n11 6-band logits, L2 1e-3 on standardised training columns):
+- **seat-aware level models** p_{ℓ,c}: one per level ℓ ∈ {1, 4, 7} and seat colour c, fitted on that level's training seat-games in that colour;
+- **seat-colour control S_c:** per colour, pooled over the three levels.
+
+**Predictors.** At checkpoint n ∈ {3, 5, 8, 12}, a held-out game is eligible if each of its three Pentobi seats has at least n decisions. Each Pentobi seat with more than n decisions has its decisions n + 1 to the end scored with beliefs frozen after the first n decisions of every Pentobi seat:
+- **S:** seat colour only.
+- **Population:** (1/3) Σ_ℓ p_{ℓ,c}. The predictor knows the three levels are present, but not where.
+- **History:** posterior over the six assignments of levels to the three seats, ∝ ∏_seats ∏_{first n} p_{π(seat),c}. The seat's predictive is its marginal mixture.
+- **Wrong history:** the seat gets the marginal posterior of the next Pentobi seat in turn order (another opponent's inferred identity).
+- **Oracle:** p_{true ℓ, c}.
+- **Independent history** (descriptive): a per-seat posterior without the one-of-each constraint.
+
+**Aggregation** as protocol 9: nats per decision, per-seed means at each checkpoint, the unweighted mean over the four checkpoints, bootstrap over held-out seeds (2,000, `random.Random(611)`, percentiles 49/1949).
+
+**Endpoints:**
+- **Primary:** history − population.
+- **Required controls:** history − wrong history; history − S.
+- **Captured fraction:** (history − population) / (oracle − population), at each checkpoint, as a ratio of per-seed means with a bootstrap interval.
+- **Descriptive:** oracle − population, population − S, oracle − S, per checkpoint and by level; independent history.
+
+**Decision rule:**
+- **Pass (go to an alternative-move replay for planning value):**
+  - the primary's lower bound > 0, and its mean ≥ +0.010;
+  - both controls' lower bounds > 0;
+  - the captured fraction at checkpoint 5 is at least 0.5 (point estimate), so identification arrives while consequential moves remain.
+- **Partial:** all three lower bounds > 0, but the mean or the captured fraction falls short. Reported; the next step is the user's decision.
+- **Fail:** any of the three lower bounds ≤ 0.
+
+Code: `blokee-pentobi` mode `pentobi-mixed`, and `ml/v6_mixed_identification.py`. Results: `research_paper/v6_mixed_identification_mac/`.
