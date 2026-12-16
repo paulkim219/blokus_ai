@@ -1,14 +1,20 @@
 //! Separate random streams for nomination, nested-budget choice and held-out scoring.
 use super::*;
 
-const ARMS: [&str; 6] = [
+const ARMS: [&str; 7] = [
     "generic",
     "generic_repeat",
     "oracle",
     "history",
     "wrong_history",
     "population",
+    "lineup",
 ];
+/// The six assignments of three opponent policies to three opponent seats.
+const PERMUTATIONS: [[usize; 3]; 6] = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+/// Seat-permutation stream for the lineup planner: 50 + stage (70 nomination, 80 planning).
+/// No other planner and no playout uses it.
+const LINEUP_CHANNEL: u32 = 50;
 type Beliefs = [[f64; 3]; 4];
 
 fn infer(
@@ -78,6 +84,24 @@ struct Trial<'a> {
 }
 
 impl Trial<'_> {
+    /// The actual three opponent policies, assigned to the opponent seats by a balanced
+    /// permutation: each cycle of six continuations uses all six once, in a shuffled order.
+    fn lineup_profiles(&self, stage: u32, rep: u32) -> [usize; 4] {
+        let mut order = [0, 1, 2, 3, 4, 5];
+        let mut rng = Rng::new(stream(self.seed, LINEUP_CHANNEL + stage, rep / 6));
+        for i in (1..order.len()).rev() {
+            order.swap(i, rng.next_int(i + 1));
+        }
+        let perm = PERMUTATIONS[order[(rep % 6) as usize]];
+        let seats = [1, 2, 3].map(|offset| (self.root.turn + offset) % 4);
+        let types = seats.map(|seat| self.actual[seat]);
+        let mut profiles = self.actual;
+        for (k, &seat) in seats.iter().enumerate() {
+            profiles[seat] = types[perm[k]];
+        }
+        profiles
+    }
+
     fn scores(
         &self,
         league: &mut League,
@@ -116,6 +140,9 @@ impl Trial<'_> {
             }
             if ARMS[arm] == "oracle" {
                 profiles = self.actual;
+            }
+            if ARMS[arm] == "lineup" {
+                profiles = self.lineup_profiles(stage, rep);
             }
             let paired = stream(self.seed, channel + 1, rep);
             for (k, &mv) in moves.iter().enumerate() {
@@ -177,12 +204,14 @@ pub(super) fn replay(
         prefix: &prefix,
         seed,
         actual,
-        beliefs: [generic, generic, generic, history, wrong, generic],
+        beliefs: [generic, generic, generic, history, wrong, generic, generic],
     };
-    let arms = if settings.population {
+    let arms = if settings.lineup {
         &ARMS[..]
-    } else {
+    } else if settings.population {
         &ARMS[..ARMS.len() - 1]
+    } else {
+        &ARMS[..ARMS.len() - 2]
     };
     let tail = tail_moves.as_slice();
     let mut nominees = Vec::new();

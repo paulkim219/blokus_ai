@@ -71,6 +71,12 @@ def pairs(row, budget):
             ("oracle_vs_population", "oracle", "population"),
             ("history_vs_population", "history", "population"),
         ])
+    if "lineup" in picks:
+        comparisons.extend([
+            ("oracle_vs_lineup", "oracle", "lineup"),
+            ("lineup_vs_population", "lineup", "population"),
+            ("lineup_vs_generic", "lineup", "generic"),
+        ])
     for label, arm, control in comparisons:
         for scope in ("base", "own", "pool"):
             k, v = comparison(f"{label}_{scope}", picks[arm][scope], picks[control][scope])
@@ -101,12 +107,19 @@ def aggregate(by_seed):
 
 def summarize(blocks, low, high):
     rows = [r for block in blocks for r in block]
-    arms = ARMS + (("population",) if "population" in rows[0]["planning"] else ())
+    arms = ARMS + tuple(a for a in ("population", "lineup") if a in rows[0]["planning"])
     summary = {"seed_blocks": len(blocks), "scheduled_decisions": len(rows),
                "decisions_with_outside_candidates": sum(bool(r["proposal_candidates"]) for r in rows),
                "different_nominee_from_generic": {
                    a: sum(r["nominees"][a] != r["nominees"]["generic"] for r in rows) for a in arms[1:]},
                "budgets": {}}
+    if "lineup" in arms:
+        same = [r for r in rows if identical_opponents(r)]
+        summary["lineup_identity"] = {
+            "identical_opponent_decisions": len(same),
+            "exact_matches_with_oracle": sum(lineup_matches_oracle(r) for r in same),
+            "differs_from_oracle_elsewhere": sum(not lineup_matches_oracle(r) for r in rows
+                                                 if not identical_opponents(r))}
     effects = []
     for index, budget in enumerate((low, high)):
         data = [[pairs(r, index) for r in block] for block in blocks]
@@ -121,6 +134,23 @@ def summarize(blocks, low, high):
 
 
 TRANSFER_POLICIES = {"l7-imitation", "next-seat-response", "edge-preservation"}
+
+
+def identical_opponents(row):
+    return len({p for s, p in enumerate(row["policies"]) if s != row["hero"]}) == 1
+
+
+def lineup_matches_oracle(row):
+    return (row["planning"]["lineup"] == row["planning"]["oracle"]
+            and row["nominees"]["lineup"] == row["nominees"]["oracle"])
+
+
+def validate_lineup(rows, seed, homogeneous):
+    validate_transfer(rows, seed, homogeneous, ARMS + ("population", "lineup"))
+    # With one policy at all three opponent seats every permutation is the actual lineup.
+    for row in rows:
+        if identical_opponents(row) and not lineup_matches_oracle(row):
+            raise ValueError(f"lineup/oracle identity failed for seed {seed}, hero {row['hero']}")
 
 
 def validate_population(rows, seed, homogeneous):

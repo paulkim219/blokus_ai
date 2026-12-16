@@ -37,6 +37,34 @@ class DiscoveryContrasts(unittest.TestCase):
                                  results[f"population_vs_generic_{scope}"][1]
                                  + results[f"oracle_vs_population_{scope}"][1])
 
+    def test_lineup_contrasts_add_up(self):
+        arms = ARMS + ("population", "lineup")
+        row = {"base": [10], "pool": [10, 20, 30],
+               "nominees": {a: 20 for a in arms},
+               "planning": {a: [[2, 1, 0], [2, 1, 0]] for a in arms},
+               "evaluation": [1, 6, 3]}
+        row["planning"]["oracle"] = [[0, 2, 1], [0, 2, 1]]
+        row["planning"]["lineup"] = [[0, 1, 2], [0, 1, 2]]
+        row["nominees"]["lineup"] = 30
+        for budget in (0, 1):
+            r = pairs(row, budget)
+            self.assertEqual(r["oracle_vs_lineup_own"], (True, 3))
+            self.assertEqual(r["lineup_vs_population_own"], (True, 2))
+            for scope in ("base", "own", "pool"):
+                self.assertEqual(r[f"oracle_vs_population_{scope}"][1],
+                                 r[f"oracle_vs_lineup_{scope}"][1] + r[f"lineup_vs_population_{scope}"][1])
+
+    def test_lineup_identity_gate(self):
+        from v6_replay_followup import identical_opponents, lineup_matches_oracle
+        row = {"hero": 1, "policies": ["l7-imitation", "population-prior", "l7-imitation", "l7-imitation"],
+               "planning": {"lineup": [[1.0], [2.0]], "oracle": [[1.0], [2.0]]},
+               "nominees": {"lineup": None, "oracle": None}}
+        self.assertTrue(identical_opponents(row) and lineup_matches_oracle(row))
+        row["planning"]["lineup"] = [[1.0], [2.5]]
+        self.assertFalse(lineup_matches_oracle(row))
+        row["policies"][0] = "edge-preservation"
+        self.assertFalse(identical_opponents(row))
+
     def test_unavailable_decision_stays_in_denominator(self):
         row = {"base": [], "pool": [], "nominees": dict.fromkeys(ARMS),
                "planning": {a: [[], []] for a in ARMS}, "evaluation": []}
