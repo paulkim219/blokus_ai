@@ -43,11 +43,18 @@ That is the confound the seat-position control was added for. Seat colour alone 
 
 ## Interpretation and next step
 
-The preregistered fail branch names the 512-game synthetic diagnostic and richer opponent features. This result already separates the two explanations the 512 run was meant to distinguish:
-- **Data shortage is ruled out.** The labelled per-level models had thousands of seat-games each, and they still find almost no difference.
-- **What's missing is the representation**, or the levels really do play alike. The opponent model sees moves only through the n11 features, and Pentobi levels 5–7 look nearly identical through them.
+The preregistered fail branch names the 512-game synthetic diagnostic and richer opponent features. Two observations bear on that choice:
+- **More Pentobi data is unlikely to explain the small level gain.** The labelled per-level models had thousands of seat-games each and still predict only slightly better than seat colour.
+- **The representation is a more likely limit**, or the levels really do play alike as far as their next moves go. The opponent model sees moves only through the n11 features.
 
-So the 512-game synthetic run would not explain this failure. More useful next checks, each cheap and descriptive first:
+This does *not* settle how more synthetic training data affects unlabelled fitting. It only makes that question less important strategically, so the 512-game run is deferred.
+
+**Exploratory follow-up (the user's diagnostic, after the run).**
+- *The levels are distinguishable.* On held-out games where L5 or L7 faced three L6 opponents, the labelled models identify the lone seat's level with balanced accuracy 69.2% / 74.4% / 78.6% / 81.0% after 3 / 5 / 8 / 12 moves (chance 50%).
+- *That knowledge barely predicts future moves beyond seat colour.* Against the seat-colour model, labelled history is −0.0001 [−0.0019, +0.0017] and the known true level +0.0015 [−0.0011, +0.0038].
+- *So the difficulty is not detecting the differences.* It is that, in this representation, they say little about what the opponent will play next.
+
+More useful next checks, each cheap and descriptive first:
 - **A wider population.** Fit the labelled oracle across levels 1–7 from the same ladder (8,800 games). If even L1 and L7 are hard to tell apart through n11, the representation is the limit.
 - **A search-aware feature.** For example, each candidate's rank or value under a short v5 search, because levels differ in search strength. Re-measure the labelled oracle at 5–7 with it. If the oracle gain stays near +0.006, identification against Pentobi 5–7 is not worth pursuing for Pro and Ultra.
 - **A seat-aware opponent prior.** Seat colour is worth +0.004 nats per decision for free. That is small, and it is a prior change, not adaptation.

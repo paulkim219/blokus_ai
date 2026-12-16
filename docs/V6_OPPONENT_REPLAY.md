@@ -325,6 +325,47 @@ Code: `ml/v6_pentobi_discovery.py`. Run log and results: `research_paper/v6_pent
 - **Primary:** +0.0007 [−0.0005, +0.0020].
 - **Seat-position control:** −0.0037 [−0.0054, −0.0020]. The wrong-seat control is +0.025, but only because EM's components split by seat colour (agreement with levels 0.38, below the 0.50 majority baseline).
 - **Levels barely differ through n11 features:** the labelled oracle beats pooled by +0.006 [+0.004, +0.008]; seat colour alone gives +0.004.
-- **Next:** this rules out data shortage, so the 512-game synthetic diagnostic would not explain the failure. Candidates are a labelled-oracle check across levels 1–7 and a search-aware opponent feature.
+- **Next:** more Pentobi data is unlikely to explain the small level gain, but this says nothing about how more synthetic data affects unlabelled fitting, so the 512-game diagnostic is deferred, not resolved.
+- **Exploratory follow-up (the user's):** the levels are distinguishable (L5 vs L7 balanced accuracy 69–81% after 3–12 moves), but against seat colour, labelled history is −0.0001 [−0.0019, +0.0017] and the known level +0.0015 [−0.0011, +0.0038].
 
 [Protocol-9 stage A results](../research_paper/v6_pentobi_discovery_mac/README.md)
+
+## Does search-aware prediction make the opponent's level matter? (protocol 9, stage A2 pilot, preregistered 2026-12-16)
+
+Written and committed before any search feature is computed or any A2 model is fitted. Stage A showed that Pentobi levels 5–7 are distinguishable, but through n11 features the level barely predicts the next move beyond seat colour. Levels differ mainly in search strength, so this pilot adds what a short v5 search thinks of each candidate. Stage B stays closed.
+
+**Data.** The stage A dump: Pentobi 31.0 levels 5–7, 2,400 games, 173,939 decisions. Same split: held-out seeds have seed mod 3 = 2; the other 399 seeds are for fitting.
+
+**Search features** (`engine-rs/examples/v6_search_features.rs`). For every decision, `Engine::search` runs from the Pentobi seat's position with the v5.2 base config (`configs/v5.2.json`) at 300 base iterations (× `iterationScale` 3.545, about 1,064 iterations); the recent placements are set as in play; Rng `stream(seed, 9, ply + 100·lone + 1,000·file)`. Each legal candidate gets six features:
+- listed (in the returned ranking);
+- visited (visits > 0);
+- log(1 + visits);
+- visits / the decision's maximum visits;
+- the value gap to the best visited move, divided by the sigmoid scale (0 if unvisited);
+- top (ranked first).
+
+v5.2 returns all legal moves at the root (`rootFull`). Below own move 3, it uses its heuristic opening, and in sealed regions its packer; there, visits are synthetic ranks. Each decision's source is recorded. A descriptive repeat uses 2,000 base iterations (about 7,090).
+
+**Models** (seat-aware: one logit per seat colour and band, 6-band n11 layout, L2 1e-3 on standardised training columns):
+- **A:** n11 features (39), i.e. stage A's seat-position model.
+- **B:** A + the 6 search features.
+- **C:** B + each search feature × 1[L5] and × 1[L7] (L6 is the base), i.e. the known opponent level, acting through how closely the opponent follows the search.
+
+**Metric.** Log-likelihood of each held-out decision, in nats per decision. Per test seed, the mean over its decisions; bootstrap over the 201 test seeds (2,000 resamples, `random.Random(611)`, percentiles 49/1949).
+
+**Endpoints:**
+- **Primary (v6): C − B.** Does knowing the level add predictive value once search is known?
+- **Secondary (v5): B − A.** Do search features predict Pentobi's moves at all?
+- **Descriptive:**
+  - C − B within L5, L6 and L7 seats, and by band;
+  - how often the search's top move is Pentobi's move, by level;
+  - all of the above at 2,000 base iterations.
+
+**Decision rule (primary):**
+- **Level matters:** lower bound > 0 and mean ≥ +0.010. v6 continues: stage A identification is repeated with search-aware models, then stage B.
+- **Small:** lower bound > 0, mean < +0.010.
+- **Null:** lower bound ≤ 0.
+
+Under *small* or *null*, opponent identification against Pentobi 5–7 is closed. v6 is redirected towards behaviour differences that change the best move, with more diverse opponents, including humans. B − A is reported for v5 either way.
+
+**Secondary diagnostic (descriptive, after the pilot).** Labelled per-level models across levels 1–7 (all 8,800 ladder games, the same seed rule), each compared with the seat-colour model.
