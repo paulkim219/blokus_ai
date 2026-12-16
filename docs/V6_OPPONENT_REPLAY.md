@@ -266,3 +266,57 @@ Individual fits, the cost of removing labels and the sensitivity to initialisati
 - **Checks:** 0 cross-run mismatches in 254,262 shared candidates; lineup identity 540 of 540 in every run; no EM likelihood drops.
 
 [Protocol-8 results](../research_paper/v6_opponent_replay_unlabelled_mac/README.md)
+
+## Can real opponents be identified from their moves? (protocol 9, stage A, preregistered 2026-12-16)
+
+Written and committed before any protocol-9 fit or evaluation. The records already existed, generated for the v5.3 benchmark ladder before this protocol was conceived; only their size has been looked at (the feature dump's decision and seat-game counts).
+
+Protocols 6–8 showed that history-aware planning works against a synthetic league built from the fitter's own model family. Protocol 9 asks whether it survives an independently developed opponent: Pentobi.
+- **Stage A (this protocol):** can opponents be identified from their moves?
+- **Stage B:** does identification improve decisions? Alternative moves replayed against real Pentobi processes, history vs population planning at equal compute. Preregistered separately, only if stage A passes.
+- **Stage C:** full games. A mixed-opponent match runner and a playable v6 challenger against v5.5e Pro, only after a positive stage B.
+
+**Records.** Pentobi 31.0 ladder games at levels 5–7 (`tmp/v53/S3/ladder-{L5-vs-L6,L6-vs-L5,L6-vs-L7,L7-vs-L6}.moves.jsonl`, copied to `tmp/v6-pentobi/records/` with their SHA-256 in `SHA256`):
+- 2,400 games, 600 seeds, each seed in four rotations of the lone seat;
+- in each game one Pentobi process per seat: the lone seat at the challenger level, the other three at the champion level, so every seat's level is known;
+- 9,600 seat-games (one seat in one game), 173,939 decisions;
+- by level: L5 3,200 seat-games, L6 4,800, L7 1,600.
+
+Pentobi plays its first moves from a book shared by all levels. Those decisions are kept; they carry little evidence, the same for every predictor.
+
+**Split.** Complete seeds: a seed is held out if seed mod 3 = 2 (201 of 600 seeds), with all four rotations and all four seats. Every model is fitted on the other 399 seeds only.
+
+**Models** (all 6-band n11 logits as in protocols 7–8: bands [0, 3, 6, 9, 12, 15, 22], 39 features, L2 1e-3 on columns standardised per band on the training decisions; features stored as float32, scores and softmax in float64):
+- **Pooled P:** one logit on all training decisions.
+- **Seat-position S:** one logit per seat colour. This is information the planner already has, so it is the baseline that identification must beat. Without it, a mixture that sorts seat-games by seat position would look like identification.
+- **Labelled L5, L6, L7:** one logit per Pentobi level.
+- **Unlabelled U:** EM, as in protocol 8, over a mixture of K = 3 components with one latent type per training seat-game, keyed by (file, seed, lone seat, seat). One change: the mixing weights are estimated (M-step: the mean responsibility), because the real population is not balanced (levels 1/3, 1/2 and 1/6 of seat-games). 8 restarts (Dirichlet(1, 1, 1), numpy `default_rng(r)`, r = 0–7); the same stopping rule (improvement below 1e-5 per decision, or 60 iterations); the restart with the highest final training log-likelihood is selected. No label is consulted for fitting or selection. K = 3 matches the number of levels, but the components need not correspond to levels.
+
+**Predictors.** At checkpoint n ∈ {3, 5, 8, 12}, a held-out seat-game is eligible if it has more than n decisions and the next seat of the same game ((seat + 1) mod 4) has at least n. Its decisions n + 1 to the end are scored with a posterior frozen after the first n:
+- **P:** pooled.
+- **S:** the seat's colour model.
+- **Labelled oracle:** the seat's true level model (reference; uses the test label).
+- **Labelled history:** posterior over L5–L7, with the training level shares as prior, from the seat's first n decisions.
+- **Unlabelled population:** Σₖ wₖ pₖ, with no history.
+- **Unlabelled history:** posterior ∝ wₖ ∏ pₖ over the seat's first n decisions.
+- **Unlabelled wrong seat:** the same posterior, from the next seat's first n decisions in the same game.
+
+**Aggregation.** Log-likelihood differences are in nats per decision. For each test seed and checkpoint: the mean over that seed's eligible scored decisions. Then the unweighted mean over the four checkpoints (over the checkpoints the seed has). Bootstrap over the 201 test seeds: 2,000 resamples, `random.Random(611)`, percentiles 49/1949.
+
+**Endpoints:**
+- **Primary:** unlabelled history − P.
+- **Required controls:**
+  - unlabelled history − unlabelled wrong seat (is the evidence seat-specific?);
+  - unlabelled history − S (does identification beat what the planner already knows?).
+- **Secondary:** unlabelled history − unlabelled population; labelled history − P; labelled oracle − P (how much levels differ at all); unlabelled history − labelled history.
+- **Descriptive:**
+  - every comparison at each checkpoint;
+  - the selected fit's agreement with the true levels on training and test seat-games (best permutation), each component's level composition and its weight;
+  - the restart table (final likelihood, agreement with the selected restart, iterations, likelihood drops).
+
+**Decision rule:**
+- **Pass (go to stage B):** primary lower bound > 0; both required controls' lower bounds > 0; and primary mean ≥ +0.010 nats per decision. The magnitude bar is set because in protocol 7, fits whose history added at most about +0.01 nats per action (A32, A64) had planning gains indistinguishable from 0.
+- **Detectable but small:** all three lower bounds > 0 but primary mean < +0.010. Reported; stage B only by the user's decision.
+- **Fail:** any of the three lower bounds ≤ 0. Identification of real opponents is not shown. Next, the 512-game synthetic diagnostic (separating data shortage from model limits) and richer opponent features.
+
+Code: `ml/v6_pentobi_discovery.py`. Run log and results: `research_paper/v6_pentobi_discovery_mac/`.
