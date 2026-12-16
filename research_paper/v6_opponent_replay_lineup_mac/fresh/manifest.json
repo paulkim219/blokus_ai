@@ -1,0 +1,22 @@
+{
+  "protocol": 5,
+  "commit": "bb2ee47c298d0e697fd59728a49fcf9920e56656",
+  "binary_sha256": "d0fba88ce5f75654181330a56c0609c495d74d84fcb711ed7bcaf21c0bbcf51f",
+  "config_sha256": "0514d2331c01b9994de54759e2e4992b682049d4e3f73d9a5e388c0443a02a86",
+  "table_sha256": "0570f92884f41d44cac76a8cd6d602902d44b22baa36b7c5c6c1c3c744e96979",
+  "smoke": false,
+  "homogeneous": false,
+  "seed_base": 149000000,
+  "seeds": 512,
+  "candidates": 4,
+  "planning": 128,
+  "evaluation": 64,
+  "root_budget": 300,
+  "low_planning": 32,
+  "nomination_samples": 16,
+  "max_outside_candidates": 8,
+  "league": "n11-held-out-v1",
+  "primary": "oracle_vs_lineup_own",
+  "population": "uniform-held-out-profiles-per-seat",
+  "lineup": "actual-types-balanced-seat-permutations"
+}

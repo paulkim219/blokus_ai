@@ -116,3 +116,5 @@ Both at 32 and 128 planning draws, 64 fresh scoring draws, four native candidate
 This remains a synthetic-league diagnostic: it does not estimate strength against Pentobi or in full games, and it says nothing about whether an observer can recover either kind of knowledge from public history.
 
 Run: `python3 engine-rs/scripts/v6_opponent_replay.py --transfer --lineup --workers N` (continuity; output `tmp/v6-replay-lineup/screen`), then the same with `--seed-base 149000000 --seeds 512 --out tmp/v6-replay-lineup/fresh`.
+
+**Result (2026-12-15):** primary +0.053 [+0.028, +0.081] on the fresh run, so per-player adaptation; composition adds +0.004 [−0.025, +0.031]. [Protocol-5 results](../research_paper/v6_opponent_replay_lineup_mac/README.md)
