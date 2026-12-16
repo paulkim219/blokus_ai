@@ -39,6 +39,7 @@ What decides whether opponent identification pays is the **spread of the opponen
 **Implication for v6.** This supports the redirect towards diverse opponents. A population that mixes skill levels, such as human players across the app's range, is where identifying the opponent has real predictive value. Whether that value changes the best move (stage B) is still untested.
 
 **Caveats.**
+- **Most level variation is between games, not within them (the user's check).** Every ladder game pairs two adjacent levels, one seat against three. On the held-out games, 93.3% of the variance in level number is between games and only 6.7% within. That is a property of the ladder design, not a decomposition of the gain. But it means a model that recognises the general strength of the *table* could capture much of this +0.08 without telling individual players apart. Within-game identification is untested; protocol 10 (L1, L4 and L7 at one table) is designed for it.
 - O − S here measures distance from this population's mix, so the figures depend on which levels are in it.
 - The per-level models have less data than S, most of all L7 (67 test seeds, about 1,070 training seat-games), which biases O − S *down*.
 - Prediction only, single split.
