@@ -1,0 +1,239 @@
+  restart 0 iteration 1: mean log-likelihood -2.743212
+  restart 0 iteration 2: mean log-likelihood -2.739791
+  restart 0 iteration 3: mean log-likelihood -2.733064
+  restart 0 iteration 4: mean log-likelihood -2.722537
+  restart 0 iteration 5: mean log-likelihood -2.707618
+  restart 0 iteration 6: mean log-likelihood -2.690765
+  restart 0 iteration 7: mean log-likelihood -2.680394
+  restart 0 iteration 8: mean log-likelihood -2.674369
+  restart 0 iteration 9: mean log-likelihood -2.671065
+  restart 0 iteration 10: mean log-likelihood -2.668667
+  restart 0 iteration 11: mean log-likelihood -2.666842
+  restart 0 iteration 12: mean log-likelihood -2.665835
+  restart 0 iteration 13: mean log-likelihood -2.665318
+  restart 0 iteration 14: mean log-likelihood -2.665019
+  restart 0 iteration 15: mean log-likelihood -2.664818
+  restart 0 iteration 16: mean log-likelihood -2.664694
+  restart 0 iteration 17: mean log-likelihood -2.664598
+  restart 0 iteration 18: mean log-likelihood -2.664468
+  restart 0 iteration 19: mean log-likelihood -2.664376
+  restart 0 iteration 20: mean log-likelihood -2.664268
+  restart 0 iteration 21: mean log-likelihood -2.664120
+  restart 0 iteration 22: mean log-likelihood -2.663992
+  restart 0 iteration 23: mean log-likelihood -2.663923
+  restart 0 iteration 24: mean log-likelihood -2.663874
+  restart 0 iteration 25: mean log-likelihood -2.663824
+  restart 0 iteration 26: mean log-likelihood -2.663788
+  restart 0 iteration 27: mean log-likelihood -2.663767
+  restart 0 iteration 28: mean log-likelihood -2.663754
+  restart 0 iteration 29: mean log-likelihood -2.663743
+  restart 0 iteration 30: mean log-likelihood -2.663731
+  restart 0 iteration 31: mean log-likelihood -2.663718
+  restart 0 iteration 32: mean log-likelihood -2.663707
+  restart 0 iteration 33: mean log-likelihood -2.663699
+  restart 1 iteration 1: mean log-likelihood -2.741989
+  restart 1 iteration 2: mean log-likelihood -2.729808
+  restart 1 iteration 3: mean log-likelihood -2.701130
+  restart 1 iteration 4: mean log-likelihood -2.687413
+  restart 1 iteration 5: mean log-likelihood -2.681172
+  restart 1 iteration 6: mean log-likelihood -2.676113
+  restart 1 iteration 7: mean log-likelihood -2.671613
+  restart 1 iteration 8: mean log-likelihood -2.668030
+  restart 1 iteration 9: mean log-likelihood -2.666280
+  restart 1 iteration 10: mean log-likelihood -2.665524
+  restart 1 iteration 11: mean log-likelihood -2.665071
+  restart 1 iteration 12: mean log-likelihood -2.664715
+  restart 1 iteration 13: mean log-likelihood -2.664403
+  restart 1 iteration 14: mean log-likelihood -2.664104
+  restart 1 iteration 15: mean log-likelihood -2.663893
+  restart 1 iteration 16: mean log-likelihood -2.663777
+  restart 1 iteration 17: mean log-likelihood -2.663716
+  restart 1 iteration 18: mean log-likelihood -2.663684
+  restart 1 iteration 19: mean log-likelihood -2.663669
+  restart 1 iteration 20: mean log-likelihood -2.663662
+  restart 2 iteration 1: mean log-likelihood -2.743724
+  restart 2 iteration 2: mean log-likelihood -2.740552
+  restart 2 iteration 3: mean log-likelihood -2.729321
+  restart 2 iteration 4: mean log-likelihood -2.703917
+  restart 2 iteration 5: mean log-likelihood -2.686007
+  restart 2 iteration 6: mean log-likelihood -2.677027
+  restart 2 iteration 7: mean log-likelihood -2.671853
+  restart 2 iteration 8: mean log-likelihood -2.668495
+  restart 2 iteration 9: mean log-likelihood -2.666517
+  restart 2 iteration 10: mean log-likelihood -2.665342
+  restart 2 iteration 11: mean log-likelihood -2.664599
+  restart 2 iteration 12: mean log-likelihood -2.664187
+  restart 2 iteration 13: mean log-likelihood -2.663980
+  restart 2 iteration 14: mean log-likelihood -2.663863
+  restart 2 iteration 15: mean log-likelihood -2.663792
+  restart 2 iteration 16: mean log-likelihood -2.663750
+  restart 2 iteration 17: mean log-likelihood -2.663728
+  restart 2 iteration 18: mean log-likelihood -2.663716
+  restart 2 iteration 19: mean log-likelihood -2.663709
+  restart 3 iteration 1: mean log-likelihood -2.742978
+  restart 3 iteration 2: mean log-likelihood -2.738818
+  restart 3 iteration 3: mean log-likelihood -2.728338
+  restart 3 iteration 4: mean log-likelihood -2.708053
+  restart 3 iteration 5: mean log-likelihood -2.689981
+  restart 3 iteration 6: mean log-likelihood -2.682065
+  restart 3 iteration 7: mean log-likelihood -2.677290
+  restart 3 iteration 8: mean log-likelihood -2.673193
+  restart 3 iteration 9: mean log-likelihood -2.670376
+  restart 3 iteration 10: mean log-likelihood -2.668508
+  restart 3 iteration 11: mean log-likelihood -2.667027
+  restart 3 iteration 12: mean log-likelihood -2.666222
+  restart 3 iteration 13: mean log-likelihood -2.665661
+  restart 3 iteration 14: mean log-likelihood -2.665256
+  restart 3 iteration 15: mean log-likelihood -2.665037
+  restart 3 iteration 16: mean log-likelihood -2.664919
+  restart 3 iteration 17: mean log-likelihood -2.664813
+  restart 3 iteration 18: mean log-likelihood -2.664691
+  restart 3 iteration 19: mean log-likelihood -2.664487
+  restart 3 iteration 20: mean log-likelihood -2.664212
+  restart 3 iteration 21: mean log-likelihood -2.664054
+  restart 3 iteration 22: mean log-likelihood -2.663958
+  restart 3 iteration 23: mean log-likelihood -2.663883
+  restart 3 iteration 24: mean log-likelihood -2.663828
+  restart 3 iteration 25: mean log-likelihood -2.663786
+  restart 3 iteration 26: mean log-likelihood -2.663752
+  restart 3 iteration 27: mean log-likelihood -2.663732
+  restart 3 iteration 28: mean log-likelihood -2.663718
+  restart 3 iteration 29: mean log-likelihood -2.663705
+  restart 3 iteration 30: mean log-likelihood -2.663692
+  restart 3 iteration 31: mean log-likelihood -2.663681
+  restart 3 iteration 32: mean log-likelihood -2.663674
+  restart 4 iteration 1: mean log-likelihood -2.742337
+  restart 4 iteration 2: mean log-likelihood -2.731287
+  restart 4 iteration 3: mean log-likelihood -2.703080
+  restart 4 iteration 4: mean log-likelihood -2.689517
+  restart 4 iteration 5: mean log-likelihood -2.685184
+  restart 4 iteration 6: mean log-likelihood -2.681686
+  restart 4 iteration 7: mean log-likelihood -2.678215
+  restart 4 iteration 8: mean log-likelihood -2.674840
+  restart 4 iteration 9: mean log-likelihood -2.671655
+  restart 4 iteration 10: mean log-likelihood -2.669161
+  restart 4 iteration 11: mean log-likelihood -2.667374
+  restart 4 iteration 12: mean log-likelihood -2.666186
+  restart 4 iteration 13: mean log-likelihood -2.665247
+  restart 4 iteration 14: mean log-likelihood -2.664613
+  restart 4 iteration 15: mean log-likelihood -2.664275
+  restart 4 iteration 16: mean log-likelihood -2.664066
+  restart 4 iteration 17: mean log-likelihood -2.663940
+  restart 4 iteration 18: mean log-likelihood -2.663867
+  restart 4 iteration 19: mean log-likelihood -2.663820
+  restart 4 iteration 20: mean log-likelihood -2.663786
+  restart 4 iteration 21: mean log-likelihood -2.663758
+  restart 4 iteration 22: mean log-likelihood -2.663739
+  restart 4 iteration 23: mean log-likelihood -2.663721
+  restart 4 iteration 24: mean log-likelihood -2.663708
+  restart 4 iteration 25: mean log-likelihood -2.663696
+  restart 4 iteration 26: mean log-likelihood -2.663687
+  restart 5 iteration 1: mean log-likelihood -2.743072
+  restart 5 iteration 2: mean log-likelihood -2.737323
+  restart 5 iteration 3: mean log-likelihood -2.718799
+  restart 5 iteration 4: mean log-likelihood -2.699274
+  restart 5 iteration 5: mean log-likelihood -2.690856
+  restart 5 iteration 6: mean log-likelihood -2.685750
+  restart 5 iteration 7: mean log-likelihood -2.681198
+  restart 5 iteration 8: mean log-likelihood -2.677344
+  restart 5 iteration 9: mean log-likelihood -2.673432
+  restart 5 iteration 10: mean log-likelihood -2.669961
+  restart 5 iteration 11: mean log-likelihood -2.668023
+  restart 5 iteration 12: mean log-likelihood -2.666334
+  restart 5 iteration 13: mean log-likelihood -2.665154
+  restart 5 iteration 14: mean log-likelihood -2.664635
+  restart 5 iteration 15: mean log-likelihood -2.664414
+  restart 5 iteration 16: mean log-likelihood -2.664293
+  restart 5 iteration 17: mean log-likelihood -2.664216
+  restart 5 iteration 18: mean log-likelihood -2.664161
+  restart 5 iteration 19: mean log-likelihood -2.664120
+  restart 5 iteration 20: mean log-likelihood -2.664083
+  restart 5 iteration 21: mean log-likelihood -2.664038
+  restart 5 iteration 22: mean log-likelihood -2.663956
+  restart 5 iteration 23: mean log-likelihood -2.663824
+  restart 5 iteration 24: mean log-likelihood -2.663764
+  restart 5 iteration 25: mean log-likelihood -2.663743
+  restart 5 iteration 26: mean log-likelihood -2.663731
+  restart 5 iteration 27: mean log-likelihood -2.663725
+  restart 6 iteration 1: mean log-likelihood -2.743031
+  restart 6 iteration 2: mean log-likelihood -2.735444
+  restart 6 iteration 3: mean log-likelihood -2.708902
+  restart 6 iteration 4: mean log-likelihood -2.684119
+  restart 6 iteration 5: mean log-likelihood -2.674729
+  restart 6 iteration 6: mean log-likelihood -2.669807
+  restart 6 iteration 7: mean log-likelihood -2.667193
+  restart 6 iteration 8: mean log-likelihood -2.666067
+  restart 6 iteration 9: mean log-likelihood -2.665103
+  restart 6 iteration 10: mean log-likelihood -2.664330
+  restart 6 iteration 11: mean log-likelihood -2.664017
+  restart 6 iteration 12: mean log-likelihood -2.663881
+  restart 6 iteration 13: mean log-likelihood -2.663814
+  restart 6 iteration 14: mean log-likelihood -2.663778
+  restart 6 iteration 15: mean log-likelihood -2.663756
+  restart 6 iteration 16: mean log-likelihood -2.663737
+  restart 6 iteration 17: mean log-likelihood -2.663721
+  restart 6 iteration 18: mean log-likelihood -2.663710
+  restart 6 iteration 19: mean log-likelihood -2.663703
+  restart 7 iteration 1: mean log-likelihood -2.743146
+  restart 7 iteration 2: mean log-likelihood -2.738202
+  restart 7 iteration 3: mean log-likelihood -2.722569
+  restart 7 iteration 4: mean log-likelihood -2.696157
+  restart 7 iteration 5: mean log-likelihood -2.678074
+  restart 7 iteration 6: mean log-likelihood -2.670035
+  restart 7 iteration 7: mean log-likelihood -2.666736
+  restart 7 iteration 8: mean log-likelihood -2.665399
+  restart 7 iteration 9: mean log-likelihood -2.664644
+  restart 7 iteration 10: mean log-likelihood -2.664188
+  restart 7 iteration 11: mean log-likelihood -2.663955
+  restart 7 iteration 12: mean log-likelihood -2.663828
+  restart 7 iteration 13: mean log-likelihood -2.663758
+  restart 7 iteration 14: mean log-likelihood -2.663715
+  restart 7 iteration 15: mean log-likelihood -2.663689
+  restart 7 iteration 16: mean log-likelihood -2.663671
+  restart 7 iteration 17: mean log-likelihood -2.663664
+{
+ "sample": "tmp/v6-unlab/S3",
+ "seat_games": 768,
+ "decisions": 12702,
+ "selected_restart": 1,
+ "lowest_restart": 5,
+ "selected": {
+  "path": "U3.json",
+  "component_order": [
+   1,
+   0,
+   2
+  ],
+  "component_shares": [
+   0.36796748295164283,
+   0.3221192444355272,
+   0.30991327261283
+  ],
+  "true_policy_of_written_component": [
+   1,
+   0,
+   2
+  ],
+  "agreement_with_true_labels": 0.8580729166666666
+ },
+ "lowest": {
+  "path": "U3.low.json",
+  "component_order": [
+   1,
+   2,
+   0
+  ],
+  "component_shares": [
+   0.366356473550616,
+   0.32174858898256936,
+   0.31189493746681457
+  ],
+  "true_policy_of_written_component": [
+   1,
+   0,
+   2
+  ],
+  "agreement_with_true_labels": 0.8606770833333334
+ }
+}
+[{"restart": 0, "iterations": 33, "final_loglik": -2.6636986689115907, "agreement_with_true_labels": 0.859375}, {"restart": 1, "iterations": 20, "final_loglik": -2.663662051447743, "agreement_with_true_labels": 0.8580729166666666}, {"restart": 2, "iterations": 19, "final_loglik": -2.663709453243006, "agreement_with_true_labels": 0.8658854166666666}, {"restart": 3, "iterations": 32, "final_loglik": -2.6636738579640133, "agreement_with_true_labels": 0.8606770833333334}, {"restart": 4, "iterations": 26, "final_loglik": -2.663686906146118, "agreement_with_true_labels": 0.8645833333333334}, {"restart": 5, "iterations": 27, "final_loglik": -2.6637252420571222, "agreement_with_true_labels": 0.8606770833333334}, {"restart": 6, "iterations": 19, "final_loglik": -2.66370310333964, "agreement_with_true_labels": 0.8580729166666666}, {"restart": 7, "iterations": 17, "final_loglik": -2.663664283367864, "agreement_with_true_labels": 0.8567708333333334}]

@@ -1,0 +1,49 @@
+2026-12-16 17:26:50 dump start (code d4d748eb)
+n11_features: 8800 games from 12 files
+n11_features: 200/8800 games
+n11_features: 400/8800 games
+n11_features: 600/8800 games
+n11_features: 800/8800 games
+n11_features: 1000/8800 games
+n11_features: 1200/8800 games
+n11_features: 1400/8800 games
+n11_features: 1600/8800 games
+n11_features: 1800/8800 games
+n11_features: 2000/8800 games
+n11_features: 2200/8800 games
+n11_features: 2400/8800 games
+n11_features: 2600/8800 games
+n11_features: 2800/8800 games
+n11_features: 3000/8800 games
+n11_features: 3200/8800 games
+n11_features: 3400/8800 games
+n11_features: 3600/8800 games
+n11_features: 3800/8800 games
+n11_features: 4000/8800 games
+n11_features: 4200/8800 games
+n11_features: 4400/8800 games
+n11_features: 4600/8800 games
+n11_features: 4800/8800 games
+n11_features: 5000/8800 games
+n11_features: 5200/8800 games
+n11_features: 5400/8800 games
+n11_features: 5600/8800 games
+n11_features: 5800/8800 games
+n11_features: 6000/8800 games
+n11_features: 6200/8800 games
+n11_features: 6400/8800 games
+n11_features: 6600/8800 games
+n11_features: 6800/8800 games
+n11_features: 7000/8800 games
+n11_features: 7200/8800 games
+n11_features: 7400/8800 games
+n11_features: 7600/8800 games
+n11_features: 7800/8800 games
+n11_features: 8000/8800 games
+n11_features: 8200/8800 games
+n11_features: 8400/8800 games
+n11_features: 8600/8800 games
+n11_features: 8800/8800 games
+n11_features: 621195 decisions, 137932325 candidate rows; wrote tmp/v6-pentobi/d17.bin/.csv/.static.f32
+2026-12-16 17:26:52 fit start
+2026-12-16 17:29:17 L17 DONE

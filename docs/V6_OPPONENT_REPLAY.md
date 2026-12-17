@@ -473,15 +473,17 @@ The first 8 disagreeing decisions are extended to 16 reps. Margin = Blokee's fin
 
 **Then:** choose positions × continuations to minimise the standard error within an 8–10-hour overnight budget, and preregister the full run. Positions beyond the 168 remaining held-out seeds would need new protocol-10 games.
 
-**Pilot result (2026-12-17): inconclusive; an overnight run as designed is underpowered.**
+**Pilot result (2026-12-17): inconclusive; stage B closed.**
 - **Real Pentobi**, per scheduled decision:
   - history − population −0.19 [−0.53, +0.16];
   - oracle − population −0.41 [−0.93, +0.04].
 - **Disagreement and noise:** planners disagree on 12–21% of decisions. The paired SD is about 11 points per continuation, and pairing barely helps.
-- **The simulator's own ceiling** (choose on half the draws, score on the other half under the truth):
+- **The simulator's estimate** (choose on half the draws, score on the other half under the truth; not a bound on real opponents):
   - history − population +0.026 [+0.003, +0.053] at 4,096 draws; +0.038 with 8 candidates;
-  - history and oracle agree on 98% of decisions.
-- **Power:** an overnight run detects about 0.08 points per decision. About 80 hours would be needed at the ceiling.
-- **So identification works, but at this decision it rarely changes the move.**
+  - history and oracle choose the same move on 125 of 128 decisions, though history's seating is fully right on only 87 (68%): the move is insensitive to seating.
+  - Own moves 7–10 (Paul's rescoring of the 512-draw tables): −0.007 [−0.033, +0.016].
+- **Power:** an overnight run detects about 0.08 points per decision. About 80 hours would be needed at +0.026.
+- **Verdict (Paul): identification demonstrated, planning benefit unproven, further testing uneconomical.** Stage B closed.
+- **Next v6 question (Paul):** before identifying a new population, show that perfect knowledge of those opponents meaningfully changes the best move.
 
 [Pilot results](../research_paper/v6_stage_b_pilot_mac/README.md)

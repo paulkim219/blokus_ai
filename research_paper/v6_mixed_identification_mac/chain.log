@@ -1,0 +1,18 @@
+2026-12-16 17:59:17 games start (code 5ae9b73b)
+2026-12-16 19:40:51 GAMES DONE
+2026-12-16 19:41:02 dump + analysis start (code 41aec966)
+n11_features: 2400 games from 1 files
+n11_features: 200/2400 games
+n11_features: 400/2400 games
+n11_features: 600/2400 games
+n11_features: 800/2400 games
+n11_features: 1000/2400 games
+n11_features: 1200/2400 games
+n11_features: 1400/2400 games
+n11_features: 1600/2400 games
+n11_features: 1800/2400 games
+n11_features: 2000/2400 games
+n11_features: 2200/2400 games
+n11_features: 2400/2400 games
+n11_features: 124700 decisions, 28384310 candidate rows; wrote tmp/v6-mixed/d.bin/.csv/.static.f32
+2026-12-16 19:41:30 P10 DONE

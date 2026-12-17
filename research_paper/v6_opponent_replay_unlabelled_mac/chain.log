@@ -1,0 +1,30 @@
+2026-12-16 13:03:10 start
+256 games written to tmp/v6-unlab/S1
+256 games, 768 opponent seat-games
+256 games written to tmp/v6-unlab/S2
+256 games, 768 opponent seat-games
+256 games written to tmp/v6-unlab/S3
+256 games, 768 opponent seat-games
+256 games written to tmp/v6-unlab/S4
+256 games, 768 opponent seat-games
+2026-12-16 13:03:31 samples and labelled fits done; EM start
+2026-12-16 13:30:54 EM done
+2026-12-16 13:30:54 U1 replay start
+2026-12-16 13:38:33 U1 replay done
+2026-12-16 13:38:33 U2 replay start
+2026-12-16 13:46:06 U2 replay done
+2026-12-16 13:46:06 U3 replay start
+2026-12-16 13:53:45 U3 replay done
+2026-12-16 13:53:45 U4 replay start
+2026-12-16 14:01:50 U4 replay done
+2026-12-16 14:01:50 L1 replay start
+2026-12-16 14:09:53 L1 replay done
+2026-12-16 14:09:53 L2 replay start
+2026-12-16 14:17:46 L2 replay done
+2026-12-16 14:17:46 L3 replay start
+2026-12-16 14:25:45 L3 replay done
+2026-12-16 14:25:45 L4 replay start
+2026-12-16 14:33:38 L4 replay done
+2026-12-16 14:33:38 U1-low replay start
+2026-12-16 14:41:22 U1-low replay done
+2026-12-16 14:41:22 CHAIN DONE

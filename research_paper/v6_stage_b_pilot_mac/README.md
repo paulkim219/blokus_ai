@@ -35,7 +35,7 @@ All three intervals include zero, so the real-Pentobi result is inconclusive. No
 
 ## The decisive check: identification's value inside the simulator
 
-Planning is cheap, so the same 128 decisions were re-planned with more draws. Each planner chooses on half the draws, is scored on the other half under the true assignment, and the two halves are averaged. This is the gain the planners would get if the level models were exactly right, an optimistic ceiling for the real-Pentobi effect.
+Planning is cheap, so the same 128 decisions were re-planned with more draws. Each planner chooses on half the draws, is scored on the other half under the true assignment, and the two halves are averaged. This is the gain the planners would get if the level models were exactly right. It is a simulator estimate, not a bound: real opponents could produce larger or smaller effects.
 
 | Points per scheduled decision [95% CI] | 4 candidates, 512 draws | 4 candidates, 4,096 draws | 8 candidates, 2,048 draws |
 |---|---|---|---|
@@ -47,7 +47,7 @@ Planning is cheap, so the same 128 decisions were re-planned with more draws. Ea
 
 At 4,096 draws:
 - planner choices are stable (population 95%, history 85%, oracle 81% even/odd agreement);
-- history and oracle almost never differ (2.3%): after five moves, identification is nearly complete;
+- history and oracle choose the same move on 125 of 128 decisions, although history's most likely seating is fully correct on only 87 of 128 (68%): **the chosen move is insensitive to seating**, rather than identification being complete;
 - but knowing the assignment changes the move on only about one decision in eight, and gains about 0.2 points when it does.
 
 **Even in its own world, the planning value is about +0.03 points per decision.** Widening to 8 candidates raises it to about +0.04. Planners then pick a move outside v5.2's top four on about a quarter of decisions.
@@ -63,16 +63,20 @@ Detection takes the same scheduled decisions, so overnight power is set by the r
 | Oracle − population, C = 4 | about 7,600 | 0.104 |
 | Archive only (672 positions), C = 16 | 672 | 0.20 |
 
-**An overnight run can detect about 0.08 points per decision. The simulator's own ceiling is +0.026 to +0.038,** so power at the ceiling needs about 80,000 positions, about 80 hours. Fewer continuations per position help only up to the point where generating games dominates. C = 2–4 is optimal, as you expected (more positions, few continuations).
+**An overnight run can detect about 0.08 points per decision. The simulator estimates +0.026 to +0.038,** so 80% power at +0.026 needs about 80,000 positions, about 80 hours. Fewer continuations per position help only up to the point where generating games dominates. C = 2–4 is optimal, as you expected (more positions, few continuations).
 
 ## Reading
 
-By the stated criteria this is **"wide intervals: inconclusive, reassess the cost"**. The simulator check sharpens the reason:
-- **Identification is not the bottleneck.** After five moves history matches the oracle on 98% of decisions.
+**Verdict (Paul, 2026-12-17): identification demonstrated, planning benefit unproven, further testing uneconomical.** Stage B is closed: no overnight run.
+
+By the stated criteria the pilot is **"wide intervals: inconclusive, reassess the cost"**. The simulator check sharpens the reason:
+- **Seating rarely changes the chosen move.** History's full seating is right on only 68% of decisions, yet its move matches the oracle's on 98% (4,096 draws).
 - **Among the moves v5.2 considers, the right one rarely depends on who sits where.** The value is a few hundredths of a point per decision, which real-Pentobi replay cannot resolve on the Mac.
 - **The real-Pentobi point estimates lean negative,** especially oracle − population (−0.41 [−0.93, +0.04]). If anything, model-tailored moves may be worse against the real engines than the model predicts. That points at simulator fidelity (n11 level models as Pentobi stand-ins, v5.2's prior as Blokee's own rollout policy), not at identification.
 
 **Not shown:** a full-game effect. If about +0.03 per decision held over the roughly 15 decisions after identification, it would be about +0.4 points per game. That is also below what game-level matches can resolve cheaply.
+
+**Later moves (Paul's rescoring, 2026-12-17).** With the same split-draw method on the archived 512-draw tables at own moves 7–10, history − population averaged −0.007 [−0.033, +0.016] points per decision: little sign of a larger late-game opportunity.
 
 Files:
 - `readout.json` (real continuations, secondary disagreement rates, power grid);
