@@ -1,0 +1,6 @@
+2026-12-16 01:02:41 waiting for F control (pid 80687)
+2026-12-16 03:44:15 F probe start (14 threads)
+2026-12-16 03:49:35 F probe done: all 1600 reproduced;      179 switched games
+2026-12-16 03:49:35 F arm start (14 threads)
+2026-12-16 04:06:56 F arm done (     179 games)
+2026-12-16 04:06:57 F CHAIN DONE

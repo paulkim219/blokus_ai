@@ -1,0 +1,10 @@
+2026-12-16 00:44:44 identity b start
+identity b: 8 games, all equal: True
+2026-12-16 00:47:08 identity b passed
+2026-12-16 00:47:08 D arm M1 start
+2026-12-16 01:20:35 D arm M1 done (     135 games)
+2026-12-16 01:20:35 D arm M4 start
+2026-12-16 01:51:02 D arm M4 done (     134 games)
+2026-12-16 01:51:02 D arm M6 start
+2026-12-16 02:28:49 D arm M6 done (     167 games)
+2026-12-16 02:28:49 DEV CHAIN DONE
