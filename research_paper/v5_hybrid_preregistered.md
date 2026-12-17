@@ -534,3 +534,65 @@ provider, as in M1–M3 (ONNX Runtime 1.31.1, one intra-op thread, Pentobi 31.0,
 - **Seed blocks:** 108,500,000, 108,510,000–299, 108,520,000–799, and 108,590,000 (identity). Fresh: no use of
   108,500,000+ in the prereg files, the scripts or the benchmark doc on 2026-12-01. They lie in the Mac's reserved
   block, which now extends to 108,000,000–108,599,999.
+
+## Mac screen M5: H4's networks at turbo and base (in force; written 2026-12-02 15:00 CT, before any M5 game)
+
+Approved by Paul on 2026-12-02 ("we can run M5"). It runs on the Mac with the network on the CPU provider, as in M1–M4
+(ONNX Runtime 1.31.1, one intra-op thread, Pentobi 31.0, book on, one process per seat). Script:
+`engine-rs/scripts/mac-m5-chain.sh`; raw output in `tmp/mac-m5/` on the Mac. It is separate from H4, which scores the
+same networks at pro on the PC; M5 changes nothing in H4.
+
+- **Networks:** H4's generation networks, copied from the PC's `tmp/h4/onnx/` (fp32, `resnet3-b8w96`, the same
+  architecture and size as `v5.5e-net`), SHA-256 G1 `9832b94c…d490e`, G2 `ceefd7e3…477fc`, G3 `c16ad5b5…c0379`
+  (full hashes in the script, checked before any game).
+- **Arms:** at each tier, the tier's config with only `native.net.evaluator.model` replaced (**G1, G2, G3**). Head,
+  blends, `interiorVisits` and `iterationScale` are unchanged. Equal time holds by construction (same network cost
+  per call, same search), the rule H4 uses at pro; no calibration is run.
+- **Turbo:** control `v5.5e-turbo` (device cpu). Screen **300 seeds 108,540,000–299** × 4 rotations against Pentobi
+  level 6, 12 games at once.
+- **Base:** control `v5.5e` (device cpu). Screen **300 seeds 108,550,000–299** × 4 rotations against Pentobi level 5,
+  12 games at once.
+- **Smoke:** 1 seed (108,530,000) per arm and tier, not results.
+- **Rule (each tier separately):** an arm **clears** if its paired difference against the tier's control has a 95%
+  bootstrap lower bound (2,000 seed resamples) above 0. No multiplicity correction (three arms per tier, as in H2's
+  multi-arm screens); this is said in the read-out. Of the cleared arms, the one with the largest point estimate is
+  selected and confirmed on the Mac on **800 fresh seeds** (turbo **108,560,000–799** at L6, base **108,570,000–799**
+  at L5), pass = paired lower bound > 0 and first-place upper bound ≥ 0. A pass is a candidate for that tier; Paul
+  names versions. Nulls are reported as nulls.
+- **Seed blocks:** 108,530,000, 108,540,000–299, 108,550,000–299, 108,560,000–799, 108,570,000–799. Fresh: no use of
+  108,530,000–108,579,999 in the prereg files, the scripts or the benchmark doc on 2026-12-02. They lie in the Mac's
+  reserved block 108,000,000–108,599,999.
+
+## Mac M6: H4's generation-1 recipe with pro-matched expert targets (in force; written 2026-12-02 23:00 CT, before training or any M6 game)
+
+Approved by Paul on 2026-12-02 ("run item 4"; canvas `hybrid-pro-next-experiments`, item 4). Script
+`engine-rs/scripts/mac-m6-chain.sh`; raw output in `tmp/mac-m6/` on the Mac. It changes nothing in H4.
+
+- **Question:** H4's expert targets (root visits → head 1, the head the search uses) came 83% from `v5.5e-turbo`
+  self-play and 17% from pro self-play, because the merged cache is sampled by records. Do pro-weighted targets give
+  a network that plays better inside the pro search?
+- **Arm GM (training):** exactly G1's recipe (`train_v3.py`, warm start from `h1-A.pt`, 15,000 steps, batch 512,
+  lr 1e-3, EMA 0.999, no AMP, H1's selfplay caches `turbo`/`pro` and teacher caches `L7`/`L8`, same loss weights,
+  same validation rule), except that the generation-1 expert data is given as two caches built separately from the
+  same games (`tmp/h4/gen1/sp-turbo`, 433,019 records, and `sp-pro`, 86,897; together H4's `cache-1`, 519,916) and
+  the new flag `--expert-equal` keeps their total batch share (0.183, as in G1) but splits it equally (0.091 each).
+  Teacher share, selfplay share, total updates and old data (none) are unchanged. **Deviation from the canvas:**
+  value, ownership and utility targets ride on the same rows, so value sampling also shifts toward pro games; it
+  cannot be held fixed without a separate sampler. Pro expert records are drawn about 5x as often as in G1, so some
+  over-fitting to the 960 training games is possible; the held-out losses below show it.
+- **Where:** training on the Mac's GPU (MPS, torch 2.14.1; dry run 736 ms/step, so about 3.5 h); G1 was trained on the
+  PC's CUDA, so GM vs G1 also differs by device and nondeterminism. ONNX export on the PC with H4's exporter.
+- **Held-out losses (descriptive):** h1-A, G1 and GM on the test games (split 2, never trained on) of the L7 teacher
+  cache (head-1 CE on Pentobi's move) and of the generation-1 pro and turbo expert caches (head-1 CE on root visits).
+- **Screen:** control `v5.5e-pro` (device cpu); arms **G1** (H4's network, SHA-256 `9832b94c…d490e`) and **GM**, each
+  the control with only the model file replaced (same architecture, same `iterationScale`; equal time by
+  construction, H4's rule). Smoke 108,580,000 (1 seed per arm, not results); **300 seeds 108,581,000–299** × 4
+  rotations against Pentobi level 7, 10 games at once. The control's and G1's games may be played while GM trains.
+  An arm **clears** if its paired lower bound (2,000 seed resamples) is above 0; no multiplicity correction (two
+  arms); of the cleared arms, the larger point estimate is selected. GM − G1 on the same seeds is reported
+  descriptively.
+- **Confirmation** of the selected arm on **800 fresh seeds 108,582,000–799** on the Mac, pass = paired lower bound > 0
+  and first-place upper bound ≥ 0. A pass is a pro candidate; Paul names versions. Nulls are reported as nulls.
+- **Seed blocks:** 108,580,000, 108,581,000–299, 108,582,000–799. Fresh: no use of 108,580,000–108,589,999 in the prereg
+  files, the scripts or the benchmark doc, on the Mac or the PC, on 2026-12-02. Inside the Mac's reserved block.
+

@@ -1,0 +1,27 @@
+{
+ "arm": "PV8",
+ "control": "tmp/h3a/configs/control-pro.json",
+ "rounds": [
+  {
+   "round": 0,
+   "iterationScale": 208.80240440096225,
+   "controlMs": 1549.5028533333334,
+   "armMs": 1748.02722,
+   "ratio": 1.1281213301670245,
+   "armNetEvalsPerSearched": 180.09395973154363,
+   "armIterations": 45365.81879194631,
+   "controlIterations": 44767.58389261745
+  },
+  {
+   "round": 1,
+   "iterationScale": 185.08860600131362,
+   "controlMs": 1505.8164466666667,
+   "armMs": 1508.1871066666665,
+   "ratio": 1.0015743353084285,
+   "armNetEvalsPerSearched": 160.26174496644296,
+   "armIterations": 40387.959731543626,
+   "controlIterations": 44767.58389261745
+  }
+ ],
+ "converged": true
+}

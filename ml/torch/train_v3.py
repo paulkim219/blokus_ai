@@ -148,7 +148,10 @@ def main() -> None:
     ap.add_argument("--name", required=True)
     ap.add_argument("--log-every", type=int, default=200)
     ap.add_argument("--check-legal", action="store_true", help="assert the GPU legal mask on every training batch")
-    ap.add_argument("--device", default="cuda", help="cuda (the preregistered runs) or cpu (dry runs of this script only)")
+    ap.add_argument("--device", default="cuda", help="cuda (the preregistered runs), mps (Mac M6) or cpu (dry runs of this script only)")
+    ap.add_argument("--expert-equal", action="store_true",
+                    help="Mac M6: the --expert corpora keep their total share of each batch (natural proportions, as without "
+                         "this flag) but split it equally among themselves (e.g. one turbo and one pro cache: half each)")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
@@ -189,6 +192,10 @@ def main() -> None:
 
     sizes = np.array([len(r) for r in train_rows], dtype=np.float64)
     share = sizes / sizes.sum()
+    if args.expert_equal and args.expert:
+        ex = np.array([c.name.endswith("-expert") for c in new])
+        share[ex] = share[ex].sum() / ex.sum()
+        print("expert-equal shares: " + ", ".join(f"{c.name} {s:.4f}" for c, s in zip(new, share)), flush=True)
     n_old = int(round(args.batch * args.old_share)) if old else 0
     n_new = args.batch - n_old
     old_sizes = np.array([len(r) for r in old_rows], dtype=np.float64)
