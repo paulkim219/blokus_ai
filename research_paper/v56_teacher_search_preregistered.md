@@ -41,3 +41,10 @@ Below own move 3, the search features describe v5's heuristic opening, as in A2.
 **Scope.** Prediction of Pentobi's moves, not playing strength. The teacher was trained for v5's own use, not to imitate Pentobi. A gain here says where predictive information is, not that a distilled prior plays better.
 
 Run: `tmp/v56/chain.sh` (caffeinated). Results: `research_paper/v56_teacher_search_mac/`.
+
+**Result (2026-12-16): worth distilling, at the bar.**
+- **Primary:** TS − T = +0.104 [+0.100, +0.109]; at about 7,100 iterations, +0.157 [+0.152, +0.162].
+- **The teacher dominates:** T − A = +0.760.
+- **Search's gain is late:** own moves 12–14 +0.29 (+0.39 deeper); own moves 0–5 ≤ +0.02.
+
+[Results](v56_teacher_search_mac/README.md)
