@@ -31,6 +31,13 @@
 //! yellow) and the full move sequence (placement ids, -1 for a pass). It is written alongside
 //! `<out>` and never read back, so a resumed run only adds the games it actually plays.
 //!
+//! `--mode continue --jobs <jobs.jsonl> --out <results.jsonl>` (v6 protocol 10 stage B) plays archived positions
+//! out: each job line gives `id`, per seat `levels` (0 = the one Blokee seat, else a Pentobi level, each Pentobi seat
+//! in its own process), the `prefix` moves (the archived game up to the decision plus the forced candidate),
+//! `blokee_seed` (the Blokee seat's search rng) and per seat `pentobi_seeds`. Writes one line per job with the final
+//! scores (seat order), the Blokee seat's margin (own score minus the others' mean) and timings. Resumes by id;
+//! failures go to `<out>.failures.jsonl`.
+//!
 //! `--validate <n>` is the validity gate instead of a match: n complete Blokee self-play games
 //! (the `--blokee` config, seeds from `--seed-base`) replayed into Pentobi with the full legal-move
 //! sets compared before every ply, then one game with Pentobi in all four seats through the bridge.
@@ -38,7 +45,7 @@
 use blokee::config::BitboardParams;
 use blokee::engine::Engine;
 use blokee::game::{GameOptions, Policy, play_game};
-use blokee::gtp::{play_bridge_game_multi, Gtp, Mapping, Player, play_bridge_game, ranks, replay_into_gtp};
+use blokee::gtp::{play_bridge_game_from, play_bridge_game_multi, Gtp, Mapping, Player, play_bridge_game, ranks, replay_into_gtp};
 use blokee::position::SEAT_COLORS;
 use blokee::rollout_policy::RolloutPolicy;
 use serde_json::json;
@@ -193,6 +200,10 @@ fn main() {
     if let Some(n) = argv.iter().position(|a| a == "--validate").and_then(|i| argv.get(i + 1)) {
         let n: u32 = n.parse().unwrap();
         std::process::exit(validate(n, seed_base, threads, &blokee, &spec, &mapping, &options));
+    }
+
+    if arg(&argv, "mode", "") == "continue" {
+        std::process::exit(continuations(&argv, &spec, &mapping, &blokee, threads, &options));
     }
 
     let seeds: u32 = arg(&argv, "seeds", "10").parse().unwrap();
@@ -533,6 +544,108 @@ fn main() {
         std::process::exit(1);
     }
     eprintln!("wrote {out}; score it with: npx tsx scripts/aggregateMatches.ts {out}");
+}
+
+/// `--mode continue`: real-Pentobi continuations from archived positions. Returns the process exit code.
+fn continuations(
+    argv: &[String],
+    spec: &Arc<PentobiSpec>,
+    mapping: &Arc<Mapping>,
+    blokee: &(BitboardParams, Option<Arc<RolloutPolicy>>),
+    threads: usize,
+    options: &(dyn Fn(u32) -> GameOptions + Sync),
+) -> i32 {
+    let jobs_path = arg(argv, "jobs", "");
+    let out = arg(argv, "out", "");
+    assert!(!jobs_path.is_empty() && !out.is_empty(), "--mode continue needs --jobs and --out");
+    let failures_out = format!("{}.failures.jsonl", out.trim_end_matches(".jsonl"));
+    let mut done: HashSet<String> = HashSet::new();
+    if let Ok(text) = std::fs::read_to_string(&out) {
+        for line in text.lines().filter(|l| !l.trim().is_empty()) {
+            let v: serde_json::Value = serde_json::from_str(line).unwrap();
+            done.insert(v["id"].as_str().unwrap().to_string());
+        }
+    }
+    let jobs: Vec<serde_json::Value> = std::fs::read_to_string(&jobs_path)
+        .unwrap_or_else(|e| panic!("{jobs_path}: {e}"))
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
+        .filter(|v| !done.contains(v["id"].as_str().unwrap()))
+        .collect();
+    eprintln!("continue: {} jobs to play ({} already in {out}), {threads} threads", jobs.len(), done.len());
+    let log = Mutex::new(OpenOptions::new().create(true).append(true).open(&out).unwrap());
+    let failed = AtomicUsize::new(0);
+    let next = AtomicUsize::new(0);
+    let finished = AtomicUsize::new(0);
+    let started = Instant::now();
+    std::thread::scope(|scope| {
+        for _ in 0..threads.max(1) {
+            scope.spawn(|| {
+                let mut pool = vec![Engine::new(blokee.0.clone(), blokee.1.clone()).unwrap_or_else(|e| panic!("blokee: {e}"))];
+                loop {
+                    let i = next.fetch_add(1, Ordering::Relaxed);
+                    if i >= jobs.len() {
+                        break;
+                    }
+                    let job = &jobs[i];
+                    let id = job["id"].as_str().unwrap();
+                    let levels: Vec<u32> = job["levels"].as_array().unwrap().iter().map(|x| x.as_u64().unwrap() as u32).collect();
+                    let seeds: Vec<u32> = job["pentobi_seeds"].as_array().unwrap().iter().map(|x| x.as_u64().unwrap() as u32).collect();
+                    let prefix: Vec<i32> = job["prefix"].as_array().unwrap().iter().map(|x| x.as_i64().unwrap() as i32).collect();
+                    let blokee_seed = job["blokee_seed"].as_u64().unwrap() as u32;
+                    assert_eq!(levels.iter().filter(|&&l| l == 0).count(), 1, "job {id}: exactly one Blokee seat");
+                    let hero = levels.iter().position(|&l| l == 0).unwrap();
+                    let mut players = [Player::Gtp; 4];
+                    players[hero] = Player::Blokee(0);
+                    let mut seat_process = [0usize; 4];
+                    let mut specs = Vec::new();
+                    for s in 0..4 {
+                        if s != hero {
+                            seat_process[s] = specs.len();
+                            specs.push((PentobiSpec { program: spec.program.clone(), level: levels[s], book: spec.book.clone() }, seeds[s]));
+                        }
+                    }
+                    let game_started = Instant::now();
+                    let result = specs
+                        .iter()
+                        .map(|(sp, seed)| sp.spawn(*seed))
+                        .collect::<Result<Vec<_>, _>>()
+                        .and_then(|mut gtps| play_bridge_game_from(&mut pool, players, &options(blokee_seed), &mut gtps, seat_process, mapping, true, &prefix));
+                    match result {
+                        Ok(r) => {
+                            let margin = r.scores[hero] - (0..4).filter(|&s| s != hero).map(|s| r.scores[s]).sum::<f64>() / 3.0;
+                            let line = json!({
+                                "id": id, "scores": r.scores, "margin": margin, "plies": r.plies, "prefix_plies": prefix.len(),
+                                "seconds": (game_started.elapsed().as_secs_f64() * 100.0).round() / 100.0,
+                                "ms_by_seat": r.move_ms.iter().map(|v| (v.iter().sum::<f64>()).round()).collect::<Vec<_>>(),
+                            });
+                            writeln!(log.lock().unwrap(), "{line}").unwrap();
+                        }
+                        Err(e) => {
+                            eprintln!("HARD FAIL job {id}: {e}");
+                            let mut f = OpenOptions::new().create(true).append(true).open(&failures_out).unwrap();
+                            writeln!(f, "{}", json!({"id": id, "error": e})).unwrap();
+                            failed.fetch_add(1, Ordering::Relaxed);
+                        }
+                    }
+                    let n = finished.fetch_add(1, Ordering::Relaxed) + 1;
+                    if n % 25 == 0 || n == jobs.len() {
+                        let elapsed = started.elapsed().as_secs_f64() / 60.0;
+                        eprintln!("{n}/{} continuations, {elapsed:.1} min, ETA {:.0} min", jobs.len(), elapsed * (jobs.len() - n) as f64 / n as f64);
+                    }
+                }
+            });
+        }
+    });
+    let failed = failed.into_inner();
+    if failed > 0 {
+        eprintln!("{failed} HARD FAILURES (details in {failures_out})");
+        1
+    } else {
+        eprintln!("wrote {out}");
+        0
+    }
 }
 
 /// The validity gate. Returns the process exit code: 0 only if everything agreed.

@@ -397,6 +397,24 @@ pub fn play_bridge_game_multi(
     map: &Mapping,
     check_legal: bool,
 ) -> Result<BridgeRecord, String> {
+    play_bridge_game_from(pool, players, options, gtps, seat_process, map, check_legal, &[])
+}
+
+/// v6 protocol 10 stage B: as `play_bridge_game_multi`, but the game starts from `prefix` (placement ids, -1 = pass):
+/// every prefix move is checked legal on Blokee's board and sent with `play` to every process, then the game is
+/// played out as usual (prefix plies count as plies; `move_ms` covers only the moves played after the prefix).
+/// With an empty prefix the commands are exactly those of `play_bridge_game_multi`.
+#[allow(clippy::too_many_arguments)]
+pub fn play_bridge_game_from(
+    pool: &mut [Engine],
+    players: [Player; SEAT_COUNT],
+    options: &GameOptions,
+    gtps: &mut [Gtp],
+    seat_process: [usize; SEAT_COUNT],
+    map: &Mapping,
+    check_legal: bool,
+    prefix: &[i32],
+) -> Result<BridgeRecord, String> {
     let budget = options.iteration_budget.ok_or("the bridge plays iteration-budgeted searches only")?;
     let mut rng = Rng::new(options.seed);
     let mut opening_rng = Rng::new(options.seed ^ 0x9e37_79b9);
@@ -405,6 +423,27 @@ pub fn play_bridge_game_multi(
     let mut moves = Vec::new();
     let mut move_ms: [Vec<f64>; SEAT_COUNT] = Default::default();
     let mut legal_checks = 0usize;
+    for &mv in prefix {
+        let seat = state.turn;
+        let colour = &map.colour[seat];
+        if mv < 0 {
+            if state.has_move(seat) {
+                return Err(format!("prefix passes at ply {plies} but seat {seat} has a move"));
+            }
+            state.pass();
+        } else {
+            if !state.board.is_legal(seat, mv) {
+                return Err(format!("prefix move {mv} at ply {plies} is illegal"));
+            }
+            let text = map.to_gtp(mv);
+            for gtp in gtps.iter_mut() {
+                gtp.command(&format!("play {colour} {text}")).map_err(|e| format!("GTP rejected prefix move {text} at ply {plies}: {e}"))?;
+            }
+            state.apply(mv);
+        }
+        moves.push(mv);
+        plies += 1;
+    }
     while !state.finished && plies < options.max_plies {
         let seat = state.turn;
         let colour = &map.colour[seat];

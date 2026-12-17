@@ -435,3 +435,40 @@ Code: `blokee-pentobi` mode `pentobi-mixed`, and `ml/v6_mixed_identification.py`
 - **Next (preregistered):** an alternative-move replay for planning value.
 
 [Protocol-10 results](../research_paper/v6_mixed_identification_mac/README.md)
+
+## Does identification change the right move? (protocol 10, stage B pilot, planned 2026-12-16)
+
+Written and committed before any pilot decision was planned or replayed. **A pilot, not a test:** it measures what the power calculation needs, and its gains are reported only as pilot estimates. The overnight run will be preregistered separately, on positions not used here.
+
+**Decision.** The Blokee seat's sixth own move (own move index 5) in the archived protocol-10 games, at the archived position. Beliefs use exactly the first five placements of every opponent seat. Positions: the first 32 held-out seeds (seed mod 3 = 2: 156,000,002–156,000,095), all four rotations, so 128 scheduled decisions. Decisions that are forced or have one candidate count as agreements.
+
+**Models.** The 12 protocol-10 seat-aware level models (L1/L4/L7 × colour), fitted on the training seeds only and exported as engine prior models (`ml/v6_stage_b_models.py`). The engine's scoring matches the Python fit to 1e-14.
+
+**Planners** (`engine-rs/examples/v6_stage_b_plan.rs`, `ml/v6_stage_b.py`). Four common candidates: the top four of a `configs/v5.2.json` search at budget 300 (the archived Blokee's config). Each candidate is simulated to the end under all six assignments of the level models to the opponent seats, 512 draws each. The Blokee seat plays v5.2's prior model. Draws share common random numbers across candidates and assignments. One table, three weightings:
+- **Population:** uniform over the six assignments.
+- **History:** the posterior over assignments from the first five placements.
+- **Oracle:** the true assignment.
+
+Each planner plays the candidate with the largest weighted mean margin.
+
+**Real continuations** (`blokee-pentobi --mode continue`). For each decision where the three planners do not all agree, every distinct chosen move is played out against real Pentobi 31.0:
+- the true L1/L4/L7 seats, each in its own process, book on;
+- the Blokee seat is v5.2 at budget 300;
+- four reps per move. Rep r uses the same Pentobi and Blokee seeds for every move. The same job reruns identically, so the pairing is exact.
+
+The first 8 disagreeing decisions are extended to 16 reps. Margin = Blokee's final score minus the others' mean.
+
+**Endpoints (pilot estimates):**
+- unconditional gain per scheduled decision (agreements count 0) for history − population, oracle − population and oracle − history, bootstrapped over seed blocks (2,000, `random.Random(611)`);
+- disagreement rates and conditional gains.
+
+**Measurements for the power calculation:**
+- planning stability: each planner's choice from even versus odd draws;
+- continuation time;
+- within-position variance of paired differences (from 4 reps; from 16 on the subset) and between-position variance of conditional effects.
+
+**Secondary (planning only, no continuations):** disagreement rates at own move indices 3–9 (Blokee's 4th–10th moves), with beliefs from the first n placements at index n.
+
+**Compute.** Up to one hour of Mac time, excluding implementation.
+
+**Then:** choose positions × continuations to minimise the standard error within an 8–10-hour overnight budget, and preregister the full run. Positions beyond the 168 remaining held-out seeds would need new protocol-10 games.
