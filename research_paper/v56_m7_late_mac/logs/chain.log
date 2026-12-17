@@ -1,0 +1,28 @@
+2026-12-17 00:54:17 chain start (0f34853f) on the Mac
+2026-12-17 00:54:17 step reuse-m6: start
+2026-12-17 00:54:17 step reuse-m6: done in 0 min
+2026-12-17 00:54:17 step train-gl: start
+2026-12-17 00:54:17 step smoke-P-L9-NONET: start
+2026-12-17 00:54:17 FAILED at step train-gl (see tmp/mac-m7/steps/train-gl.log)
+2026-12-17 00:54:31 step train-gl: start
+2026-12-17 00:55:31 step smoke-P-L9-NONET: done in 1 min
+2026-12-17 00:55:31 step screen-P-L9-NONET: start
+2026-12-17 04:10:40 step train-gl: done in 196 min
+2026-12-17 04:10:40 step export-gl: start
+2026-12-17 04:10:41 step export-gl: done in 0 min
+2026-12-17 04:10:41 step heldout: start
+2026-12-17 04:15:04 step heldout: done in 4 min
+2026-12-17 04:15:04 lane A done
+2026-12-17 04:17:16 step screen-P-L9-NONET: done in 201 min
+2026-12-17 04:17:16 step smoke-P-L9-RIB: start
+2026-12-17 04:18:24 step smoke-P-L9-RIB: done in 1 min
+2026-12-17 04:18:24 step screen-P-L9-RIB: start
+2026-12-17 06:27:19 step screen-P-L9-RIB: done in 128 min
+2026-12-17 06:27:19 step smoke-GL: start
+2026-12-17 06:28:28 step smoke-GL: done in 1 min
+2026-12-17 06:28:28 step screen-GL: start
+2026-12-17 08:36:57 step screen-GL: done in 128 min
+2026-12-17 08:36:57 step read-screen: start
+2026-12-17 08:36:57 step read-screen: done in 0 min
+2026-12-17 08:36:57 no arm cleared; no confirmation (null)
+2026-12-17 08:36:57 mac M7 DONE

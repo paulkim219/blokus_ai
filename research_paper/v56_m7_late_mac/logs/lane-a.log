@@ -1,0 +1,7 @@
+2026-12-17 00:54:31 step train-gl: start
+2026-12-17 04:10:40 step train-gl: done in 196 min
+2026-12-17 04:10:40 step export-gl: start
+2026-12-17 04:10:41 step export-gl: done in 0 min
+2026-12-17 04:10:41 step heldout: start
+2026-12-17 04:15:04 step heldout: done in 4 min
+2026-12-17 04:15:04 lane A done

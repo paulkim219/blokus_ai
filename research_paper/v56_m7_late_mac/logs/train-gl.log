@@ -1,0 +1,101 @@
+turbo: 1598995 records, train 1279173 (no policy 244263, visits 1034910, teacher 0), val sample 24830, test records 159980
+pro: 175782 records, train 140710 (no policy 26597, visits 114113, teacher 0), val sample 2759, test records 17498
+L7: 438482 records, train 350776 (no policy 6807, visits 0, teacher 343969), val sample 6708, test records 43853
+L8: 109937 records, train 88019 (no policy 1801, visits 0, teacher 86218), val sample 1640, test records 10942
+cache-1-turbo-late-expert: 217019 records, train 173688 (no policy 8078, visits 0, teacher 165610), val sample 3346, test records 21604
+cache-1-pro-late-expert: 43697 records, train 34924 (no policy 1510, visits 0, teacher 33414), val sample 717, test records 4369
+warm start from /Users/paulkim/Blokee-hybrid/tmp/mac-m6/init/h1-A.pt
+m7-gl: resnet3-b8w96, 1,665,900 parameters, lr 0.001, batch 512, EMA 0.999, amp off
+loss weights {'policy': 1.0, 'teacher': 1.0, 'margins': 1.0, 'margin': 0.5, 'rank': 0.5, 'first': 0.25, 'search': 2.0, 'ownership': 0.25}
+expert-total-share shares: turbo 0.5623, pro 0.0619, L7 0.1542, L8 0.0387, cache-1-turbo-late-expert 0.1523, cache-1-pro-late-expert 0.0306
+m7-gl step 200: loss 5.7215 {policy: 2.8150, teacher: 1.8424, margins: 0.2200, margin: 0.5625, rank: 0.4840, first: 0.7128, search: 0.0046, ownership: 0.5340} | 843 ms/step
+m7-gl step 400: loss 5.9456 {policy: 2.8174, teacher: 2.0106, margins: 0.2500, margin: 0.5820, rank: 0.4957, first: 0.7283, search: 0.0045, ownership: 0.5502} | 897 ms/step
+m7-gl step 600: loss 5.9126 {policy: 2.7984, teacher: 2.0417, margins: 0.2017, margin: 0.5751, rank: 0.4964, first: 0.7377, search: 0.0046, ownership: 0.5657} | 878 ms/step
+m7-gl step 800: loss 5.9655 {policy: 2.9220, teacher: 1.9803, margins: 0.2011, margin: 0.5829, rank: 0.4933, first: 0.7377, search: 0.0049, ownership: 0.5187} | 848 ms/step
+m7-gl step 1000: loss 5.8014 {policy: 2.8655, teacher: 1.8625, margins: 0.2316, margin: 0.5705, rank: 0.4879, first: 0.6490, search: 0.0042, ownership: 0.5676} | 847 ms/step
+m7-gl step 1000 EVAL: val loss 5.9709 | visits CE 2.771 top1 0.432 | teacher CE 2.093 top1 0.425 top40 0.989 | margin R2 0.630 own 0.580 search 0.0046 | 888s
+m7-gl step 1200: loss 6.0745 {policy: 2.8330, teacher: 2.1364, margins: 0.2236, margin: 0.5851, rank: 0.5062, first: 0.7514, search: 0.0047, ownership: 0.5548} | 842 ms/step
+m7-gl step 1400: loss 5.6097 {policy: 2.6869, teacher: 1.8489, margins: 0.2128, margin: 0.5729, rank: 0.4935, first: 0.7090, search: 0.0081, ownership: 0.5376} | 761 ms/step
+m7-gl step 1600: loss 5.7194 {policy: 2.6679, teacher: 1.9742, margins: 0.2091, margin: 0.5769, rank: 0.4918, first: 0.7349, search: 0.0051, ownership: 0.5597} | 752 ms/step
+m7-gl step 1800: loss 5.7434 {policy: 2.8216, teacher: 1.8716, margins: 0.1884, margin: 0.5756, rank: 0.4902, first: 0.7138, search: 0.0055, ownership: 0.5582} | 754 ms/step
+m7-gl step 2000: loss 6.0306 {policy: 2.8187, teacher: 2.1247, margins: 0.2258, margin: 0.5774, rank: 0.4953, first: 0.7021, search: 0.0057, ownership: 0.5525} | 752 ms/step
+m7-gl step 2000 EVAL: val loss 5.9502 | visits CE 2.762 top1 0.438 | teacher CE 2.084 top1 0.429 top40 0.990 | margin R2 0.632 own 0.578 search 0.0045 | 1683s
+m7-gl step 2200: loss 5.8809 {policy: 2.7745, teacher: 2.0571, margins: 0.2101, margin: 0.5693, rank: 0.4779, first: 0.6788, search: 0.0048, ownership: 0.5450} | 752 ms/step
+m7-gl step 2400: loss 5.9665 {policy: 2.8429, teacher: 2.0777, margins: 0.1934, margin: 0.5725, rank: 0.4894, first: 0.6995, search: 0.0059, ownership: 0.5394} | 752 ms/step
+m7-gl step 2600: loss 5.9323 {policy: 2.6506, teacher: 2.1642, margins: 0.2444, margin: 0.5706, rank: 0.4987, first: 0.7545, search: 0.0044, ownership: 0.5649} | 753 ms/step
+m7-gl step 2800: loss 5.9126 {policy: 2.8687, teacher: 1.9673, margins: 0.2165, margin: 0.5754, rank: 0.4960, first: 0.7211, search: 0.0037, ownership: 0.5463} | 753 ms/step
+m7-gl step 3000: loss 5.5590 {policy: 2.5678, teacher: 1.9181, margins: 0.2202, margin: 0.5642, rank: 0.4891, first: 0.7264, search: 0.0037, ownership: 0.5491} | 752 ms/step
+m7-gl step 3000 EVAL: val loss 5.9350 | visits CE 2.757 top1 0.441 | teacher CE 2.077 top1 0.428 top40 0.991 | margin R2 0.634 own 0.577 search 0.0044 | 2457s
+m7-gl step 3200: loss 5.9453 {policy: 2.7994, teacher: 2.0291, margins: 0.2332, margin: 0.5781, rank: 0.4997, first: 0.7660, search: 0.0046, ownership: 0.5753} | 751 ms/step
+m7-gl step 3400: loss 5.7207 {policy: 2.7369, teacher: 1.9410, margins: 0.1952, margin: 0.5742, rank: 0.4868, first: 0.7131, search: 0.0046, ownership: 0.5183} | 753 ms/step
+m7-gl step 3600: loss 5.8236 {policy: 2.7883, teacher: 1.9391, margins: 0.2322, margin: 0.5746, rank: 0.4932, first: 0.7404, search: 0.0041, ownership: 0.5473} | 753 ms/step
+m7-gl step 3800: loss 5.7378 {policy: 2.6532, teacher: 2.0250, margins: 0.1918, margin: 0.5721, rank: 0.4901, first: 0.7545, search: 0.0048, ownership: 0.5533} | 754 ms/step
+m7-gl step 4000: loss 5.7712 {policy: 2.8240, teacher: 1.8904, margins: 0.2025, margin: 0.5762, rank: 0.4913, first: 0.7091, search: 0.0054, ownership: 0.5290} | 755 ms/step
+m7-gl step 4000 EVAL: val loss 5.9195 | visits CE 2.753 top1 0.440 | teacher CE 2.067 top1 0.429 top40 0.991 | margin R2 0.634 own 0.576 search 0.0044 | 3232s
+m7-gl step 4200: loss 5.7622 {policy: 2.7387, teacher: 1.9661, margins: 0.1933, margin: 0.5803, rank: 0.4878, first: 0.7328, search: 0.0059, ownership: 0.5407} | 753 ms/step
+m7-gl step 4400: loss 5.6006 {policy: 2.6799, teacher: 1.8526, margins: 0.2085, margin: 0.5703, rank: 0.4927, first: 0.7390, search: 0.0039, ownership: 0.5423} | 756 ms/step
+m7-gl step 4600: loss 5.9189 {policy: 2.8727, teacher: 1.9504, margins: 0.2331, margin: 0.5719, rank: 0.4960, first: 0.7262, search: 0.0059, ownership: 0.5417} | 753 ms/step
+m7-gl step 4800: loss 5.7704 {policy: 2.7328, teacher: 1.9549, margins: 0.2044, margin: 0.5789, rank: 0.4987, first: 0.7737, search: 0.0052, ownership: 0.5423} | 754 ms/step
+m7-gl step 5000: loss 5.8100 {policy: 2.8039, teacher: 1.8943, margins: 0.2216, margin: 0.5779, rank: 0.5071, first: 0.7801, search: 0.0045, ownership: 0.5741} | 753 ms/step
+m7-gl step 5000 EVAL: val loss 5.9149 | visits CE 2.749 top1 0.443 | teacher CE 2.068 top1 0.428 top40 0.990 | margin R2 0.635 own 0.575 search 0.0043 | 4008s
+m7-gl step 5200: loss 5.8454 {policy: 2.7643, teacher: 2.0333, margins: 0.2041, margin: 0.5657, rank: 0.4853, first: 0.7056, search: 0.0043, ownership: 0.5330} | 751 ms/step
+m7-gl step 5400: loss 5.7218 {policy: 2.8477, teacher: 1.8338, margins: 0.1994, margin: 0.5752, rank: 0.4857, first: 0.6868, search: 0.0041, ownership: 0.5219} | 753 ms/step
+m7-gl step 5600: loss 5.7400 {policy: 2.7744, teacher: 1.8912, margins: 0.2141, margin: 0.5743, rank: 0.4930, first: 0.7295, search: 0.0039, ownership: 0.5455} | 755 ms/step
+m7-gl step 5800: loss 5.8132 {policy: 2.7474, teacher: 1.9581, margins: 0.2242, margin: 0.5818, rank: 0.5012, first: 0.7803, search: 0.0052, ownership: 0.5459} | 754 ms/step
+m7-gl step 6000: loss 5.9266 {policy: 2.8402, teacher: 2.0192, margins: 0.2081, margin: 0.5788, rank: 0.4885, first: 0.7116, search: 0.0053, ownership: 0.5473} | 754 ms/step
+m7-gl step 6000 EVAL: val loss 5.9052 | visits CE 2.746 top1 0.444 | teacher CE 2.063 top1 0.435 top40 0.990 | margin R2 0.636 own 0.574 search 0.0043 | 4784s
+m7-gl step 6200: loss 5.7381 {policy: 2.7732, teacher: 1.9334, margins: 0.2002, margin: 0.5646, rank: 0.4849, first: 0.6738, search: 0.0043, ownership: 0.5176} | 752 ms/step
+m7-gl step 6400: loss 5.6547 {policy: 2.6977, teacher: 1.8899, margins: 0.2030, margin: 0.5675, rank: 0.4937, first: 0.6937, search: 0.0040, ownership: 0.6082} | 754 ms/step
+m7-gl step 6600: loss 5.9652 {policy: 2.9288, teacher: 1.9191, margins: 0.2502, margin: 0.5702, rank: 0.4958, first: 0.7140, search: 0.0042, ownership: 0.5892} | 754 ms/step
+m7-gl step 6800: loss 5.8949 {policy: 2.6815, teacher: 2.1387, margins: 0.2216, margin: 0.5680, rank: 0.4878, first: 0.7196, search: 0.0044, ownership: 0.5460} | 755 ms/step
+m7-gl step 7000: loss 5.7208 {policy: 2.7369, teacher: 1.9281, margins: 0.1899, margin: 0.5785, rank: 0.4916, first: 0.7292, search: 0.0050, ownership: 0.5541} | 754 ms/step
+m7-gl step 7000 EVAL: val loss 5.9028 | visits CE 2.743 top1 0.446 | teacher CE 2.064 top1 0.433 top40 0.990 | margin R2 0.635 own 0.573 search 0.0042 | 5560s
+m7-gl step 7200: loss 5.6547 {policy: 2.7816, teacher: 1.7974, margins: 0.2196, margin: 0.5788, rank: 0.4925, first: 0.7194, search: 0.0041, ownership: 0.5290} | 752 ms/step
+m7-gl step 7400: loss 5.5668 {policy: 2.6856, teacher: 1.8348, margins: 0.2097, margin: 0.5699, rank: 0.4847, first: 0.6661, search: 0.0050, ownership: 0.5320} | 754 ms/step
+m7-gl step 7600: loss 5.7160 {policy: 2.7382, teacher: 1.9012, margins: 0.2233, margin: 0.5728, rank: 0.4948, first: 0.7164, search: 0.0043, ownership: 0.5271} | 754 ms/step
+m7-gl step 7800: loss 5.6757 {policy: 2.8283, teacher: 1.7650, margins: 0.2137, margin: 0.5747, rank: 0.4909, first: 0.7460, search: 0.0045, ownership: 0.5616} | 753 ms/step
+m7-gl step 8000: loss 5.7475 {policy: 2.7255, teacher: 1.9588, margins: 0.2071, margin: 0.5723, rank: 0.4888, first: 0.7007, search: 0.0046, ownership: 0.5649} | 754 ms/step
+m7-gl step 8000 EVAL: val loss 5.8995 | visits CE 2.741 top1 0.447 | teacher CE 2.064 top1 0.435 top40 0.991 | margin R2 0.636 own 0.572 search 0.0042 | 6335s
+m7-gl step 8200: loss 5.7769 {policy: 2.7716, teacher: 1.9515, margins: 0.2032, margin: 0.5712, rank: 0.4903, first: 0.7091, search: 0.0046, ownership: 0.5340} | 752 ms/step
+m7-gl step 8400: loss 5.8738 {policy: 2.8963, teacher: 1.9170, margins: 0.2115, margin: 0.5718, rank: 0.4896, first: 0.7110, search: 0.0033, ownership: 0.5361} | 757 ms/step
+m7-gl step 8600: loss 5.7248 {policy: 2.7554, teacher: 1.8994, margins: 0.2198, margin: 0.5739, rank: 0.4852, first: 0.6887, search: 0.0046, ownership: 0.5578} | 755 ms/step
+m7-gl step 8800: loss 5.8320 {policy: 2.8456, teacher: 1.8897, margins: 0.2303, margin: 0.5770, rank: 0.4970, first: 0.7173, search: 0.0027, ownership: 0.5791} | 754 ms/step
+m7-gl step 9000: loss 5.7039 {policy: 2.7188, teacher: 1.9418, margins: 0.2080, margin: 0.5683, rank: 0.4790, first: 0.6772, search: 0.0028, ownership: 0.5476} | 754 ms/step
+m7-gl step 9000 EVAL: val loss 5.8983 | visits CE 2.738 top1 0.448 | teacher CE 2.065 top1 0.436 top40 0.991 | margin R2 0.636 own 0.572 search 0.0042 | 7111s
+m7-gl step 9200: loss 5.6898 {policy: 2.7174, teacher: 1.8525, margins: 0.2568, margin: 0.5757, rank: 0.4983, first: 0.7095, search: 0.0051, ownership: 0.5545} | 752 ms/step
+m7-gl step 9400: loss 5.5528 {policy: 2.7531, teacher: 1.7926, margins: 0.1858, margin: 0.5708, rank: 0.4757, first: 0.6256, search: 0.0039, ownership: 0.5352} | 754 ms/step
+m7-gl step 9600: loss 5.7865 {policy: 2.7696, teacher: 1.9163, margins: 0.2144, margin: 0.5855, rank: 0.4995, first: 0.7732, search: 0.0062, ownership: 0.5521} | 753 ms/step
+m7-gl step 9800: loss 5.5839 {policy: 2.7285, teacher: 1.7604, margins: 0.2292, margin: 0.5795, rank: 0.4935, first: 0.7171, search: 0.0041, ownership: 0.5670} | 754 ms/step
+m7-gl step 10000: loss 5.6211 {policy: 2.7152, teacher: 1.8729, margins: 0.1993, margin: 0.5685, rank: 0.4803, first: 0.6847, search: 0.0049, ownership: 0.5133} | 753 ms/step
+m7-gl step 10000 EVAL: val loss 5.8987 | visits CE 2.737 top1 0.448 | teacher CE 2.068 top1 0.435 top40 0.991 | margin R2 0.636 own 0.572 search 0.0042 | 7887s
+m7-gl step 10200: loss 5.6683 {policy: 2.7187, teacher: 1.8913, margins: 0.2094, margin: 0.5694, rank: 0.4907, first: 0.6977, search: 0.0030, ownership: 0.5532} | 753 ms/step
+m7-gl step 10400: loss 5.7351 {policy: 2.8312, teacher: 1.8136, margins: 0.2245, margin: 0.5676, rank: 0.4950, first: 0.7362, search: 0.0035, ownership: 0.5740} | 754 ms/step
+m7-gl step 10600: loss 5.7204 {policy: 2.7484, teacher: 1.9362, margins: 0.2097, margin: 0.5682, rank: 0.4802, first: 0.6591, search: 0.0030, ownership: 0.5246} | 754 ms/step
+m7-gl step 10800: loss 5.6013 {policy: 2.7087, teacher: 1.8677, margins: 0.1994, margin: 0.5702, rank: 0.4740, first: 0.6527, search: 0.0052, ownership: 0.5192} | 753 ms/step
+m7-gl step 11000: loss 5.7021 {policy: 2.7707, teacher: 1.8455, margins: 0.2145, margin: 0.5791, rank: 0.4958, first: 0.7423, search: 0.0036, ownership: 0.5646} | 753 ms/step
+m7-gl step 11000 EVAL: val loss 5.9028 | visits CE 2.736 top1 0.447 | teacher CE 2.073 top1 0.432 top40 0.991 | margin R2 0.636 own 0.572 search 0.0042 | 8662s
+m7-gl step 11200: loss 5.7322 {policy: 2.7761, teacher: 1.9095, margins: 0.2090, margin: 0.5594, rank: 0.4835, first: 0.6888, search: 0.0052, ownership: 0.5339} | 753 ms/step
+m7-gl step 11400: loss 5.4583 {policy: 2.6317, teacher: 1.8014, margins: 0.1989, margin: 0.5690, rank: 0.4727, first: 0.6568, search: 0.0055, ownership: 0.5205} | 753 ms/step
+m7-gl step 11600: loss 5.5076 {policy: 2.5726, teacher: 1.8735, margins: 0.2017, margin: 0.5795, rank: 0.4912, first: 0.7211, search: 0.0031, ownership: 0.5519} | 754 ms/step
+m7-gl step 11800: loss 5.8090 {policy: 2.8268, teacher: 1.9377, margins: 0.2017, margin: 0.5763, rank: 0.4831, first: 0.6878, search: 0.0040, ownership: 0.5330} | 753 ms/step
+m7-gl step 12000: loss 5.6995 {policy: 2.7402, teacher: 1.9488, margins: 0.1894, margin: 0.5506, rank: 0.4752, first: 0.6922, search: 0.0033, ownership: 0.5146} | 754 ms/step
+m7-gl step 12000 EVAL: val loss 5.9064 | visits CE 2.735 top1 0.448 | teacher CE 2.077 top1 0.432 top40 0.991 | margin R2 0.636 own 0.572 search 0.0042 | 9437s
+m7-gl step 12200: loss 5.6214 {policy: 2.7005, teacher: 1.9179, margins: 0.1842, margin: 0.5581, rank: 0.4771, first: 0.6324, search: 0.0058, ownership: 0.5261} | 752 ms/step
+m7-gl step 12400: loss 5.5880 {policy: 2.8263, teacher: 1.7506, margins: 0.1699, margin: 0.5711, rank: 0.4852, first: 0.6903, search: 0.0044, ownership: 0.5266} | 753 ms/step
+m7-gl step 12600: loss 5.5415 {policy: 2.6807, teacher: 1.8124, margins: 0.2018, margin: 0.5682, rank: 0.4870, first: 0.6999, search: 0.0049, ownership: 0.5364} | 753 ms/step
+m7-gl step 12800: loss 5.4152 {policy: 2.6844, teacher: 1.7036, margins: 0.2010, margin: 0.5700, rank: 0.4763, first: 0.6588, search: 0.0048, ownership: 0.5147} | 754 ms/step
+m7-gl step 13000: loss 5.6642 {policy: 2.8152, teacher: 1.7807, margins: 0.2190, margin: 0.5759, rank: 0.4849, first: 0.6975, search: 0.0038, ownership: 0.5475} | 754 ms/step
+m7-gl step 13000 EVAL: val loss 5.9126 | visits CE 2.735 top1 0.449 | teacher CE 2.083 top1 0.432 top40 0.991 | margin R2 0.636 own 0.572 search 0.0042 | 10213s
+m7-gl step 13200: loss 5.4791 {policy: 2.7575, teacher: 1.6631, margins: 0.2031, margin: 0.5674, rank: 0.4904, first: 0.7139, search: 0.0048, ownership: 0.5532} | 754 ms/step
+m7-gl step 13400: loss 5.5212 {policy: 2.6669, teacher: 1.8438, margins: 0.1829, margin: 0.5709, rank: 0.4811, first: 0.6744, search: 0.0052, ownership: 0.4906} | 753 ms/step
+m7-gl step 13600: loss 5.5679 {policy: 2.6785, teacher: 1.8539, margins: 0.2030, margin: 0.5629, rank: 0.4771, first: 0.6714, search: 0.0054, ownership: 0.5358} | 756 ms/step
+m7-gl step 13800: loss 5.6812 {policy: 2.8495, teacher: 1.8019, margins: 0.1889, margin: 0.5651, rank: 0.4887, first: 0.6833, search: 0.0027, ownership: 0.5507} | 754 ms/step
+m7-gl step 14000: loss 5.5223 {policy: 2.7017, teacher: 1.7739, margins: 0.2051, margin: 0.5690, rank: 0.4791, first: 0.6853, search: 0.0034, ownership: 0.5570} | 754 ms/step
+m7-gl step 14000 EVAL: val loss 5.9167 | visits CE 2.735 top1 0.450 | teacher CE 2.087 top1 0.432 top40 0.991 | margin R2 0.636 own 0.572 search 0.0042 | 10989s
+m7-gl step 14200: loss 5.5746 {policy: 2.7608, teacher: 1.7547, margins: 0.2086, margin: 0.5710, rank: 0.4855, first: 0.7131, search: 0.0044, ownership: 0.5401} | 752 ms/step
+m7-gl step 14400: loss 5.5765 {policy: 2.7122, teacher: 1.7916, margins: 0.2201, margin: 0.5708, rank: 0.4846, first: 0.7123, search: 0.0038, ownership: 0.5570} | 755 ms/step
+m7-gl step 14600: loss 5.3538 {policy: 2.6011, teacher: 1.6949, margins: 0.2073, margin: 0.5732, rank: 0.4900, first: 0.6975, search: 0.0041, ownership: 0.5451} | 754 ms/step
+m7-gl step 14800: loss 5.6027 {policy: 2.8318, teacher: 1.7200, margins: 0.2091, margin: 0.5619, rank: 0.4842, first: 0.7101, search: 0.0034, ownership: 0.5382} | 758 ms/step
+m7-gl step 15000: loss 5.4366 {policy: 2.7330, teacher: 1.6709, margins: 0.2015, margin: 0.5642, rank: 0.4786, first: 0.6747, search: 0.0043, ownership: 0.5295} | 754 ms/step
+m7-gl step 15000 EVAL: val loss 5.9186 | visits CE 2.735 top1 0.450 | teacher CE 2.089 top1 0.431 top40 0.991 | margin R2 0.636 own 0.572 search 0.0042 | 11765s
+{"arm": "resnet3-b8w96", "name": "m7-gl", "steps": 15000, "bestStep": 9000, "bestValLoss": 5.898285696638734, "selfplay": ["/Users/paulkim/Blokee-hybrid/tmp/mac-m6/cache/turbo", "/Users/paulkim/Blokee-hybrid/tmp/mac-m6/cache/pro"], "teacher": ["/Users/paulkim/Blokee-hybrid/tmp/mac-m6/cache/L7", "/Users/paulkim/Blokee-hybrid/tmp/mac-m6/cache/L8"], "expert": ["tmp/mac-m7/cache/cache-1-turbo-late", "tmp/mac-m7/cache/cache-1-pro-late"], "init": "/Users/paulkim/Blokee-hybrid/tmp/mac-m6/init/h1-A.pt", "old": [], "oldShare": 0.0, "expertTotalShare": 0.1829, "batch": 512, "lr": 0.001, "ema": 0.999, "amp": "off", "weights": {"policy": 1.0, "teacher": 1.0, "margins": 1.0, "margin": 0.5, "rank": 0.5, "first": 0.25, "search": 2.0, "ownership": 0.25}, "parameters": 1665900, "seconds": 11766}

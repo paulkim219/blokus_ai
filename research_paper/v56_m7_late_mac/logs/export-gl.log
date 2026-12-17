@@ -1,0 +1,5 @@
+/Users/paulkim/Blokee-v56/ml/torch/onnx_export_v3.py:86: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(wrapper, example, path, input_names=INPUTS, output_names=OUTPUTS, opset_version=17, dynamo=False,
+wrote tmp/mac-m7/onnx/m7-gl.fp32.onnx
+wrote tmp/mac-m7/onnx/m7-gl.fp16.onnx
+-rw-r--r--  1 paulkim  staff  6699014 Dec 17 04:10 tmp/mac-m7/onnx/m7-gl.fp32.onnx

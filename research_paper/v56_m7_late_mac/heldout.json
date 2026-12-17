@@ -1,0 +1,110 @@
+{
+ "h1-A": {
+  "L7": {
+   "teacherCE": 2.1079784168118976,
+   "teacherTop1": 0.3787244934683392,
+   "records": 43853
+  },
+  "cache-1-pro-expert": {
+   "teacherCE": 2.4725731573574636,
+   "teacherTop1": 0.43821184301922833,
+   "records": 8689
+  },
+  "cache-1-turbo-expert": {
+   "teacherCE": 2.2792639770738488,
+   "teacherTop1": 0.556124202557733,
+   "records": 43204
+  },
+  "cache-1-pro-late-expert": {
+   "teacherCE": 2.223136174172508,
+   "teacherTop1": 0.46163127342648946,
+   "records": 4369
+  },
+  "cache-1-turbo-late-expert": {
+   "teacherCE": 1.9659940091137011,
+   "teacherTop1": 0.5705676525020117,
+   "records": 21604
+  }
+ },
+ "G1": {
+  "L7": {
+   "teacherCE": 2.0987399187163596,
+   "teacherTop1": 0.3840933396885187,
+   "records": 43853
+  },
+  "cache-1-pro-expert": {
+   "teacherCE": 2.375586217248087,
+   "teacherTop1": 0.47166856796669526,
+   "records": 8689
+  },
+  "cache-1-turbo-expert": {
+   "teacherCE": 2.2032183727005807,
+   "teacherTop1": 0.5744224610258736,
+   "records": 43204
+  },
+  "cache-1-pro-late-expert": {
+   "teacherCE": 2.1631855521077816,
+   "teacherTop1": 0.4758687246677153,
+   "records": 4369
+  },
+  "cache-1-turbo-late-expert": {
+   "teacherCE": 1.941259751730768,
+   "teacherTop1": 0.5653674230124355,
+   "records": 21604
+  }
+ },
+ "GM": {
+  "L7": {
+   "teacherCE": 2.090539142354365,
+   "teacherTop1": 0.38232696598163407,
+   "records": 43853
+  },
+  "cache-1-pro-expert": {
+   "teacherCE": 2.3616565701155023,
+   "teacherTop1": 0.4713838259033978,
+   "records": 8689
+  },
+  "cache-1-turbo-expert": {
+   "teacherCE": 2.214353526159371,
+   "teacherTop1": 0.5713060367307119,
+   "records": 43204
+  },
+  "cache-1-pro-late-expert": {
+   "teacherCE": 2.1536928167329332,
+   "teacherTop1": 0.47369691280065584,
+   "records": 4369
+  },
+  "cache-1-turbo-late-expert": {
+   "teacherCE": 1.9464471786982536,
+   "teacherTop1": 0.5648814136565056,
+   "records": 21604
+  }
+ },
+ "GL": {
+  "L7": {
+   "teacherCE": 2.0880406980999275,
+   "teacherTop1": 0.3829080114290981,
+   "records": 43853
+  },
+  "cache-1-pro-expert": {
+   "teacherCE": 2.40775568294498,
+   "teacherTop1": 0.45586560214689353,
+   "records": 8689
+  },
+  "cache-1-turbo-expert": {
+   "teacherCE": 2.24605413857585,
+   "teacherTop1": 0.5554951974782967,
+   "records": 43204
+  },
+  "cache-1-pro-late-expert": {
+   "teacherCE": 2.158235815903855,
+   "teacherTop1": 0.4724903523087732,
+   "records": 4369
+  },
+  "cache-1-turbo-late-expert": {
+   "teacherCE": 1.9346714207835924,
+   "teacherTop1": 0.5675544285854183,
+   "records": 21604
+  }
+ }
+}

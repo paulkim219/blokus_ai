@@ -69,3 +69,7 @@ Every arm plays the same 300 seeds × 4 seats and is paired with the archived co
 - These seeds are unused in the prereg files, scripts and docs as of today. The Mac's reserved block extends to 108,000,000–108,699,999.
 
 A pass is a pro candidate; Paul names versions. Nulls are reported as nulls.
+
+**Result (added 2026-12-17 08:45 CT, after the chain finished):** null. No arm cleared: P-L9-NONET −0.45 [−0.93, −0.00],
+P-L9-RIB +0.08 [−0.30, +0.47], GL +0.71 [−0.09, +1.49]; no confirmation was run. Details:
+[v56_m7_late_mac](v56_m7_late_mac/README.md).
