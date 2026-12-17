@@ -1,4 +1,4 @@
-# v5.6 M7c: independent confirmation of M7's GL network (preregistered 2026-12-17 09:00 CT)
+# v5.6 M7c: independent confirmation of M7's GL network (preregistered 2026-12-17; committed 10:55 CT as `3ca90445`)
 
 Written and committed before any M7c game. M7's official result stays as recorded: **null** (no arm cleared its screen;
 [v56_m7_late_mac](v56_m7_late_mac/README.md)). M7c is a new, separate test of one network, not a continuation of the M7 rule.
@@ -46,3 +46,7 @@ bound **≥ 0**.
   improvements, with no further nights on small cutoff variations without stronger evidence.
 - Either way, GL changes the network used at every move, not only late. A pass establishes that network's strength;
   it does not establish why it is stronger.
+
+*Correction (2026-12-17 11:00 CT, after the identity check, before any confirmation result):* the header first said
+"09:00 CT"; the preregistration was committed at about 10:55 CT (`3ca90445`). The chain started at 10:57; the GL identity
+check passed 4/4 and the control's confirmation games started at 10:58. Nothing else changed.
