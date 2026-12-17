@@ -472,3 +472,16 @@ The first 8 disagreeing decisions are extended to 16 reps. Margin = Blokee's fin
 **Compute.** Up to one hour of Mac time, excluding implementation.
 
 **Then:** choose positions × continuations to minimise the standard error within an 8–10-hour overnight budget, and preregister the full run. Positions beyond the 168 remaining held-out seeds would need new protocol-10 games.
+
+**Pilot result (2026-12-17): inconclusive; an overnight run as designed is underpowered.**
+- **Real Pentobi**, per scheduled decision:
+  - history − population −0.19 [−0.53, +0.16];
+  - oracle − population −0.41 [−0.93, +0.04].
+- **Disagreement and noise:** planners disagree on 12–21% of decisions. The paired SD is about 11 points per continuation, and pairing barely helps.
+- **The simulator's own ceiling** (choose on half the draws, score on the other half under the truth):
+  - history − population +0.026 [+0.003, +0.053] at 4,096 draws; +0.038 with 8 candidates;
+  - history and oracle agree on 98% of decisions.
+- **Power:** an overnight run detects about 0.08 points per decision. About 80 hours would be needed at the ceiling.
+- **So identification works, but at this decision it rarely changes the move.**
+
+[Pilot results](../research_paper/v6_stage_b_pilot_mac/README.md)

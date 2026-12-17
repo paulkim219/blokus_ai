@@ -1,0 +1,89 @@
+{
+ "tmp/v6-stageb/pilot/plan-m5.jsonl": {
+  "history_minus_population": {
+   "mean": -0.00071207682291683,
+   "ci95": [
+    -0.05578613281250011,
+    0.06290181477864569
+   ],
+   "seeds": 32
+  },
+  "oracle_minus_population": {
+   "mean": 0.010014851888020693,
+   "ci95": [
+    -0.05126953125000028,
+    0.08097330729166641
+   ],
+   "seeds": 32
+  },
+  "oracle_minus_history": {
+   "mean": 0.010726928710937526,
+   "ci95": [
+    -0.022832234700520974,
+    0.0460510253906251
+   ],
+   "seeds": 32
+  },
+  "top_two_gap_true_assignment": 1.266062418619792,
+  "best_minus_worst_candidate_true_assignment": 3.3693542480468746,
+  "draws": 512
+ },
+ "tmp/v6-stageb/pilot/plan-m5-d4096.jsonl": {
+  "history_minus_population": {
+   "mean": 0.026205062866210497,
+   "ci95": [
+    0.00251770019531229,
+    0.052879333496092695
+   ],
+   "seeds": 32
+  },
+  "oracle_minus_population": {
+   "mean": 0.017040252685546684,
+   "ci95": [
+    -0.009962081909179757,
+    0.047637939453124674
+   ],
+   "seeds": 32
+  },
+  "oracle_minus_history": {
+   "mean": -0.009164810180663813,
+   "ci95": [
+    -0.020016352335611422,
+    0.0012887318929038012
+   ],
+   "seeds": 32
+  },
+  "top_two_gap_true_assignment": 1.2228825887044281,
+  "best_minus_worst_candidate_true_assignment": 3.2936725616455074,
+  "draws": 4096
+ },
+ "tmp/v6-stageb/pilot/plan-m5-k8-d2048.jsonl": {
+  "history_minus_population": {
+   "mean": 0.03827412923177106,
+   "ci95": [
+    -0.005254109700520787,
+    0.09459559122721371
+   ],
+   "seeds": 32
+  },
+  "oracle_minus_population": {
+   "mean": 0.03410720825195346,
+   "ci95": [
+    -0.015303293863932331,
+    0.09696578979492282
+   ],
+   "seeds": 32
+  },
+  "oracle_minus_history": {
+   "mean": -0.004166920979817597,
+   "ci95": [
+    -0.020375569661458353,
+    0.012481689453125031
+   ],
+   "seeds": 32
+  },
+  "top_two_gap_true_assignment": 0.9724515279134118,
+  "best_minus_worst_candidate_true_assignment": 4.624469757080078,
+  "draws": 2048
+ }
+}

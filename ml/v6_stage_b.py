@@ -263,8 +263,42 @@ def power(r, budget_hours, threads, rows):
     return outp
 
 
+def ceiling(plans, out):
+    """In-simulator value of each planner (descriptive): choose on the even draws, score on the odd draws under the
+    true assignment, and the reverse; average the two. Gains per scheduled decision, seed-block bootstrap."""
+    r_out = {}
+    for path in plans:
+        rows = [r for r in read(path) if "skipped" not in r]
+        seeds = sorted({r["seed"] for r in rows})
+        rng = random.Random(611)
+        resamples = [rng.choices(seeds, k=len(seeds)) for _ in range(2000)]
+        gains = {f"{a}_minus_{b}": defaultdict(list) for a, b in PAIRS}
+        for r in rows:
+            w = weights(r)
+            halves = (np.array(r["margin_even"]), np.array(r["margin_odd"]))
+            for pick_h, score_h in ((0, 1), (1, 0)):
+                pick = {p: int(np.argmax(halves[pick_h] @ w[p])) for p in PLANNERS}
+                val = {p: float(halves[score_h][pick[p]] @ w["oracle"]) for p in PLANNERS}
+                for a, b in PAIRS:
+                    gains[f"{a}_minus_{b}"][r["seed"]].append((val[a] - val[b]) / 2)
+        res = {}
+        for k, g in gains.items():
+            per_seed = {s: float(np.sum(v) / (len(v) / 2)) for s, v in g.items()}
+            res[k] = boot(per_seed, resamples)
+        m = [np.sort(np.array(r["margin"]) @ weights(r)["oracle"])[::-1] for r in rows]
+        res["top_two_gap_true_assignment"] = float(np.mean([x[0] - x[1] for x in m]))
+        res["best_minus_worst_candidate_true_assignment"] = float(np.mean([x[0] - x[-1] for x in m]))
+        res["draws"] = rows[0]["draws"]
+        r_out[path] = res
+    print(json.dumps(r_out, indent=1))
+    json.dump(r_out, open(out, "w"), indent=1)
+
+
 if __name__ == "__main__":
     cmd, *a = sys.argv[1:]
+    if cmd == "ceiling":
+        ceiling(a[:-1], a[-1])
+        sys.exit()
     opt = lambda name, default: a[a.index(name) + 1] if name in a else default
     if cmd == "select":
         select(*a[:4])
