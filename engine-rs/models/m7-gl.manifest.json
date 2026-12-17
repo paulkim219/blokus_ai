@@ -1,0 +1,30 @@
+{
+ "checkpoint": "tmp/mac-m7/train/m7-gl.pt",
+ "checkpointSha256": "426e4ab37290b5844bed77cfbfe3bcaf23ff2086717838c4d0c4205111afb603",
+ "inputs": [
+  "planes",
+  "hands",
+  "seat"
+ ],
+ "outputs": [
+  "policy",
+  "teacher",
+  "utilities",
+  "margins",
+  "search"
+ ],
+ "opset": 17,
+ "exporter": "torch.onnx.export(dynamo=False)",
+ "torch": "2.14.1",
+ "files": {
+  "m7-gl.fp32.onnx": {
+   "bytes": 6699014,
+   "sha256": "795965c17a9392f19746dec40add3c34aa3cf8270e467abe7b1a9ee2affe719b"
+  },
+  "m7-gl.fp16.onnx": {
+   "bytes": 3371764,
+   "sha256": "892bead1172e59205f2a28c37a499b23d51cc8c750585049da413fc144aee1a6"
+  }
+ },
+ "arm": "resnet3-b8w96"
+}
