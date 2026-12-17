@@ -292,6 +292,10 @@ pub struct V12Search {
     interior_net_visits: f64,
     interior_net_blend: f64,
     interior_net_temperature: f64,
+    /// v5.6 M7: whether the current root seat is at or past `native.net.lateOwnMove`, and whether the interior
+    /// network calls are skipped for this move (a late interior blend of 0).
+    net_late: bool,
+    interior_net_skip: bool,
     /// Hybrid H3a (`interiorValueVisits`, `interiorValueChildren`): per interior node that had its network call,
     /// per edge, the re-centred network utility of the child for the node's mover (NaN where not evaluated).
     interior_value_visits: f64,
@@ -432,6 +436,8 @@ impl V12Search {
             interior_net_visits: net_options.as_ref().map_or(0.0, |n| n.interior_visits.max(0.0)),
             interior_net_blend: net_options.as_ref().map_or(0.0, |n| n.interior_blend.clamp(0.0, 1.0)),
             interior_net_temperature: net_options.as_ref().map_or(1.0, |n| n.interior_temperature),
+            net_late: false,
+            interior_net_skip: false,
             interior_value_visits: net_options.as_ref().map_or(0.0, |n| n.interior_value_visits.max(0.0)),
             interior_value_children: net_options.as_ref().map_or(0, |n| n.interior_value_children),
             interior_value: FxHashMap::default(),
@@ -604,6 +610,14 @@ impl V12Search {
         self.net_value_delta.clear();
         self.interior_value.clear();
         self.net_positions = 0;
+        if let Some(n) = self.net_options.as_ref() {
+            // v5.6 M7: late-game blends, by the root seat's own-move count.
+            let own = PIECE_COUNT as f64 - position.hand[root_seat].count_ones() as f64;
+            self.net_late = n.late_own_move > 0.0 && own >= n.late_own_move;
+            let interior = if self.net_late { n.late_interior_blend.unwrap_or(n.interior_blend) } else { n.interior_blend };
+            self.interior_net_blend = interior.clamp(0.0, 1.0);
+            self.interior_net_skip = self.net_late && n.late_interior_blend == Some(0.0);
+        }
         if self.net_options.is_some() {
             self.apply_net(position, root_seat);
         }
@@ -917,6 +931,9 @@ impl V12Search {
     /// creation and every child's first visit stay exactly as without the network.
     fn apply_net(&mut self, position: &mut Position, root_seat: usize) {
         let Some(options) = self.net_options.clone() else { return };
+        if self.net_late && options.late_root_blend == Some(0.0) && !options.wants_children() {
+            return;
+        }
         let root = self.root as usize;
         let count = self.nodes[root].move_count();
         // As `apply_learned_prior`: a forced (or empty) root is not sent; nothing could change the move.
@@ -969,7 +986,7 @@ impl V12Search {
         let scores: Vec<f64> = outputs[0].logits.iter().map(|&l| l as f64).collect();
         let mut net = vec![0.0; scores.len()];
         softmax_priors(&scores, options.temperature, &mut net);
-        let blend = options.root_blend.clamp(0.0, 1.0);
+        let blend = if self.net_late { options.late_root_blend.unwrap_or(options.root_blend) } else { options.root_blend }.clamp(0.0, 1.0);
         for (prior, learned) in self.nodes[root].priors.iter_mut().zip(&net) {
             *prior = (1.0 - blend) * *prior + blend * learned;
         }
@@ -1246,7 +1263,7 @@ impl V12Search {
                     self.enter_node(node, position);
                 }
             }
-            if self.interior_net_visits > 0.0 && node != root {
+            if self.interior_net_visits > 0.0 && !self.interior_net_skip && node != root {
                 let n = &self.nodes[node as usize];
                 if !n.net_done && n.visits >= self.interior_net_visits && n.moves.len() >= 2 {
                     self.apply_interior_net(node, position);

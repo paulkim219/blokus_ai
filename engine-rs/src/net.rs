@@ -67,6 +67,15 @@ pub struct NetOptions {
     /// search as configured. 0 (default): off.
     #[serde(default)]
     pub network_opening_max_own_move: f64,
+    /// v5.6 M7: on the root seat's own moves from this one on (0, the default: off), `lateRootBlend` and
+    /// `lateInteriorBlend` (when given) replace `rootBlend` and `interiorBlend`. A late blend of 0 skips that
+    /// network call altogether (root: only without depth-1 or value channels).
+    #[serde(default)]
+    pub late_own_move: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub late_root_blend: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub late_interior_blend: Option<f64>,
     /// Hybrid H3a (network v3, with `interiorVisits`): at each interior network call, also evaluate the node's
     /// first `interiorValueChildren` children (in the node's order before the call) in the same batch; each
     /// child's utility for the node's mover, re-centred on the evaluated siblings, enters that edge's Q in

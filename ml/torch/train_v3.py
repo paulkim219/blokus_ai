@@ -149,6 +149,9 @@ def main() -> None:
     ap.add_argument("--log-every", type=int, default=200)
     ap.add_argument("--check-legal", action="store_true", help="assert the GPU legal mask on every training batch")
     ap.add_argument("--device", default="cuda", help="cuda (the preregistered runs), mps (Mac M6) or cpu (dry runs of this script only)")
+    ap.add_argument("--expert-total-share", type=float, default=None,
+                    help="v5.6 M7: the --expert corpora together take this share of each batch (split by their training rows); "
+                         "the other corpora share the rest in their natural proportions")
     ap.add_argument("--expert-equal", action="store_true",
                     help="Mac M6: the --expert corpora keep their total share of each batch (natural proportions, as without "
                          "this flag) but split it equally among themselves (e.g. one turbo and one pro cache: half each)")
@@ -196,6 +199,12 @@ def main() -> None:
         ex = np.array([c.name.endswith("-expert") for c in new])
         share[ex] = share[ex].sum() / ex.sum()
         print("expert-equal shares: " + ", ".join(f"{c.name} {s:.4f}" for c, s in zip(new, share)), flush=True)
+    if args.expert_total_share is not None and args.expert:
+        assert not args.expert_equal, "--expert-total-share and --expert-equal are exclusive"
+        ex = np.array([c.name.endswith("-expert") for c in new])
+        share[ex] = share[ex] / share[ex].sum() * args.expert_total_share
+        share[~ex] = share[~ex] / share[~ex].sum() * (1.0 - args.expert_total_share)
+        print("expert-total-share shares: " + ", ".join(f"{c.name} {s:.4f}" for c, s in zip(new, share)), flush=True)
     n_old = int(round(args.batch * args.old_share)) if old else 0
     n_new = args.batch - n_old
     old_sizes = np.array([len(r) for r in old_rows], dtype=np.float64)
@@ -254,7 +263,7 @@ def main() -> None:
             os.replace(resume_path + ".tmp", resume_path)
             last = time.time()
     meta = {"arm": args.arm, "name": args.name, "steps": args.steps, "bestStep": best_step, "bestValLoss": best,
-            "selfplay": args.selfplay, "teacher": args.teacher, "expert": args.expert, "init": args.init, "old": args.old, "oldShare": args.old_share if old else 0.0,
+            "selfplay": args.selfplay, "teacher": args.teacher, "expert": args.expert, "init": args.init, "old": args.old, "oldShare": args.old_share if old else 0.0, "expertTotalShare": args.expert_total_share,
             "batch": args.batch, "lr": args.lr, "ema": args.ema, "amp": args.amp, "weights": WEIGHTS3,
             "parameters": parameter_count(model), "seconds": round(time.time() - started)}
     torch.save({"arm": args.arm, "state": best_state, "meta": meta}, os.path.join(args.out, f"{args.name}.pt"))
