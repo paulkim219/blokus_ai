@@ -425,3 +425,13 @@ Written and committed before any protocol-10 game. In the protocol-9 ladder, 93.
 - **Fail:** any of the three lower bounds ≤ 0.
 
 Code: `blokee-pentobi` mode `pentobi-mixed`, and `ml/v6_mixed_identification.py`. Results: `research_paper/v6_mixed_identification_mac/`.
+
+**Result (2026-12-16): pass.**
+- **Primary:** history − population +0.041 [+0.035, +0.048].
+- **Controls:** history − wrong history +0.307; history − seat colour +0.069.
+- **Captured fraction:** 0.72 [0.67, 0.78] after 5 moves (0.42 / 0.72 / 0.77 / 0.93 at 3 / 5 / 8 / 12).
+- **By level:** the gain comes from L1 (+0.073) and L7 (+0.087); L4 is close to the table's average (−0.041).
+- **Games:** 2,400, with 0 rule failures.
+- **Next (preregistered):** an alternative-move replay for planning value.
+
+[Protocol-10 results](../research_paper/v6_mixed_identification_mac/README.md)
