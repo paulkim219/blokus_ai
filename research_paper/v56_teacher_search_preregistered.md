@@ -38,7 +38,7 @@ Below own move 3, the search features describe v5's heuristic opening, as in A2.
 - **Modest:** lower bound > 0, mean < +0.10. The teacher already captures most of it. Distillation is not started without Paul's decision.
 - **Null:** lower bound ≤ 0. The teacher captures what a short search adds.
 
-**Scope.** Prediction of Pentobi's moves, not playing strength. The teacher was trained for v5's own use, not to imitate Pentobi. A gain here says where predictive information is, not that a distilled prior plays better.
+**Scope.** Prediction of Pentobi's moves, not playing strength. The teacher was trained for v5's own use, not to imitate Pentobi. *(Correction, 2026-12-17: wrong. The teacher head was trained on Pentobi's level-7 and level-8 moves; see [v5_hybrid_preregistered.md](v5_hybrid_preregistered.md). The design and analysis are unaffected.)* A gain here says where predictive information is, not that a distilled prior plays better.
 
 Run: `tmp/v56/chain.sh` (caffeinated). Results: `research_paper/v56_teacher_search_mac/`.
 

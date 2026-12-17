@@ -53,7 +53,7 @@ The teacher already captures the opening and early middlegame. What it misses is
 
 - **The target should be the late game.** Distilling search-informed targets into the prior is justified mainly from about own move 9 on, where the teacher leaves +0.13 to +0.39 nats per decision on the table.
 - **Late game is also where search is cheapest,** so it is open whether a distilled prior beats simply spending search there.
-- **Strength is untested.** This measures prediction of Pentobi's moves, not playing strength. The teacher was not trained to imitate Pentobi.
+- **Strength is untested.** This measures prediction of Pentobi's moves, not playing strength. The teacher head *was* trained to imitate Pentobi (levels 7 and 8 pooled; [v5_hybrid_preregistered.md](../v5_hybrid_preregistered.md), network v3). Search adds late-game information even over a head trained on Pentobi's own moves.
 - **Next step:** a distillation or late-game-prior pilot judged by games, not log-likelihood.
 
 Files:
