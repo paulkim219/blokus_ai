@@ -1,0 +1,26 @@
+{
+ "note": "M9 stage B rules frozen on the development set (seeds 108,600,000-049) before the held-out trace was read. primary decides.",
+ "rules": {
+  "primary": {
+   "family": "z",
+   "tmin": 0.25,
+   "tmax": 2.0,
+   "theta": 67.66059001503083,
+   "cost": "time"
+  },
+  "adaptive_equal_iterations": {
+   "family": "z",
+   "tmin": 0.25,
+   "tmax": 1.5,
+   "theta": 78.66538842012041,
+   "cost": "iterations"
+  },
+  "fixed_schedule": {
+   "family": "schedule",
+   "k": 9,
+   "a": 0.75,
+   "b": 1.8125,
+   "cost": "time"
+  }
+ }
+}

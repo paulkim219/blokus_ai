@@ -33,3 +33,29 @@ with the 2× and 4× leaders.
 more on uncertain ones), chosen on the development set and validated on the held-out set by agreement with the 8×
 reference compared with the fixed budget. Only a rule that improves agreement on the held-out set goes to games; its
 game test is a separate preregistration sized from M8's variance.
+
+## Stage B rules frozen (2026-12-18 12:55 CT, after the development set, before the held-out trace was read)
+
+Rules in [v56_m9_stageb_rules.json](v56_m9_stageb_rules.json), simulated by `ml/m9_stageb.py`. Cost is estimated
+**time** (iterations × ms per iteration by own move, from the archived games of the same seeds; ms per iteration falls
+from about 50 µs at own move 3 to under 1 µs at 19), because games run at equal wall time; equal iterations is reported too.
+
+- **primary:** stop at the first 1/32 checkpoint from 0.25× where (top raw visits − second) / √iterations ≥ 67.66, or
+  where the existing early exit fires against a 2× cap; otherwise stop at 2×. θ sets mean time equal to the incumbent's.
+  Chosen from 16 configurations (lead as a fraction or a z-like statistic; from 0.25× or 0.5×; cap 1.5/2/3/4×). The
+  in-sample best (cap 4×, 71.9%) used the coarse 3×/4× checkpoints, which a real search would not have; the 2× cap
+  (71.6%) is simulated exactly on the fine grid, so it was taken instead (the difference is within noise).
+- Two diagnostics, not decision rules: **adaptive_equal_iterations** (same family, cap 1.5×, equal mean iterations: the
+  adaptive part alone) and **fixed_schedule** (best two-phase fixed budget at equal time, 0.75× to own move 9 then
+  1.81×: the reallocation-to-cheap-late-moves part alone, the kind of schedule S2/N20 tested).
+
+Development set (3,051 decisions, 50 seeds), agreement with the 8× leader, incumbent 69.5%:
+primary 71.6%, +2.1 pp [+1.1, +3.1] (5-fold CV by seed of the selection: +2.2 [+1.0, +3.4]); adaptive at equal
+iterations +1.7 [+0.8, +2.7] (time ×0.96); fixed schedule +1.8 [+0.7, +2.9], but it loses agreement on own moves 3–7
+(62.0 → 59.5% on 4–7), where the primary gains (62.0 → 63.5%). On the incumbent's own budget–agreement curve, +2.1 pp
+corresponds to about ×1.24 compute, roughly +0.17 points at M8's 0.55 per doubling.
+
+**Held-out decision rule:** the primary passes stage B if its agreement gain over the incumbent on the held-out set
+(seeds 108,600,050–099) has a seed-bootstrap 95% lower bound above 0 at a time ratio within ±2% of 1. Passing makes it a
+candidate only; whether a gain of this size is worth a game test is a separate decision (M8: +0.2 points needs on the
+order of 10,000 seeds per arm).
