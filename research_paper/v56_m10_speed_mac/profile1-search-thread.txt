@@ -1,0 +1,119 @@
+total 67308
+--- self
+ 30.22% blokee7playoutNtB2_7Playout12sample_moves
+ 25.35% _RNvMs_NtCsfQflnXWRue0_6blokee6searchNtB4_9V12Search7iterate
+ 14.86% blokee13feature_priorNtB2_10PriorModel5score
+  6.39% blokee7playoutNtB2_7Playout3run
+  4.84% blokee8positionNtB2_8Position14generate_moves
+  2.67% _RINvNtNtNtNtCs3bJEMBXHbwl_4core5slice4sort8unstable9quicksort9quicksortoNvYoNtNtBa_3cmp10PartialOrd2ltECsfQfl
+  2.56% blokee8positionNtB2_8Position8is_legal
+  2.27% blokee8bitboard10to_indices
+  1.41% _platform_memset
+  1.12% blokee6jsmath3exp
+  1.04% blokee8positionNtB2_8Position5apply
+  1.01% blokee8positionNtB2_8Position4undo
+  0.67% blokee8ordering13sort_by_score
+  0.41% _platform_memmove
+  0.38% _xzm_free
+  0.33% _RNvMs_NtCsfQflnXWRue0_6blokee6searchNtB4_9V12Search9shortlist
+  0.31% _xzm_xzone_malloc_tiny
+  0.31% _xzm_xzone_malloc_freelist_outlined
+  0.27% _RINvNtNtNtNtCs3bJEMBXHbwl_4core5slice4sort6shared9smallsort12sort8_stableoNvYoNtNtBa_3cmp10PartialOrd2ltECsfQ
+  0.24% _RNvMs_NtCsfQflnXWRue0_6blokee6searchNtB4_9V12Search8node_for
+  0.22% kevent_id
+  0.18% tanh
+  0.16% _RNvMs_NtCsfQflnXWRue0_6blokee13feature_priorNtB4_12PriorContext3new
+  0.13% pow
+  0.12% _platform_memcmp
+  0.12% mach_absolute_time
+  0.11% blokee8bitboard10shift_into
+  0.10% _RNvMs_NtCsfQflnXWRue0_6blokee6searchNtB4_9V12Search15initialise_node
+  0.09% <deduplicated_symbol>
+  0.09% blokee6backup9rank_from
+--- inclusive
+100.00% Thread_66300916
+100.00% thread_start
+100.00% _pthread_start
+100.00% _RNvNvMs0_NtNtNtCsdnanKjkF2cC_3std3sys6thread4unixNtB7_6Thread3new12thread_start
+100.00% std6thread9lifecycle15spawn_uncheckedNCNCNvCscV0kKvDIaRr_8m9_check4mains4_00uEs_0INtNtNtCs3bJEMBXHbwl_4core3op
+100.00% _RINvNtNtCsdnanKjkF2cC_3std3sys9backtrace28___rust_begin_short_backtraceNCNCNvCscV0kKvDIaRr_8m9_check4mains4_0
+100.00% m9_check4mains4_00s_0B7_
+ 99.99% blokee6engineNtB2_6Engine15search_observed
+ 99.40% _RNvMs_NtCsfQflnXWRue0_6blokee6searchNtB4_9V12Search7advance
+ 99.15% _RNvMs_NtCsfQflnXWRue0_6blokee6searchNtB4_9V12Search7iterate
+ 41.78% blokee7playoutNtB2_7Playout3run
+ 32.29% blokee7playoutNtB2_7Playout12sample_moves
+ 30.13% ???
+ 26.96% _RNvMs_NtCsfQflnXWRue0_6blokee6searchNtB4_9V12Search15initialise_node
+ 26.06% _RNvMs_NtCsfQflnXWRue0_6blokee6searchNtB4_9V12Search9shortlist
+ 14.86% blokee13feature_priorNtB2_10PriorModel5score
+  5.83% blokee8positionNtB2_8Position14generate_moves
+  3.77% blokee8ordering13sort_by_score
+  3.01% _RINvNtNtNtNtCs3bJEMBXHbwl_4core5slice4sort8unstable9quicksort9quicksortoNvYoNtNtBa_3cmp10PartialOrd2ltECsfQfl
+  2.56% blokee8positionNtB2_8Position8is_legal
+  2.27% blokee8bitboard10to_indices
+  1.46% _RNvXs_NtNtCsfQflnXWRue0_6blokee9evaluator11ort_backendNtB4_12OrtEvaluatorNtB6_9Evaluator14evaluate_moves
+  1.42% _RINvMs_NtNtCshAf31tawiob_3ort7session3runNtB7_7Session3runKj0_INtNtCs8Hh7wWMBHrQ_5alloc3vec3VecTINtNtB13_6bor
+  1.41% _RINvNtNtCshAf31tawiob_3ort4util5stack19with_cstr_ptr_arrayReuEB6_
+  1.41% ort7session3runNtB6_7Session9run_inners2_0B8_
+  1.41% ort7session3runNtB8_7Session9run_inners2_00Ba_
+  1.41% OrtApis::Run(OrtSession*, OrtRunOptions const*, char const* const*, OrtValue const* const*, unsigned long, cha
+  1.41% onnxruntime::InferenceSession::Run(OrtRunOptions const&, gsl::span<char const* const, 18446744073709551615ul>,
+  1.41% _platform_memset
+  1.41% onnxruntime::InferenceSession::RunImpl(OrtRunOptions const&, gsl::span<std::basic_string<char> const, 18446744
+  1.39% onnxruntime::utils::ExecuteGraph(onnxruntime::SessionState const&, onnxruntime::FeedsFetchesManager&, gsl::spa
+  1.39% onnxruntime::utils::ExecuteGraph(onnxruntime::SessionState const&, onnxruntime::FeedsFetchesManager&, gsl::spa
+  1.39% onnxruntime::utils::ExecuteGraphImpl(onnxruntime::SessionState const&, onnxruntime::FeedsFetchesManager const&
+  1.39% onnxruntime::ExecuteThePlan(onnxruntime::SessionState const&, gsl::span<int const, 18446744073709551615ul>, gs
+  1.36% onnxruntime::RunSince(unsigned long, onnxruntime::StreamExecutionContext&, onnxruntime::SessionScope&, bool co
+  1.36% onnxruntime::LaunchKernelStep::Execute(onnxruntime::StreamExecutionContext&, unsigned long, onnxruntime::Sessi
+  1.36% onnxruntime::ExecuteKernel(onnxruntime::StreamExecutionContext&, unsigned long, unsigned long, bool const&, on
+  1.20% _RNvMs_NtCsfQflnXWRue0_6blokee6searchNtB4_9V12Search10enter_node
+  1.15% blokee6search6settle
+  1.13% onnxruntime::FunctionKernel::Compute(onnxruntime::OpKernelContext*) const
+  1.13% std::__function::__func<onnxruntime::CoreMLExecutionProvider::Compile(std::vector<onnxruntime::IExecutionProvi
+  1.12% blokee6jsmath3exp
+  1.04% blokee8positionNtB2_8Position5apply
+  1.01% blokee8positionNtB2_8Position4undo
+  0.99% onnxruntime::coreml::Execution::Predict(std::unordered_map<std::basic_string<char>, onnxruntime::coreml::OnnxT
+--- self by line
+ 17.00% search.rs:1272         e0_6blokee6searchNtB4_9V12Search7iterate
+ 14.73% feature_prior.rs:148   ee13feature_priorNtB2_10PriorModel5score
+ 11.07% playout.rs:225         lokee7playoutNtB2_7Playout12sample_moves
+  9.05% playout.rs:247         lokee7playoutNtB2_7Playout12sample_moves
+  4.96% search.rs:1310         e0_6blokee6searchNtB4_9V12Search7iterate
+  4.83% position.rs:303        e8positionNtB2_8Position14generate_moves
+  3.74% playout.rs:246         lokee7playoutNtB2_7Playout12sample_moves
+  1.99% search.rs:1299         e0_6blokee6searchNtB4_9V12Search7iterate
+  1.81% playout.rs:414         blokee7playoutNtB2_7Playout3run
+  1.71% playout.rs:219         lokee7playoutNtB2_7Playout12sample_moves
+  1.59% quicksort.rs:31        cmp10PartialOrd2ltECsfQflnXWRue0_6blokee
+  1.49% playout.rs:224         lokee7playoutNtB2_7Playout12sample_moves
+  1.41%                        _platform_memset
+  1.39% playout.rs:0           blokee7playoutNtB2_7Playout3run
+  1.27% position.rs:0          blokee8positionNtB2_8Position8is_legal
+  1.25% bitboard.rs:82         blokee8bitboard10to_indices
+  1.24% playout.rs:0           lokee7playoutNtB2_7Playout12sample_moves
+  1.10% playout.rs:396         blokee7playoutNtB2_7Playout3run
+  0.97% quicksort.rs:63        cmp10PartialOrd2ltECsfQflnXWRue0_6blokee
+  0.97% position.rs:433        blokee8positionNtB2_8Position5apply
+  0.91% bitboard.rs:0          lokee7playoutNtB2_7Playout12sample_moves
+  0.85% bitboard.rs:79         blokee8bitboard10to_indices
+  0.66% position.rs:415        blokee8positionNtB2_8Position8is_legal
+  0.53% ordering.rs:254        blokee8ordering13sort_by_score
+  0.50% playout.rs:415         blokee7playoutNtB2_7Playout3run
+  0.43% playout.rs:355         blokee7playoutNtB2_7Playout3run
+  0.41%                        _platform_memmove
+  0.38%                        _xzm_free
+  0.37% search.rs:1324         e0_6blokee6searchNtB4_9V12Search7iterate
+  0.36% position.rs:427        blokee8positionNtB2_8Position8is_legal
+  0.31%                        _xzm_xzone_malloc_tiny
+  0.31%                        _xzm_xzone_malloc_freelist_outlined
+  0.31% search.rs:768          _6blokee6searchNtB4_9V12Search9shortlist
+  0.30% jsmath.rs:90           blokee6jsmath3exp
+  0.24% playout.rs:357         blokee7playoutNtB2_7Playout3run
+  0.24% search.rs:1307         e0_6blokee6searchNtB4_9V12Search7iterate
+  0.23% playout.rs:393         blokee7playoutNtB2_7Playout3run
+  0.22%                        kevent_id
+  0.20% search.rs:1300         e0_6blokee6searchNtB4_9V12Search7iterate
+  0.19% jsmath.rs:84           blokee6jsmath3exp

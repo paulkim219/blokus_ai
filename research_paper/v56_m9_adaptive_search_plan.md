@@ -63,7 +63,7 @@ order of 10,000 seeds per arm).
 **Result (2026-12-18 14:05 CT):** held-out +2.5 pp [+1.5, +3.6] at time ×1.002: stage B PASS. Write-up:
 [v56_m9_adaptive_search_mac/README.md](v56_m9_adaptive_search_mac/README.md).
 
-## Amendment 1 (2026-12-18 16:20 CT): engine rule and measured time
+## Amendment 1 (2026-12-18 15:45 CT; header time corrected, first written as 16:20): engine rule and measured time
 
 The rule is now an engine option, `time.adaptiveStop` {cap, z, minFraction, checks} (off when absent; `Engine::search`
 without it is unchanged: 3,051 + 3,028 decisions identical to the traces' 1× leaders). With it the engine reproduces the
@@ -82,5 +82,5 @@ simulation with measured ms per iteration (offset +0.018 to the measurement) put
 `primary_engine`. One more held-out run (the held-out set has been read once, for θ = 67.66): pass if the agreement gain
 has a seed-bootstrap lower bound above 0 and measured time is within ±2% of the incumbent.
 
-**Amendment 1 result (2026-12-18 16:45 CT):** held-out, engine with θ = 65: agreement with 8× 68.4 → 70.4%,
+**Amendment 1 result (2026-12-18 15:55 CT; first written as 16:45):** held-out, engine with θ = 65: agreement with 8× 68.4 → 70.4%,
 **+2.1 pp [+1.1, +3.1]**; measured time ×1.006 [0.977, 1.038]; moves equal to the simulation 3,028/3,028. PASS.
