@@ -68,6 +68,30 @@ By own move, held-out (agreement with 8×, incumbent → primary; time share): 3
 
 **Stage B result: PASS** under the frozen criterion (held-out lower bound +1.5 pp > 0 at time ×1.002).
 
+## Engine rule and measured time (amendment 1, same day)
+
+The rule is the engine option `time.adaptiveStop` `{"cap": 2, "z": 65, "minFraction": 0.25, "checks": 32}` (absent =
+off; `Engine::search` without it reproduces all 6,079 traced 1× decisions). `examples/m9_check.rs` runs incumbent and
+adaptive back to back at every decision (archive: `engine-check/`).
+
+- The engine reproduces the simulated rule move for move (3,028/3,028 held-out, 3,051/3,051 development) once forced
+  moves (one legal move) stop as simulated; `v5.5e-pro` itself never early-exits a forced move (fewer than two opened
+  children), spending its full budget on 1.8% of searched decisions (an M10 item).
+- **Measured time broke the simulation's equal-time claim:** at θ = 67.66 the held-out time was ×1.031 (simulated
+  ×1.002): archived ms per iteration understate the late moves' share, the real early exit (checked every 64
+  iterations) stops the incumbent slightly sooner than the 1/32 grid, and longer searches cost a little more per
+  iteration. The table above is therefore at about +3% time.
+- Recalibrated on the development set from measured time (θ = 63: ×0.985 [0.953, 1.016]) to **θ = 65**, then one
+  more held-out run:
+
+| Engine, held-out (3,028 decisions) | Agree 8× | Gain [95% CI] | Measured time [95% CI] |
+|---|---|---|---|
+| θ = 67.66 (simulation's rule) | 68.4 → 70.9% | +2.5 pp | ×1.031 |
+| **θ = 65 (frozen, amendment 1)** | **68.4 → 70.4%** | **+2.1 pp [+1.1, +3.1]** | **×1.006 [0.977, 1.038]** |
+
+By own move at θ = 65 (time; agreement): 3: ×0.92, 60.0 → 60.5%; 4–7: ×0.96, 60.2 → 61.6%; 8–11: ×1.04, 63.0 → 65.7%;
+12+: ×1.14, 78.5 → 80.9%. At equal measured time the gain is about ×1.2 compute equivalent, roughly **+0.15 points**.
+
 ## Reading
 
 - `v5.5e-pro` can tell settled positions from unsettled ones: the visit gap at a quarter of the budget already ranks them

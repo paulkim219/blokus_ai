@@ -81,3 +81,6 @@ Recalibration on the development set only: θ = 63 measured ×0.985 [0.953, 1.01
 simulation with measured ms per iteration (offset +0.018 to the measurement) puts equal time at **θ = 65**, frozen as
 `primary_engine`. One more held-out run (the held-out set has been read once, for θ = 67.66): pass if the agreement gain
 has a seed-bootstrap lower bound above 0 and measured time is within ±2% of the incumbent.
+
+**Amendment 1 result (2026-12-18 16:45 CT):** held-out, engine with θ = 65: agreement with 8× 68.4 → 70.4%,
+**+2.1 pp [+1.1, +3.1]**; measured time ×1.006 [0.977, 1.038]; moves equal to the simulation 3,028/3,028. PASS.
