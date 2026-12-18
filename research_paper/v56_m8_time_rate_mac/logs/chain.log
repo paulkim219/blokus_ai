@@ -1,0 +1,20 @@
+2026-12-18 00:09:50 chain start (8f08b088) on the Mac
+2026-12-18 00:09:50 step check-before: start
+2026-12-18 00:09:50 step check-before: done in 0 min
+2026-12-18 00:09:50 step smoke-P-2X: start
+2026-12-18 00:11:17 step smoke-P-2X: done in 1 min
+2026-12-18 00:11:17 step m8-P-2X: start
+2026-12-18 07:17:34 step m8-P-2X: done in 426 min
+2026-12-18 07:17:34 step half0-P-HALF: start
+2026-12-18 07:56:01 step half0-P-HALF: done in 38 min
+2026-12-18 07:56:01 step half1-P-HALF: start
+2026-12-18 08:34:53 step half1-P-HALF: done in 38 min
+2026-12-18 08:34:53 step half2-P-HALF: start
+2026-12-18 09:13:48 step half2-P-HALF: done in 38 min
+2026-12-18 09:13:48 step half3-P-HALF: start
+2026-12-18 09:52:30 step half3-P-HALF: done in 38 min
+2026-12-18 09:52:30 P-HALF stops before block 4 (deadline)
+2026-12-18 09:52:30 step check-after: start
+2026-12-18 09:52:31 step check-after: done in 0 min
+2026-12-18 09:52:31 read done (see tmp/mac-m8/steps/read.log)
+2026-12-18 09:52:31 mac M8 DONE

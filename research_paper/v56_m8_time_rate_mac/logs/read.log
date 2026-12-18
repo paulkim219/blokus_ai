@@ -1,0 +1,4 @@
+P-2X - control (all seeds)             seeds  800  +0.58 [+0.09, +1.06]  first +0.2 pp [-1.4, +1.9]
+control - P-HALF (complete blocks)     seeds  400  +0.64 [+0.02, +1.26]  first +2.7 pp [+0.6, +4.8]
+P-2X - control (same blocks)           seeds  400  +0.37 [-0.35, +1.04]  first -0.8 pp [-3.2, +1.6]
+ms/move {'control': 862, 'P-2X': 1663, 'P-HALF': 406}

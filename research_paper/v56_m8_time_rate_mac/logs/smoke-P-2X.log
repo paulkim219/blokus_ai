@@ -1,0 +1,12 @@
+Pentobi 31.0 at /Users/paulkim/src/pentobi-build/pentobi_gtp/pentobi-gtp (args: --game classic --level 7 --seed 0 --threads 1 --noresign --quiet --book /Users/paulkim/src/pentobi/opening_books/book_classic.blksgf)
+colour 1 starts at a20 (58 first moves)
+colour 2 starts at t20 (58 first moves)
+colour 3 starts at t1 (58 first moves)
+colour 4 starts at a1 (58 first moves)
+symmetry/offset pairs that put every home corner on a start corner: mirror x (seat i -> colour i+2); mirror y (seat i -> colour i+4); transpose (seat i -> colour i+1); anti-transpose (seat i -> colour i+3)
+chosen: transpose with Blokee seat i -> colour i+1
+first-move sets agree for all four seats
+mac-m8-smoke-pro-P-2X: one-blokee, Pentobi 31.0 at level 7, 4 of 4 games to play (0 already in tmp/mac-m8/games/smoke-pro-P-2X.jsonl), 4 threads, budget 300
+4/4 games, challenger advantage +2.67 (progress only), ms/move blokee 1477 pentobi 938, 1.4 min, ETA 0 min
+wall ms/move: blokee mean 1476.6 median 1061.8 over 77 moves; pentobi mean 938.0 median 655.0 over 219 moves
+wrote tmp/mac-m8/games/smoke-pro-P-2X.jsonl; score it with: npx tsx scripts/aggregateMatches.ts tmp/mac-m8/games/smoke-pro-P-2X.jsonl

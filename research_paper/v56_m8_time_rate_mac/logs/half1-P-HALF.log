@@ -1,0 +1,111 @@
+Pentobi 31.0 at /Users/paulkim/src/pentobi-build/pentobi_gtp/pentobi-gtp (args: --game classic --level 7 --seed 0 --threads 1 --noresign --quiet --book /Users/paulkim/src/pentobi/opening_books/book_classic.blksgf)
+colour 1 starts at a20 (58 first moves)
+colour 2 starts at t20 (58 first moves)
+colour 3 starts at t1 (58 first moves)
+colour 4 starts at a1 (58 first moves)
+symmetry/offset pairs that put every home corner on a start corner: mirror x (seat i -> colour i+2); mirror y (seat i -> colour i+4); transpose (seat i -> colour i+1); anti-transpose (seat i -> colour i+3)
+chosen: transpose with Blokee seat i -> colour i+1
+first-move sets agree for all four seats
+mac-m8-half1-pro-P-HALF: one-blokee, Pentobi 31.0 at level 7, 400 of 400 games to play (0 already in tmp/mac-m8/games/half1-pro-P-HALF.jsonl), 10 threads, budget 300
+4/400 games, challenger advantage +1.08 (progress only), ms/move blokee 378 pentobi 847, 0.9 min, ETA 92 min
+8/400 games, challenger advantage -1.46 (progress only), ms/move blokee 390 pentobi 883, 1.0 min, ETA 49 min
+12/400 games, challenger advantage -2.92 (progress only), ms/move blokee 388 pentobi 903, 1.8 min, ETA 59 min
+16/400 games, challenger advantage +1.02 (progress only), ms/move blokee 377 pentobi 919, 1.9 min, ETA 45 min
+20/400 games, challenger advantage +1.23 (progress only), ms/move blokee 380 pentobi 938, 2.2 min, ETA 41 min
+24/400 games, challenger advantage +1.58 (progress only), ms/move blokee 376 pentobi 923, 2.8 min, ETA 44 min
+28/400 games, challenger advantage -0.44 (progress only), ms/move blokee 382 pentobi 918, 2.9 min, ETA 38 min
+32/400 games, challenger advantage -0.20 (progress only), ms/move blokee 379 pentobi 913, 3.6 min, ETA 42 min
+36/400 games, challenger advantage -0.91 (progress only), ms/move blokee 382 pentobi 914, 3.8 min, ETA 38 min
+40/400 games, challenger advantage -0.18 (progress only), ms/move blokee 379 pentobi 919, 4.1 min, ETA 37 min
+44/400 games, challenger advantage +0.41 (progress only), ms/move blokee 377 pentobi 919, 4.7 min, ETA 38 min
+48/400 games, challenger advantage +1.62 (progress only), ms/move blokee 374 pentobi 924, 4.9 min, ETA 36 min
+52/400 games, challenger advantage +0.69 (progress only), ms/move blokee 375 pentobi 925, 5.5 min, ETA 37 min
+56/400 games, challenger advantage +0.53 (progress only), ms/move blokee 378 pentobi 922, 5.7 min, ETA 35 min
+60/400 games, challenger advantage +0.07 (progress only), ms/move blokee 377 pentobi 927, 6.1 min, ETA 35 min
+64/400 games, challenger advantage +0.73 (progress only), ms/move blokee 374 pentobi 925, 6.5 min, ETA 34 min
+68/400 games, challenger advantage +0.80 (progress only), ms/move blokee 375 pentobi 927, 6.9 min, ETA 34 min
+72/400 games, challenger advantage +1.11 (progress only), ms/move blokee 374 pentobi 927, 7.4 min, ETA 34 min
+76/400 games, challenger advantage +0.60 (progress only), ms/move blokee 374 pentobi 924, 7.6 min, ETA 32 min
+80/400 games, challenger advantage +1.28 (progress only), ms/move blokee 378 pentobi 924, 8.0 min, ETA 32 min
+84/400 games, challenger advantage +1.01 (progress only), ms/move blokee 379 pentobi 923, 8.4 min, ETA 32 min
+88/400 games, challenger advantage +0.83 (progress only), ms/move blokee 378 pentobi 922, 8.8 min, ETA 31 min
+92/400 games, challenger advantage +0.83 (progress only), ms/move blokee 378 pentobi 923, 9.3 min, ETA 31 min
+96/400 games, challenger advantage +1.03 (progress only), ms/move blokee 377 pentobi 925, 9.5 min, ETA 30 min
+100/400 games, challenger advantage +1.09 (progress only), ms/move blokee 376 pentobi 925, 10.1 min, ETA 30 min
+104/400 games, challenger advantage +1.59 (progress only), ms/move blokee 375 pentobi 924, 10.3 min, ETA 29 min
+108/400 games, challenger advantage +1.35 (progress only), ms/move blokee 375 pentobi 924, 10.7 min, ETA 29 min
+112/400 games, challenger advantage +1.76 (progress only), ms/move blokee 374 pentobi 925, 11.1 min, ETA 29 min
+116/400 games, challenger advantage +1.65 (progress only), ms/move blokee 375 pentobi 927, 11.6 min, ETA 28 min
+120/400 games, challenger advantage +1.47 (progress only), ms/move blokee 376 pentobi 928, 12.0 min, ETA 28 min
+124/400 games, challenger advantage +1.31 (progress only), ms/move blokee 377 pentobi 931, 12.3 min, ETA 27 min
+128/400 games, challenger advantage +1.22 (progress only), ms/move blokee 377 pentobi 931, 12.6 min, ETA 27 min
+132/400 games, challenger advantage +1.35 (progress only), ms/move blokee 377 pentobi 932, 13.1 min, ETA 27 min
+136/400 games, challenger advantage +1.25 (progress only), ms/move blokee 377 pentobi 932, 13.5 min, ETA 26 min
+140/400 games, challenger advantage +1.09 (progress only), ms/move blokee 377 pentobi 933, 14.0 min, ETA 26 min
+144/400 games, challenger advantage +0.94 (progress only), ms/move blokee 378 pentobi 934, 14.4 min, ETA 26 min
+148/400 games, challenger advantage +0.66 (progress only), ms/move blokee 378 pentobi 931, 14.5 min, ETA 25 min
+152/400 games, challenger advantage +0.78 (progress only), ms/move blokee 378 pentobi 931, 15.1 min, ETA 25 min
+156/400 games, challenger advantage +0.84 (progress only), ms/move blokee 378 pentobi 932, 15.5 min, ETA 24 min
+160/400 games, challenger advantage +0.87 (progress only), ms/move blokee 378 pentobi 933, 16.0 min, ETA 24 min
+164/400 games, challenger advantage +0.85 (progress only), ms/move blokee 377 pentobi 933, 16.3 min, ETA 23 min
+168/400 games, challenger advantage +0.74 (progress only), ms/move blokee 378 pentobi 932, 16.5 min, ETA 23 min
+172/400 games, challenger advantage +0.56 (progress only), ms/move blokee 378 pentobi 931, 17.0 min, ETA 23 min
+176/400 games, challenger advantage +0.42 (progress only), ms/move blokee 378 pentobi 930, 17.3 min, ETA 22 min
+180/400 games, challenger advantage +0.49 (progress only), ms/move blokee 378 pentobi 932, 17.9 min, ETA 22 min
+184/400 games, challenger advantage +0.43 (progress only), ms/move blokee 378 pentobi 931, 18.1 min, ETA 21 min
+188/400 games, challenger advantage +0.42 (progress only), ms/move blokee 379 pentobi 932, 18.4 min, ETA 21 min
+192/400 games, challenger advantage +0.40 (progress only), ms/move blokee 379 pentobi 932, 18.9 min, ETA 21 min
+196/400 games, challenger advantage +0.40 (progress only), ms/move blokee 379 pentobi 933, 19.3 min, ETA 20 min
+200/400 games, challenger advantage +0.39 (progress only), ms/move blokee 380 pentobi 933, 19.8 min, ETA 20 min
+204/400 games, challenger advantage +0.42 (progress only), ms/move blokee 380 pentobi 933, 20.1 min, ETA 19 min
+208/400 games, challenger advantage +0.51 (progress only), ms/move blokee 379 pentobi 933, 20.5 min, ETA 19 min
+212/400 games, challenger advantage +0.59 (progress only), ms/move blokee 380 pentobi 934, 20.9 min, ETA 18 min
+216/400 games, challenger advantage +0.51 (progress only), ms/move blokee 380 pentobi 935, 21.2 min, ETA 18 min
+220/400 games, challenger advantage +0.76 (progress only), ms/move blokee 379 pentobi 936, 21.8 min, ETA 18 min
+224/400 games, challenger advantage +0.69 (progress only), ms/move blokee 379 pentobi 935, 22.1 min, ETA 17 min
+228/400 games, challenger advantage +0.76 (progress only), ms/move blokee 379 pentobi 935, 22.5 min, ETA 17 min
+232/400 games, challenger advantage +0.62 (progress only), ms/move blokee 379 pentobi 934, 22.8 min, ETA 17 min
+236/400 games, challenger advantage +0.56 (progress only), ms/move blokee 378 pentobi 933, 23.1 min, ETA 16 min
+240/400 games, challenger advantage +0.52 (progress only), ms/move blokee 378 pentobi 934, 23.6 min, ETA 16 min
+244/400 games, challenger advantage +0.47 (progress only), ms/move blokee 378 pentobi 933, 23.9 min, ETA 15 min
+248/400 games, challenger advantage +0.44 (progress only), ms/move blokee 379 pentobi 933, 24.5 min, ETA 15 min
+252/400 games, challenger advantage +0.44 (progress only), ms/move blokee 379 pentobi 933, 24.7 min, ETA 14 min
+256/400 games, challenger advantage +0.55 (progress only), ms/move blokee 378 pentobi 934, 25.0 min, ETA 14 min
+260/400 games, challenger advantage +0.50 (progress only), ms/move blokee 378 pentobi 934, 25.5 min, ETA 14 min
+264/400 games, challenger advantage +0.37 (progress only), ms/move blokee 378 pentobi 933, 25.7 min, ETA 13 min
+268/400 games, challenger advantage +0.31 (progress only), ms/move blokee 378 pentobi 933, 26.3 min, ETA 13 min
+272/400 games, challenger advantage +0.30 (progress only), ms/move blokee 378 pentobi 933, 26.7 min, ETA 13 min
+276/400 games, challenger advantage +0.56 (progress only), ms/move blokee 378 pentobi 934, 27.0 min, ETA 12 min
+280/400 games, challenger advantage +0.54 (progress only), ms/move blokee 378 pentobi 934, 27.4 min, ETA 12 min
+284/400 games, challenger advantage +0.67 (progress only), ms/move blokee 377 pentobi 935, 27.7 min, ETA 11 min
+288/400 games, challenger advantage +0.56 (progress only), ms/move blokee 378 pentobi 934, 28.2 min, ETA 11 min
+292/400 games, challenger advantage +0.59 (progress only), ms/move blokee 378 pentobi 935, 28.6 min, ETA 11 min
+296/400 games, challenger advantage +0.57 (progress only), ms/move blokee 378 pentobi 934, 28.7 min, ETA 10 min
+300/400 games, challenger advantage +0.51 (progress only), ms/move blokee 378 pentobi 934, 29.4 min, ETA 10 min
+304/400 games, challenger advantage +0.54 (progress only), ms/move blokee 378 pentobi 933, 29.6 min, ETA 9 min
+308/400 games, challenger advantage +0.46 (progress only), ms/move blokee 378 pentobi 933, 30.0 min, ETA 9 min
+312/400 games, challenger advantage +0.39 (progress only), ms/move blokee 378 pentobi 933, 30.5 min, ETA 9 min
+316/400 games, challenger advantage +0.47 (progress only), ms/move blokee 378 pentobi 933, 30.8 min, ETA 8 min
+320/400 games, challenger advantage +0.59 (progress only), ms/move blokee 378 pentobi 932, 31.2 min, ETA 8 min
+324/400 games, challenger advantage +0.54 (progress only), ms/move blokee 377 pentobi 932, 31.4 min, ETA 7 min
+328/400 games, challenger advantage +0.54 (progress only), ms/move blokee 377 pentobi 932, 31.8 min, ETA 7 min
+332/400 games, challenger advantage +0.60 (progress only), ms/move blokee 377 pentobi 931, 32.3 min, ETA 7 min
+336/400 games, challenger advantage +0.73 (progress only), ms/move blokee 377 pentobi 931, 32.6 min, ETA 6 min
+340/400 games, challenger advantage +0.66 (progress only), ms/move blokee 377 pentobi 931, 33.1 min, ETA 6 min
+344/400 games, challenger advantage +0.56 (progress only), ms/move blokee 377 pentobi 931, 33.4 min, ETA 5 min
+348/400 games, challenger advantage +0.64 (progress only), ms/move blokee 377 pentobi 931, 33.9 min, ETA 5 min
+352/400 games, challenger advantage +0.58 (progress only), ms/move blokee 376 pentobi 931, 34.1 min, ETA 5 min
+356/400 games, challenger advantage +0.71 (progress only), ms/move blokee 376 pentobi 930, 34.5 min, ETA 4 min
+360/400 games, challenger advantage +0.55 (progress only), ms/move blokee 376 pentobi 929, 35.0 min, ETA 4 min
+364/400 games, challenger advantage +0.44 (progress only), ms/move blokee 377 pentobi 929, 35.3 min, ETA 3 min
+368/400 games, challenger advantage +0.55 (progress only), ms/move blokee 376 pentobi 930, 35.8 min, ETA 3 min
+372/400 games, challenger advantage +0.59 (progress only), ms/move blokee 376 pentobi 930, 36.0 min, ETA 3 min
+376/400 games, challenger advantage +0.68 (progress only), ms/move blokee 376 pentobi 930, 36.5 min, ETA 2 min
+380/400 games, challenger advantage +0.72 (progress only), ms/move blokee 376 pentobi 930, 36.9 min, ETA 2 min
+384/400 games, challenger advantage +0.75 (progress only), ms/move blokee 376 pentobi 930, 37.2 min, ETA 2 min
+388/400 games, challenger advantage +0.75 (progress only), ms/move blokee 376 pentobi 930, 37.7 min, ETA 1 min
+392/400 games, challenger advantage +0.79 (progress only), ms/move blokee 376 pentobi 930, 38.0 min, ETA 1 min
+396/400 games, challenger advantage +0.75 (progress only), ms/move blokee 376 pentobi 931, 38.5 min, ETA 0 min
+400/400 games, challenger advantage +0.76 (progress only), ms/move blokee 376 pentobi 931, 38.9 min, ETA 0 min
+wall ms/move: blokee mean 375.9 median 290.6 over 7285 moves; pentobi mean 930.5 median 609.2 over 21758 moves
+wrote tmp/mac-m8/games/half1-pro-P-HALF.jsonl; score it with: npx tsx scripts/aggregateMatches.ts tmp/mac-m8/games/half1-pro-P-HALF.jsonl

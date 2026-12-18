@@ -41,3 +41,7 @@ No interim reads; read once after the chain ends.
 **How it will be used (descriptive):** a search change at equal time is worth about as much as the budget change with the
 same points; a speedup of factor *f* is worth about log2(*f*) × the points per doubling. With a P-2X half-width of about
 0.5, this measures the per-doubling gain to about ±0.5.
+
+**Result (added 2026-12-18 11:00 CT, after the chain ended):** P-2X − control +0.58 [+0.09, +1.06] (800 seeds); control −
+P-HALF +0.64 [+0.02, +1.26] (400 seeds, four complete blocks). About +0.6 points per doubling. Details:
+[v56_m8_time_rate_mac](v56_m8_time_rate_mac/README.md).
