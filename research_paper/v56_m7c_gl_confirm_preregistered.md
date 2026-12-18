@@ -50,3 +50,6 @@ bound **≥ 0**.
 *Correction (2026-12-17 11:00 CT, after the identity check, before any confirmation result):* the header first said
 "09:00 CT"; the preregistration was committed at about 10:55 CT (`3ca90445`). The chain started at 10:57; the GL identity
 check passed 4/4 and the control's confirmation games started at 10:58. Nothing else changed.
+
+**Result (added 2026-12-17 23:00 CT, after both arms finished):** FAIL. GL − control −0.28 [−0.77, +0.26], first place
+−0.9 pp [−2.4, +0.7]. Late-only search distillation is closed. Details: [v56_m7c_gl_confirm_mac](v56_m7c_gl_confirm_mac/README.md).

@@ -1,0 +1,14 @@
+2026-12-17 10:56:57 chain start (3ca90445) on the Mac; v5.5e-net sha256 409668db8dd2cd322a0a545c767bc40775e890a2f99e7ab7e7a270bafc7ac315
+2026-12-17 10:56:57 step frozen-before: start
+2026-12-17 10:56:57 step frozen-before: done in 0 min
+2026-12-17 10:56:57 step identity-GL: start
+2026-12-17 10:57:59 step identity-GL: done in 1 min
+2026-12-17 10:57:59 step confirm-control: start
+2026-12-17 16:59:26 step confirm-control: done in 361 min
+2026-12-17 16:59:26 step confirm-GL: start
+2026-12-17 22:55:37 step confirm-GL: done in 356 min
+2026-12-17 22:55:37 step frozen-after: start
+2026-12-17 22:55:37 step frozen-after: done in 0 min
+2026-12-17 22:55:37 step read-confirm: start
+2026-12-17 22:55:37 step read-confirm: done in 0 min
+2026-12-17 22:55:37 mac M7c DONE

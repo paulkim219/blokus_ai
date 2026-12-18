@@ -1,0 +1,5 @@
+engine-rs/models/m7-gl.fp32.onnx: OK
+409668db8dd2cd322a0a545c767bc40775e890a2f99e7ab7e7a270bafc7ac315  engine-rs/models/v5.5e-net.fp32.onnx
+7d0e77455b8e6b250e3f8cd6a288639fb611a62d45c783a4d28ac5784d8fc2f2  tmp/mac-m7c/bin/blokee-pentobi
+75ba04061a0d1f638a1313d1d18d11102e9b7ddf92ec0a1cf519fbf8966a6415  tmp/mac-m7c/configs/control.json
+6a29c2be4f514f388957ff24306e5c73279d15b2eee059b348f4515ec0bdeb59  tmp/mac-m7c/configs/GL.json
