@@ -208,7 +208,27 @@ impl Engine {
         if candidates == 0 {
             return Vec::new();
         }
-        if targets.is_empty() {
+        let adaptive = params.time.adaptive_stop.as_ref().filter(|_| params.time.early_exit && s.root_policy == "puct");
+        if let (true, Some(a)) = (targets.is_empty(), adaptive) {
+            // v5.6 M9 adaptive stop: early exit against the cap; lead test at 1/checks steps from minFraction.
+            let cap = f64::max(1.0, jsmath::round(scaled as f64 * a.cap)) as u32;
+            let mut j = f64::max(1.0, (a.min_fraction * a.checks - 1e-9).ceil());
+            'search: loop {
+                let target = u32::min(cap, f64::max(1.0, jsmath::round(scaled as f64 * j / a.checks)) as u32);
+                while self.search.iteration_count() < target {
+                    let chunk = u32::min(64, target - self.search.iteration_count());
+                    if !self.search.advance(position, chunk, cap, rng) {
+                        break 'search;
+                    }
+                }
+                let it = self.search.iteration_count();
+                let (b, s2) = self.search.root_top_two();
+                if it >= cap || (b - s2) as f64 / (it as f64).sqrt() >= a.z {
+                    break;
+                }
+                j += 1.0;
+            }
+        } else if targets.is_empty() {
             while self.search.advance(position, 64, scaled, rng) {}
         } else {
             let mut stuck = false;

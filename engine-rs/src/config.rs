@@ -212,6 +212,21 @@ pub struct TimeParams {
     pub min_iterations: f64,
     pub spread_factor: f64,
     pub early_exit: bool,
+    /// v5.6 M9 adaptive stop (native only; absent = off). Needs `earlyExit` and the puct root policy.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub adaptive_stop: Option<AdaptiveStop>,
+}
+
+/// v5.6 M9 stage B rule (research_paper/v56_m9_adaptive_search_mac): the search may run to `cap` × the scaled budget;
+/// the early exit is judged against that cap; at checkpoints every 1/`checks` of the scaled budget, from `minFraction`
+/// on, it stops once (top root raw visits − second) / √iterations ≥ `z`.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AdaptiveStop {
+    pub cap: f64,
+    pub z: f64,
+    pub min_fraction: f64,
+    pub checks: f64,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

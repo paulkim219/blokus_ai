@@ -2082,9 +2082,30 @@ impl V12Search {
     }
 
     fn decided(&self, remaining: u32) -> bool {
+        self.root_lead().is_some_and(|(best, second)| second + (remaining as i64) < best)
+    }
+
+    /// The two largest raw visit counts at the root, counting unopened children as 0 visits (M9 adaptive stop).
+    pub fn root_top_two(&self) -> (i64, i64) {
+        let root = &self.nodes[self.root as usize];
+        let (mut best, mut second) = (0i64, 0i64);
+        for index in 0..root.opened {
+            let visits = root.child_visits[index] as i64;
+            if visits > best {
+                second = best;
+                best = visits;
+            } else if visits > second {
+                second = visits;
+            }
+        }
+        (best, second)
+    }
+
+    /// The two largest raw visit counts among the root's opened children (None with fewer than two opened).
+    fn root_lead(&self) -> Option<(i64, i64)> {
         let root = &self.nodes[self.root as usize];
         if root.opened < 2 {
-            return false;
+            return None;
         }
         let (mut best, mut second) = (-1i64, -1i64);
         for index in 0..root.opened {
@@ -2096,7 +2117,7 @@ impl V12Search {
                 second = visits;
             }
         }
-        second + (remaining as i64) < best
+        Some((best, second))
     }
 }
 

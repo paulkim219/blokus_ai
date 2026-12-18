@@ -21,6 +21,14 @@
    "a": 0.75,
    "b": 1.8125,
    "cost": "time"
+  },
+  "primary_engine": {
+   "family": "z",
+   "tmin": 0.25,
+   "tmax": 2.0,
+   "theta": 65.0,
+   "cost": "time"
   }
- }
+ },
+ "note_amendment": "2026-12-18 16:20 CT: primary_engine = primary with theta 65, set on the development set from measured engine time (see plan, amendment 1)."
 }

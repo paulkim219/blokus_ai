@@ -62,3 +62,22 @@ order of 10,000 seeds per arm).
 
 **Result (2026-12-18 14:05 CT):** held-out +2.5 pp [+1.5, +3.6] at time ×1.002: stage B PASS. Write-up:
 [v56_m9_adaptive_search_mac/README.md](v56_m9_adaptive_search_mac/README.md).
+
+## Amendment 1 (2026-12-18 16:20 CT): engine rule and measured time
+
+The rule is now an engine option, `time.adaptiveStop` {cap, z, minFraction, checks} (off when absent; `Engine::search`
+without it is unchanged: 3,051 + 3,028 decisions identical to the traces' 1× leaders). With it the engine reproduces the
+simulation exactly (3,028/3,028 held-out moves) once positions with a single legal move are handled as the simulation
+did (`v5.5e-pro`'s early exit never fires with fewer than two opened children, so it spends the full budget on forced
+moves; noted for M10).
+
+Measured wall time (`examples/m9_check.rs`: both configs back to back per decision, 10 at once) broke the ±2% condition:
+held-out time ×1.031 at θ = 67.66 (simulation ×1.002). Causes: ms per iteration from the archived games understate the
+late moves' share; the real early exit checks every 64 iterations, not every 1/32 of the budget, so the incumbent stops
+slightly sooner; longer searches cost slightly more per iteration. The held-out pass above therefore was not at equal
+time.
+
+Recalibration on the development set only: θ = 63 measured ×0.985 [0.953, 1.016] (agreement 69.5 → 71.2%); the
+simulation with measured ms per iteration (offset +0.018 to the measurement) puts equal time at **θ = 65**, frozen as
+`primary_engine`. One more held-out run (the held-out set has been read once, for θ = 67.66): pass if the agreement gain
+has a seed-bootstrap lower bound above 0 and measured time is within ±2% of the incumbent.
