@@ -59,3 +59,6 @@ corresponds to about ×1.24 compute, roughly +0.17 points at M8's 0.55 per doubl
 (seeds 108,600,050–099) has a seed-bootstrap 95% lower bound above 0 at a time ratio within ±2% of 1. Passing makes it a
 candidate only; whether a gain of this size is worth a game test is a separate decision (M8: +0.2 points needs on the
 order of 10,000 seeds per arm).
+
+**Result (2026-12-18 14:05 CT):** held-out +2.5 pp [+1.5, +3.6] at time ×1.002: stage B PASS. Write-up:
+[v56_m9_adaptive_search_mac/README.md](v56_m9_adaptive_search_mac/README.md).
