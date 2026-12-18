@@ -117,6 +117,24 @@ impl Engine {
 
     /// `searchBestMoveV12` with an iteration budget. Returns the ranked root moves, best first.
     pub fn search(&mut self, position: &mut Position, seat: usize, budget: u32, rng: &mut Rng, stats: &mut MoveStats) -> Vec<Ranked> {
+        self.search_observed(position, seat, budget, rng, stats, &[], &mut |_, _, _| {})
+    }
+
+    /// v5.6 M9 diagnostics: `search`, except that a tree search runs to each `targets[j]` × the scaled budget in turn
+    /// (ascending; may exceed 1) and calls `observe(j, iterations, &result)` there. No iteration depends on the budget
+    /// (it only bounds the loop and the early exit), so each snapshot is the search that would have stopped there. With
+    /// targets, the run ends at the last target; set `time.earlyExit` false for a full trace. Empty targets = `search`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn search_observed(
+        &mut self,
+        position: &mut Position,
+        seat: usize,
+        budget: u32,
+        rng: &mut Rng,
+        stats: &mut MoveStats,
+        targets: &[f64],
+        observe: &mut dyn FnMut(usize, u32, &crate::search::SearchResult),
+    ) -> Vec<Ranked> {
         let recent = std::mem::take(&mut self.recent);
         self.search.set_recent(&recent);
         self.last_tree = None;
@@ -190,7 +208,21 @@ impl Engine {
         if candidates == 0 {
             return Vec::new();
         }
-        while self.search.advance(position, 64, scaled, rng) {}
+        if targets.is_empty() {
+            while self.search.advance(position, 64, scaled, rng) {}
+        } else {
+            let mut stuck = false;
+            for (j, &f) in targets.iter().enumerate() {
+                let target = f64::max(1.0, jsmath::round(scaled as f64 * f)) as u32;
+                while !stuck && self.search.iteration_count() < target {
+                    let before = self.search.iteration_count();
+                    let chunk = u32::min(64, target - before);
+                    self.search.advance(position, chunk, target, rng);
+                    stuck = self.search.iteration_count() == before;
+                }
+                observe(j, self.search.iteration_count(), &self.search.result());
+            }
+        }
         let outcome = self.search.result();
         self.last_tree = Some(outcome.iterations);
         stats.iterations += outcome.iterations;
