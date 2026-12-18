@@ -31,3 +31,27 @@ raw: `sample1.txt.gz`.
 **Side finding:** ONNX Runtime 1.31's telemetry runs a worker thread in our processes that builds HTTP uploads
 (`Microsoft::Applications::Events`, NSURLSession). Negligible CPU, but it is outbound telemetry from the engine; worth
 disabling (environment or session option) separately from speed work.
+
+## Selection bound: not viable for pro (checked 2026-12-18)
+
+Second profile with `select`, `backup`, `update_amaf`, `leaf_value`, `node_for`, `enter_node` kept out of line
+(`profile2-noinline.txt`): `select` 17.3% self, `update_amaf` 4.7%, prior scoring 15.5%, rollouts 42%. Within
+`select` no line exceeds 2.3%: the cost is the per-edge loop itself, over **about 90 edges per call** on average
+(the root keeps every legal move, `rootFull`/`rootNoWidening`, and interior windows are 16 + 4√N).
+
+Ceiling on skipping edges with a bound (instrumented builds, not committed; 8 games, about 65 million selections,
+counting edges whose bound is below the final best score, i.e. with perfect visiting order):
+
+| Bound on an edge's score | Edges that could be skipped |
+|---|---:|
+| sound, no child read: max value (1.55 observed, 1.6 range) + exploration + history (`bound-check-sound.log`) | **0.1%** |
+| exact Q of the edge (would need per-edge caching with dirty flags) + exploration + history bound (`bound-check-exactq.log`) | 11.9% |
+
+Reason: with priorLog selection every edge's score sits close to the current maximum (each edge is chosen again as
+soon as its exploration term lifts it there), and Q's possible range (about −0.55 to 1.55) is wider than the gaps
+between edges. An S4-style bound therefore cannot work for the RAVE/priorLog configuration; even exact Q would skip
+only one edge in eight while adding bookkeeping to every simulation. Dropped.
+
+What remains for decision-identical speed is per-edge arithmetic and memory layout in `select` (caching
+√(p/p_max) per edge, hoisting configuration branches, keeping child visits/values next to the parent's edge arrays),
+vectorising `PriorModel::score` across moves, and the rollout scans — each worth a few percent of total time at most.
