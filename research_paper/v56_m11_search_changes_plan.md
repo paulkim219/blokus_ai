@@ -33,3 +33,17 @@ before any game test (Pentobi's move at a high level at the same positions).
 compute on the development set has a lower bound above 1. On held-out it must again have a lower bound above 1. Then an
 independent-reference check, then stacking with the adaptive stop rule, and only then a game test (its own
 preregistration). Directions found here may be followed by a second batch of values on the development set.
+
+## Amendment 1 (2026-12-18, 19:25 CT, after the first batch): independent reference
+
+The first batch showed that the M9 reference is unusable for changes that alter the search path. The incumbent's
+searches at every budget are prefixes of the reference search (same rng stream, 31), so a search on any other path
+loses agreement for that reason alone: unchanged `v5.5e-pro` on rng stream 32 fell from 69.5% to 63.8% agreement
+(×0.52), as low as the worst candidates. Every first-batch candidate scored below 1 for this reason.
+
+Change, for all M11 scoring from now on: the reference is the 8× leader of a second trace of the same decisions on rng
+stream 32 (`m9_trace` with `M9_PURPOSE=32`: `tmp/mac-m11/dev-trace32.jsonl`, held-out `heldout-trace32.jsonl`),
+independent of the incumbent's searches (stream 31) and of the candidates' (stream 31). `ml/m11_eval.py --ref`.
+Checks of the amended method: calibration `calib-1.5x` near 1.0; an rng-only control on a third stream (33) near 1.0
+(the stream-32 control is not valid here, since it shares the reference's stream). The decision rule is unchanged.
+The M9 adaptive rule is re-scored the same way on both sets.

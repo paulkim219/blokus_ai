@@ -4,6 +4,7 @@
 //! Usage: m9_check <threads> <config-a.json> <config-b.json> <moves.jsonl> <seed-lo> <seed-hi> <out.jsonl>
 //! One JSON line per searched Blokee decision: seed, lone, ply, own, a: [move, iterations, ms], b: [...].
 //! The two searches of a decision run back to back on the same thread, alternating which goes first.
+//! Env M9_B_PURPOSE gives b its own rng stream (default 31, shared with a).
 
 use blokee::config::BitboardParams;
 use blokee::engine::{Engine, MoveStats};
@@ -29,6 +30,8 @@ fn main() {
         panic!("usage: m9_check <threads> <config-a.json> <config-b.json> <moves.jsonl> <seed-lo> <seed-hi> <out.jsonl>");
     }
     let threads: usize = argv[1].parse().unwrap();
+    // M11: M9_B_PURPOSE gives config b its own rng stream (default 31, the same as a and m9_trace).
+    let b_purpose: u32 = std::env::var("M9_B_PURPOSE").ok().map_or(31, |v| v.parse().unwrap());
     let load = |p: &str| -> BitboardParams { serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap() };
     let (pa, pb) = (load(&argv[2]), load(&argv[3]));
     let (lo, hi): (u64, u64) = (argv[5].parse().unwrap(), argv[6].parse().unwrap());
@@ -74,8 +77,9 @@ fn main() {
                         if engines[seat] == "blokee" {
                             let p = state.to_position();
                             let own = PIECE_COUNT as u32 - p.hand[seat].count_ones();
-                            let rng_seed = stream(*seed as u32, 31, ply as u32 + 100 * lone as u32);
-                            let run = |e: &mut Engine| {
+                            let rng_a = stream(*seed as u32, 31, ply as u32 + 100 * lone as u32);
+                            let rng_b = stream(*seed as u32, b_purpose, ply as u32 + 100 * lone as u32);
+                            let run = |e: &mut Engine, rng_seed: u32| {
                                 let mut st = MoveStats::default();
                                 e.set_recent(&history);
                                 let mut rng = Rng::new(rng_seed);
@@ -85,12 +89,12 @@ fn main() {
                                 (st.searched, serde_json::json!([r.first().map_or(-1, |x| x.mv), st.iterations, (ms * 100.0).round() / 100.0]))
                             };
                             let (sa, ra, rb) = if ply % 2 == 0 {
-                                let (sa, ra) = run(&mut ea);
-                                let (_, rb) = run(&mut eb);
+                                let (sa, ra) = run(&mut ea, rng_a);
+                                let (_, rb) = run(&mut eb, rng_b);
                                 (sa, ra, rb)
                             } else {
-                                let (_, rb) = run(&mut eb);
-                                let (sa, ra) = run(&mut ea);
+                                let (_, rb) = run(&mut eb, rng_b);
+                                let (sa, ra) = run(&mut ea, rng_a);
                                 (sa, ra, rb)
                             };
                             if sa {

@@ -1,0 +1,57 @@
+# v5.6 M11: search changes by equivalent compute — results (Mac, 2026-12-18)
+
+Plan: [v56_m11_search_changes_plan.md](../v56_m11_search_changes_plan.md) (amendment 1: independent reference).
+Development set: M7c control games, seeds 108,600,000–049, 3,051 searched Blokee decisions. Each run is
+`examples/m9_check.rs` (unchanged `v5.5e-pro` and the candidate, back to back per decision, 10 threads), scored by
+`ml/m11_eval.py`. Equivalent compute: the time unchanged `v5.5e-pro` needs to reach the candidate's agreement with the
+reference move, divided by the candidate's time; above 1 beats extending `v5.5e-pro`'s search. Points ≈ 0.55 × log2.
+
+## First batch, scored against the M9 reference (invalid; kept for the record)
+
+Reference: the 8× leader of the M9 trace (rng stream 31, the stream the incumbent's searches also use). `dev-eval.json`.
+
+| Run | Agreement (1× incumbent 69.5%) | Time | Equivalent compute |
+|---|---:|---:|---:|
+| calib-1.5x (`v5.5e-pro` at 1.5×) | 73.4% | ×1.502 | ×0.98 [0.96, 0.98] |
+| **rng32 (unchanged `v5.5e-pro`, rng stream 32)** | **63.8%** | ×1.008 | **×0.52** |
+| icap-12-3 | 66.0% | ×0.993 | ×0.66 [0.58, 0.78] |
+| icap-8-2 | 63.8% | ×0.988 | ×0.53 |
+| icap-24-6 | 64.6% | ×1.020 | ×0.56 |
+| root-widen | 61.9% | ×0.978 | below range |
+| pcap-8 | 64.9% | ×0.999 | ×0.59 [0.52, 0.67] |
+| pcap-16 | 64.4% | ×1.005 | ×0.55 |
+| pcut-64 | 69.5% | ×1.000 | ×1.00 (no effect: the cutoff counts rollout steps from the leaf and almost never reaches 64) |
+
+The rng-only control shows the bias: the incumbent's searches are prefixes of the reference search, so any search on
+another path loses about 6 points of agreement whatever its quality.
+
+## First batch against an independent reference (amendment 1)
+
+Reference: the 8× leader of a second trace on rng stream 32 (`dev-trace32.jsonl`, not committed: 95 min to regenerate
+with `M9_PURPOSE=32 m9_trace`). `dev-eval-ref32.json`.
+
+| Run | Agreement (1× incumbent 63.9%) | Difference | Time | Equivalent compute | ≈ points |
+|---|---:|---:|---:|---:|---:|
+| calib-1.5x | 65.7% | +1.8 [+0.9, +2.6] | ×1.502 | ×0.94 [0.86, 0.98] | −0.05 |
+| M9 adaptive rule (z 63, `tmp/mac-m9b/dev-z63`) | 64.8% | +0.9 [+0.1, +1.7] | ×0.985 | **×1.25 [1.02, 1.44]** | +0.18 |
+| icap-12-3 | 64.7% | +0.8 [−0.5, +2.3] | ×0.993 | ×1.23 [0.89, 1.55] | +0.16 |
+| icap-8-2 | 62.9% | −1.0 [−2.8, +0.8] | ×0.988 | ×0.84 [0.61, 1.14] | −0.14 |
+| icap-24-6 | 63.3% | −0.6 [−1.7, +0.6] | ×1.020 | ×0.85 [0.65, 1.10] | −0.13 |
+| root-widen | 61.7% | −2.2 [−3.9, −0.5] | ×0.978 | ×0.66 [0.53, 0.90] | −0.33 |
+| pcap-8 | 63.6% | −0.3 [−1.3, +0.8] | ×0.999 | ×0.90 [0.69, 1.19] | −0.08 |
+| pcap-16 | 63.4% | −0.5 [−1.9, +0.8] | ×1.005 | ×0.87 [0.65, 1.17] | −0.11 |
+
+(rng32 is omitted here: it shares the new reference's stream and so gets the prefix advantage instead.)
+
+Reading:
+- The calibration reads slightly low (×0.94; time per iteration grows a little in longer searches, and the
+  independent-reference curve is flatter, so interpolation is noisier). Treat equivalent compute as accurate to about
+  ±5% before sampling error.
+- The M9 adaptive rule survives the independent reference on the development set (×1.25, lower bound 1.02).
+- No search change passes the decision rule (development lower bound > 1). The narrower interior window 12 + 3√N is the
+  only one with a point estimate above 1; root widening is clearly worse; rollout candidate counts are neutral.
+- The curve is flatter against an independent reference (+1.8 points of agreement from 1× to 1.5×), so CIs are wide:
+  about ±30% on equivalent compute with 3,051 decisions.
+
+Next: second batch near 12 + 3√N (12 + 4√N, 16 + 3√N, 10 + 3√N) with an rng-only control on stream 33; M9 adaptive
+rule re-scored on held-out against `heldout-trace32`.

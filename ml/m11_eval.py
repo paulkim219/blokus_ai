@@ -9,7 +9,11 @@ Equivalent compute = (incumbent time needed to reach the candidate's agreement) 
 the incumbent at 1x. Above 1: the change beats extending v5.5e-pro's search. Seed-bootstrap CI (2,000 resamples).
 Points at M8's rate: 0.55 x log2(equivalent compute).
 
-Usage: python ml/m11_eval.py <trace.jsonl> <check.jsonl> [<check.jsonl> ...] [--json out.json]
+Shared-prefix bias: with the default reference, the incumbent's searches are prefixes of the reference search (same
+rng), so any change that alters the search path loses agreement for that reason alone. --ref takes the 8x leader from a
+trace on another rng stream (m9_trace with M9_PURPOSE), independent of both the incumbent and the candidate.
+
+Usage: python ml/m11_eval.py <trace.jsonl> <check.jsonl> [<check.jsonl> ...] [--ref trace32.jsonl] [--json out.json]
 """
 import argparse, json, math, os, sys
 
@@ -21,16 +25,23 @@ import m9_stageb as m  # noqa: E402
 BUDGETS = list(m.TARGETS[15:64]) + [3.0, 4.0]  # 0.5x .. 2x on the 1/32 grid, then 3x, 4x
 
 
-def prepare(trace, check):
-    C = {(d["seed"], d["lone"], d["ply"]): d for d in map(json.loads, open(check))}
-    T = [d for d in map(json.loads, open(trace)) if d["snaps"] and (d["seed"], d["lone"], d["ply"]) in C]
+def key(d):
+    return (d["seed"], d["lone"], d["ply"])
+
+
+def prepare(trace, check, ref_trace=None):
+    C = {key(d): d for d in map(json.loads, open(check))}
+    R = None
+    if ref_trace:  # independent reference: the 8x leader of a trace on another rng stream
+        R = {key(d): d["snaps"][m.REF][m.LEAD] for d in map(json.loads, open(ref_trace)) if d["snaps"]}
+    T = [d for d in map(json.loads, open(trace)) if d["snaps"] and key(d) in C and (R is None or key(d) in R)]
     S = np.array([d["snaps"] for d in T], float)
     N = np.array([d["scaled"] for d in T], float)
     own = np.array([d["own"] for d in T])
     seed = np.array([d["seed"] for d in T])
-    A = np.array([C[(d["seed"], d["lone"], d["ply"])]["a"] for d in T], float)  # move, iterations, ms
-    B = np.array([C[(d["seed"], d["lone"], d["ply"])]["b"] for d in T], float)
-    ref = S[:, m.REF, m.LEAD]
+    A = np.array([C[key(d)]["a"] for d in T], float)  # move, iterations, ms
+    B = np.array([C[key(d)]["b"] for d in T], float)
+    ref = S[:, m.REF, m.LEAD] if R is None else np.array([R[key(d)] for d in T], float)
     agree_s = np.stack([S[np.arange(len(T)), m.incumbent_stop(S, N, s), m.LEAD] == ref for s in BUDGETS])  # [budgets, n]
     iters_s = np.stack([S[np.arange(len(T)), m.incumbent_stop(S, N, s), m.IT] for s in BUDGETS])
     return dict(S=S, own=own, seed=seed, A=A, B=B, ref=ref, agree_s=agree_s, iters_s=iters_s, n=len(T))
@@ -62,10 +73,11 @@ def evaluate(P, idx):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("trace"); ap.add_argument("checks", nargs="+"); ap.add_argument("--json")
+    ap.add_argument("--ref", help="trace on another rng stream whose 8x leader is the reference (default: the trace's own)")
     a = ap.parse_args()
     out = {}
     for chk in a.checks:
-        P = prepare(a.trace, chk)
+        P = prepare(a.trace, chk, a.ref)
         allidx = np.arange(P["n"])
         r = evaluate(P, allidx)
         us = np.unique(P["seed"]); gi = [np.where(P["seed"] == u)[0] for u in us]

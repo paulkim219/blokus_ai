@@ -7,7 +7,7 @@
 //! then 3×, 4×, 6×, 8×). Iterations do not depend on the budget, so each snapshot equals a search stopped there.
 //! Every `identity-every`-th searched decision (0 = never) is also searched normally (early exit as configured) with the
 //! same rng; its move is written as `normal`, to compare with the 1× snapshot.
-//! Rng per decision: stream(seed, 31, ply + 100·lone).
+//! Rng per decision: stream(seed, 31, ply + 100·lone); env M9_PURPOSE replaces 31.
 //!
 //! One JSON line per Blokee decision: seed, lone, ply, own (pieces the seat had placed), legal, source, played (the
 //! archived move), normal, scaled (iterations at 1×), snaps: [[iterations, leader, leader visits, leader value,
@@ -45,6 +45,8 @@ fn main() {
         panic!("usage: m9_trace <threads> <config.json> <moves.jsonl> <seed-lo> <seed-hi> <identity-every> <out.jsonl>");
     }
     let threads: usize = argv[1].parse().unwrap();
+    // M11: M9_PURPOSE picks another rng stream (default 31), for a reference independent of the 31-stream searches.
+    let purpose: u32 = std::env::var("M9_PURPOSE").ok().map_or(31, |v| v.parse().unwrap());
     let params: BitboardParams = serde_json::from_str(&std::fs::read_to_string(&argv[2]).unwrap()).unwrap();
     let (lo, hi): (u64, u64) = (argv[4].parse().unwrap(), argv[5].parse().unwrap());
     let identity_every: usize = argv[6].parse().unwrap();
@@ -106,7 +108,7 @@ fn main() {
                             let legal = p.generate_moves(seat, &mut buf, usize::MAX);
                             assert!(buf[..legal].contains(&mv), "played move not legal: seed {} ply {ply}", g.seed);
                             let own = PIECE_COUNT as u32 - p.hand[seat].count_ones();
-                            let rng_seed = stream(g.seed as u32, 31, ply as u32 + 100 * lone as u32);
+                            let rng_seed = stream(g.seed as u32, purpose, ply as u32 + 100 * lone as u32);
                             let mut snaps: Vec<serde_json::Value> = Vec::with_capacity(targets.len());
                             let mut stats = MoveStats::default();
                             engine.set_recent(&history);
