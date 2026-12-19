@@ -26,6 +26,8 @@ fn main() {
     }
     let (program, book, level) = (argv[1].clone(), argv[2].clone(), argv[3].clone());
     let processes: usize = argv[4].parse().unwrap();
+    // Env M11_PENTOBI_SEED_OFFSET (default 0) shifts Pentobi's seed, for a second label of the same positions.
+    let seed_offset: u64 = std::env::var("M11_PENTOBI_SEED_OFFSET").ok().map_or(0, |v| v.parse().unwrap());
     let (lo, hi): (u64, u64) = (argv[7].parse().unwrap(), argv[8].parse().unwrap());
 
     let mut wanted: HashSet<Key> = HashSet::new();
@@ -78,7 +80,7 @@ fn main() {
                 let (seed, lone_name, engines, moves) = &games[gi];
                 let lone = SEAT_COLORS.iter().position(|c| c == lone_name).unwrap();
                 let mut args = vec!["--game".into(), "classic".into(), "--level".into(), level.clone(), "--threads".into(), "1".into(),
-                    "--seed".into(), (seed + 100 * lone as u64).to_string(), "--quiet".into(), "--noresign".into()];
+                    "--seed".into(), (seed + 100 * lone as u64 + seed_offset).to_string(), "--quiet".into(), "--noresign".into()];
                 if book == "-" { args.push("--nobook".into()) } else { args.push("--book".into()); args.push(book.clone()) }
                 let mut gtp = Gtp::spawn(&program, &args).unwrap();
                 let (map, _) = Mapping::discover(&mut gtp).unwrap();
