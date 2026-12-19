@@ -32,8 +32,14 @@ def key(d):
 def prepare(trace, check, ref_trace=None):
     C = {key(d): d for d in map(json.loads, open(check))}
     R = None
-    if ref_trace:  # independent reference: the 8x leader of a trace on another rng stream
-        R = {key(d): d["snaps"][m.REF][m.LEAD] for d in map(json.loads, open(ref_trace)) if d["snaps"]}
+    if ref_trace:  # independent reference: Pentobi labels (m11_pentobi), or the 8x leader of a trace on another stream
+        R = {}
+        for d in map(json.loads, open(ref_trace)):
+            if "pentobi" in d:
+                if d["pentobi"] >= 0:
+                    R[key(d)] = d["pentobi"]
+            elif d["snaps"]:
+                R[key(d)] = d["snaps"][m.REF][m.LEAD]
     T = [d for d in map(json.loads, open(trace)) if d["snaps"] and key(d) in C and (R is None or key(d) in R)]
     S = np.array([d["snaps"] for d in T], float)
     N = np.array([d["scaled"] for d in T], float)
@@ -73,7 +79,8 @@ def evaluate(P, idx):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("trace"); ap.add_argument("checks", nargs="+"); ap.add_argument("--json")
-    ap.add_argument("--ref", help="trace on another rng stream whose 8x leader is the reference (default: the trace's own)")
+    ap.add_argument("--ref", help="Pentobi labels, or a trace on another rng stream whose 8x leader is the reference "
+                                  "(default: the trace's own)")
     a = ap.parse_args()
     out = {}
     for chk in a.checks:
