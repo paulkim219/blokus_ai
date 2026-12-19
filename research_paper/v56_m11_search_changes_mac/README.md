@@ -53,5 +53,33 @@ Reading:
 - The curve is flatter against an independent reference (+1.8 points of agreement from 1× to 1.5×), so CIs are wide:
   about ±30% on equivalent compute with 3,051 decisions.
 
-Next: second batch near 12 + 3√N (12 + 4√N, 16 + 3√N, 10 + 3√N) with an rng-only control on stream 33; M9 adaptive
-rule re-scored on held-out against `heldout-trace32`.
+## Second batch and controls (development, independent reference; `dev-eval-ref32-b2.json`)
+
+| Run | Agreement (63.9%) | Difference | Time | Equivalent compute |
+|---|---:|---:|---:|---:|
+| rng33 (unchanged `v5.5e-pro`, rng stream 33) | 63.5% | −0.4 [−1.8, +1.0] | ×1.003 | ×0.88 [0.66, 1.21] |
+| icap-12-3 (from batch 1) | 64.7% | +0.8 [−0.5, +2.3] | ×0.993 | ×1.23 [0.89, 1.55] |
+| icap-16-3 | 64.2% | +0.3 [−1.0, +1.8] | ×0.999 | ×1.05 [0.80, 1.42] |
+| icap-10-3 | 64.1% | +0.2 [−1.2, +1.8] | ×0.994 | ×1.05 [0.78, 1.43] |
+| icap-12-4 | 63.3% | −0.6 [−1.8, +0.7] | ×1.001 | ×0.87 [0.65, 1.13] |
+
+The rng-only control scores ×0.88: an identical engine on another stream lands anywhere in about ×0.7–1.2 on this
+set. Interior windows between 10 + 3√N and 16 + 4√N are indistinguishable from the control (none of them changes time
+measurably either, so the 90-edge scan is not where window size pays). Wider (24 + 6√N) and much narrower (8 + 2√N) look
+slightly worse but are also within noise; root widening is the only clear loss.
+
+## M9 adaptive rule on held-out, independent reference (`heldout-eval-ref32.json`)
+
+| Run | Agreement (1× 62.2%) | Difference | Time | Equivalent compute | ≈ points |
+|---|---:|---:|---:|---:|---:|
+| engine rule `time.adaptiveStop` z 65 (`tmp/mac-m9b/heldout-z65`) | 64.0% | +1.8 [+0.8, +2.8] | ×1.006 | **×1.34 [1.16, 1.58]** | +0.23 |
+| frozen stage-B threshold 67.66 (`heldout-check`) | 64.2% | +2.0 [+1.1, +3.0] | ×1.031 | ×1.40 [1.20, 1.58] | +0.26 |
+
+## Conclusion so far
+
+- The M9 adaptive stop rule is the one robust gain: it passes on both sets against a reference its searches do not
+  share (development ×1.25 [1.02, 1.44], held-out ×1.34 [1.16, 1.58]), ≈ +0.2 points by M8's rate.
+- No config-level search change passes: interior window size and rollout candidate counts are flat around the
+  current values; root widening loses. Nothing goes to held-out.
+- Sensitivity: one run of 3,051 decisions resolves about ±30% of equivalent compute. Smaller effects (±10%) would need
+  about ten times the decisions (the M7c archive has 800 seeds; each new set needs two traces, ~95 min each).
