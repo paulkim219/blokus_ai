@@ -83,3 +83,40 @@ slightly worse but are also within noise; root widening is the only clear loss.
   current values; root widening loses. Nothing goes to held-out.
 - Sensitivity: one run of 3,051 decisions resolves about ±30% of equivalent compute. Smaller effects (±10%) would need
   about ten times the decisions (the M7c archive has 800 seeds; each new set needs two traces, ~95 min each).
+
+## Pentobi level 9 reference (M11b, preregistered: [v56_m11_pentobi_reference_preregistered.md](../v56_m11_pentobi_reference_preregistered.md))
+
+Night of 2026-12-18/19 (`engine-rs/scripts/mac-m11b-night.sh`, log `night.log`): Pentobi 31.0 level 9 (`reg_genmove`,
+one thread, book) labelled 12,881 searched decisions: sets A (3,051), B (3,028), C (3,042), D (3,026), and E (734, the
+first games of seeds 108,600,200–249 by the 10:00 deadline). All labels mapped to legal moves. Each set has paired
+timed runs of unchanged `v5.5e-pro` vs the adaptive rule (z 65) and vs `icap-12-3`. `pentobi-eval-pooled.json`.
+
+**Primary (pooled, 12,881 decisions): FAIL by the preregistered rule.** Equivalent compute is undefined (the
+candidate's agreement lies outside the incumbent's curve in most bootstrap samples), so the fallback applies:
+
+| Run | Agreement with Pentobi L9 (incumbent 1× 37.3%) | Difference | Time |
+|---|---:|---:|---:|
+| adaptive rule (z 65) | 37.5% | +0.2 [−0.3, +0.5] | ×1.009 |
+| icap-12-3 | 37.1% | −0.2 [−0.7, +0.3] | ×0.991 |
+
+**But the reference cannot see search at all.** `v5.5e-pro`'s own agreement with Pentobi barely moves across an
+eightfold budget range (pooled, seed bootstrap):
+
+| Budget | 0.5× | 1× | 1.5× | 2× | 3× | 4× |
+|---|---:|---:|---:|---:|---:|---:|
+| Agreement | 37.05% | 37.34% | 37.26% | 37.29% | 37.34% | 37.42% |
+| vs 1× | −0.29 [−0.74, +0.14] | — | −0.08 | −0.05 | +0.00 | +0.08 [−0.40, +0.58] |
+
+M8 measured about +0.6 points per doubling of search in games, so a 4× budget is worth more than a point, yet it moves
+Pentobi agreement by +0.1 pp. The method check fails accordingly (`calib-1.5x` on set A: ×0.63 [0.36, 0.88]). By
+phase, more search moves `v5.5e-pro` *away* from Pentobi at own moves 0–5 (1× 27.0% → 4× 25.5%) and 15–21 (54.9% →
+53.9%) and toward it at 9–14 (30.7% → 32.3%, 42.0% → 43.0%): extra search refines `v5.5e-pro`'s own judgement, which
+in the opening and endgame differs systematically from Pentobi's.
+
+Per set, the adaptive rule's agreement difference is −0.2 (A), +0.6 (B), −0.4 (C), +0.4 (D), +0.6 (E), all CIs
+spanning 0.
+
+**Reading:** the preregistered verdict is FAIL (not confirmed), but the test had no sensitivity: agreement with
+Pentobi level 9 does not respond to any change in `v5.5e-pro`'s search budget, including the ones known to gain
+strength in games. It neither confirms nor refutes the rule. Offline, the evidence for the rule remains the two
+independent-stream `v5.5e-pro` references (×1.25 development, ×1.34 held-out); only a game test can settle it.

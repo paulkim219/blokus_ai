@@ -41,3 +41,8 @@ budget curve (0.5×–4×, from the M9 trace, stream 31), agreement = the move e
 `calib-1.5x` on set A as the method check (expect ≈ 1); the first-batch candidates on set A.
 
 Results: `research_paper/v56_m11_search_changes_mac/` (section "Pentobi level 9 reference").
+
+**Result (2026-12-19, 10:00 run end): FAIL by the rule, uninformative in substance.** 12,881 decisions labelled.
+Equivalent compute undefined; agreement difference +0.2 pp [−0.3, +0.5]. `v5.5e-pro`'s own agreement with Pentobi
+level 9 moves only +0.4 pp from 0.5× to 4× budget, and the method check fails (`calib-1.5x` ×0.63), so this reference
+cannot detect search-efficiency changes. [Results](v56_m11_search_changes_mac/README.md#pentobi-level-9-reference-m11b-preregistered-v56_m11_pentobi_reference_preregisteredmd)
