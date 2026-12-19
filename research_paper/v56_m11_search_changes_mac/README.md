@@ -120,3 +120,24 @@ spanning 0.
 Pentobi level 9 does not respond to any change in `v5.5e-pro`'s search budget, including the ones known to gain
 strength in games. It neither confirms nor refutes the rule. Offline, the evidence for the rule remains the two
 independent-stream `v5.5e-pro` references (×1.25 development, ×1.34 held-out); only a game test can settle it.
+
+### How low is 37%? Pentobi against itself (2026-12-19)
+
+Pentobi level 9 re-labelled set A's first 25 seeds (1,534 decisions) with a different random seed
+(`M11_PENTOBI_SEED_OFFSET=7777777`, `pentobi-L9-A-seed2.jsonl`, not committed). Same positions, `v5.5e-pro` at 1× for
+comparison:
+
+| Own move | n | L9 vs L9: same move | same piece | `v5.5e-pro` vs L9: same move | same piece |
+|---|---:|---:|---:|---:|---:|
+| 3–5 | 300 | 48.7% | 59.3% | 27.0% | 36.3% |
+| 6–8 | 300 | 52.7% | 60.0% | 29.7% | 40.7% |
+| 9–11 | 300 | 52.0% | 58.3% | 30.7% | 40.7% |
+| 12–14 | 299 | 65.6% | 73.2% | 42.8% | 52.2% |
+| 15–17 | 246 | 67.5% | 78.5% | 53.3% | 64.2% |
+| 18–20 | 89 | 86.5% | 95.5% | 73.0% | 86.5% |
+| all | 1,534 | **58.6%** | 67.1% | **38.2%** | 48.5% |
+
+Pentobi level 9 repeats its own choice only 59% of the time (49–53% before own move 12), so about 41% of its labels
+are effectively one of several moves it rates almost equally. `v5.5e-pro` matches it at about two thirds of that
+ceiling. Over all 12,881 labelled decisions (median 133 legal moves), `v5.5e-pro` and Pentobi pick a piece of the
+same size 78% of the time and overlapping cells 59% of the time.
