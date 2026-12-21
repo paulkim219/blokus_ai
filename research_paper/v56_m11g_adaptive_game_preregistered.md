@@ -41,3 +41,6 @@ was tuned and held out on came from those games); ms/move per arm.
 rule stays parked for stacking with later gains, not dropped, unless the estimate is clearly negative.
 
 Chain: `engine-rs/scripts/mac-m11g-chain.sh` (resumable), output `tmp/mac-m11g/`. About 41 hours.
+
+**Result (2026-12-21, after all 3,200 seeds): FAIL.** Adaptive − control +0.05 [−0.19, +0.30], first place −0.2 pp
+[−1.0, +0.6], at equal time (860 vs 862 ms/move). The offline +0.2 is not borne out. [Results](v56_m11g_adaptive_game_mac/README.md)

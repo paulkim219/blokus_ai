@@ -1,0 +1,68 @@
+{
+ "complete": true,
+ "rows": [
+  {
+   "comparison": "PRIMARY adaptive - control (all seeds)",
+   "seeds": 3200,
+   "diff": 0.0488541666666667,
+   "diffCI": [
+    -0.19301953125000004,
+    0.29722591145833316
+   ],
+   "firstDiff": -0.0017643229166666669,
+   "firstDiffCI": [
+    -0.009766276041666667,
+    0.006114095052083329
+   ]
+  },
+  {
+   "comparison": "reused control seeds 000-799",
+   "seeds": 800,
+   "diff": 0.03625000000000003,
+   "diffCI": [
+    -0.42334375,
+    0.5001119791666666
+   ],
+   "firstDiff": -0.001640625,
+   "firstDiffCI": [
+    -0.016380859375,
+    0.013932291666666666
+   ]
+  },
+  {
+   "comparison": "new seeds 800-3,199 (both arms this run)",
+   "seeds": 2400,
+   "diff": 0.05305555555555555,
+   "diffCI": [
+    -0.21828211805555553,
+    0.331223958333333
+   ],
+   "firstDiff": -0.0018055555555555555,
+   "firstDiffCI": [
+    -0.011017144097222221,
+    0.0071013454861111065
+   ]
+  },
+  {
+   "comparison": "excluding M9 tuning/held-out seeds 000-099",
+   "seeds": 3100,
+   "diff": 0.04126344086021507,
+   "diffCI": [
+    -0.19204704301075268,
+    0.2815423387096773
+   ],
+   "firstDiff": -0.0022782258064516126,
+   "firstDiffCI": [
+    -0.010027049731182796,
+    0.00569926075268817
+   ]
+  }
+ ],
+ "verdict": "FAIL",
+ "msPerMove": {
+  "control (M7c, seeds 000-799)": 862.2544662261542,
+  "adaptive (seeds 000-799)": 860.3482903169169,
+  "control (new blocks)": 859.2722875788303,
+  "adaptive (new blocks)": 859.2456156382272
+ }
+}
