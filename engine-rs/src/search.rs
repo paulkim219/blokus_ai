@@ -1036,8 +1036,8 @@ impl V12Search {
     /// node's prior and the node's per-edge arrays (moves, priors, children, child visits, AMAF) are
     /// permuted together into the stable order of the blended prior, so every edge keeps its
     /// statistics and only the order (hence the interior cap's window) and the priors change.
-    /// Needs the eager layout (`interiorCap.lazy` is refused with it) and no widening at interior
-    /// nodes (`interiorNoWidening`), so every edge stays opened.
+    /// Works on eager arrays: a lazy node (`interiorCap.lazy`) is made eager here first. Needs no widening at
+    /// interior nodes (`interiorNoWidening`), so every edge stays opened.
     fn apply_interior_net(&mut self, id: u32, position: &Position) {
         let (mover, moves) = {
             let n = &self.nodes[id as usize];
@@ -1076,6 +1076,13 @@ impl V12Search {
         softmax_priors(&scores, self.interior_net_temperature, &mut net);
         let blend = self.interior_net_blend;
         let node = &mut self.nodes[id as usize];
+        // v5.6 compact layout: give every edge its slot and its pending AMAF credit in the old order, then drop the
+        // lazy tail, so the permutation below and all later updates run as in the eager layout.
+        if node.lazy.is_some() {
+            let all = node.moves.len();
+            self.lazy_moved += node.ensure_dense(all) as u64;
+            node.lazy = None;
+        }
         node.net_done = true;
         let blended: Vec<f64> = node.priors.iter().zip(&net).map(|(&hand, &learned)| (1.0 - blend) * hand + blend * learned).collect();
         let mut order: Vec<usize> = (0..blended.len()).collect();

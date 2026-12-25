@@ -368,6 +368,24 @@ pub struct BridgeRecord {
     pub move_ms: [Vec<f64>; SEAT_COUNT],
     /// Legal-move sets compared (one per decision when `check_legal`).
     pub legal_checks: usize,
+    /// Decisions a proxy process made for a Blokee seat (`play_bridge_game_proxy`).
+    pub proxied: Vec<Proxied>,
+}
+
+/// v5.6 borrowed-judge test: process `process` chooses every Blokee seat's own turns `lo..=hi` (1-based).
+#[derive(Clone, Copy, Debug)]
+pub struct Proxy {
+    pub process: usize,
+    pub lo: usize,
+    pub hi: usize,
+}
+
+/// One proxied decision: Blokee's own ranking (its first five moves with visits) and the move played instead.
+pub struct Proxied {
+    pub ply: usize,
+    pub ours: Vec<(i32, i32)>,
+    pub played: i32,
+    pub ms: f64,
 }
 
 /// One seeded game. `Player::Blokee` seats search with the pool engine and choose as the match
@@ -397,6 +415,24 @@ pub fn play_bridge_game_multi(
     map: &Mapping,
     check_legal: bool,
 ) -> Result<BridgeRecord, String> {
+    play_bridge_game_proxy(pool, players, options, gtps, seat_process, map, check_legal, None)
+}
+
+/// As `play_bridge_game_multi`; with `proxy`, that process (which must play no seat) picks the Blokee seats' moves on
+/// the given own turns by `reg_genmove`. Blokee still runs its search there: the random streams stay those of the
+/// game without a proxy (so games part only at a different move), and its own choice is recorded.
+#[allow(clippy::too_many_arguments)]
+pub fn play_bridge_game_proxy(
+    pool: &mut [Engine],
+    players: [Player; SEAT_COUNT],
+    options: &GameOptions,
+    gtps: &mut [Gtp],
+    seat_process: [usize; SEAT_COUNT],
+    map: &Mapping,
+    check_legal: bool,
+    proxy: Option<Proxy>,
+) -> Result<BridgeRecord, String> {
+    let mut proxied = Vec::new();
     let budget = options.iteration_budget.ok_or("the bridge plays iteration-budgeted searches only")?;
     let mut rng = Rng::new(options.seed);
     let mut opening_rng = Rng::new(options.seed ^ 0x9e37_79b9);
@@ -432,8 +468,19 @@ pub fn play_bridge_game_multi(
                     engine.set_recent(&crate::game::recent_placements(&moves));
                     let ranked: Vec<Ranked> = engine.search(&mut position, seat, budget, &mut rng, &mut stats);
                     move_ms[seat].push(started.elapsed().as_secs_f64() * 1000.0);
-                    let mv = choose_ranked(&ranked, plies, options, &mut opening_rng)
+                    let mut mv = choose_ranked(&ranked, plies, options, &mut opening_rng)
                         .ok_or_else(|| format!("Blokee returned no move at {at} although it has one"))?;
+                    if let Some(p) = proxy.filter(|p| (p.lo..=p.hi).contains(&(plies / SEAT_COUNT + 1))) {
+                        let started = Instant::now();
+                        let reply = gtps[p.process].command(&format!("reg_genmove {colour}")).map_err(|e| format!("proxy failed at {at}: {e}"))?;
+                        let ms = started.elapsed().as_secs_f64() * 1000.0;
+                        let theirs = map.from_gtp(reply.trim()).map_err(|e| format!("proxy at {at}: {e}"))?;
+                        if !state.board.is_legal(seat, theirs) {
+                            return Err(format!("proxy chose {reply} at {at}, which Blokee holds illegal"));
+                        }
+                        proxied.push(Proxied { ply: plies, ours: ranked.iter().take(5).map(|r| (r.mv, r.visits)).collect(), played: theirs, ms });
+                        mv = theirs;
+                    }
                     let text = map.to_gtp(mv);
                     for gtp in gtps.iter_mut() {
                         gtp.command(&format!("play {colour} {text}")).map_err(|e| format!("GTP rejected Blokee's move {text} at {at}: {e}"))?;
@@ -492,7 +539,7 @@ pub fn play_bridge_game_multi(
             return Err(format!("process {p} final points {other:?} differ from process 0's {points:?}"));
         }
     }
-    Ok(BridgeRecord { scores, gtp_points: points, moves, plies, move_ms, legal_checks })
+    Ok(BridgeRecord { scores, gtp_points: points, moves, plies, move_ms, legal_checks, proxied })
 }
 
 pub struct ReplayReport {

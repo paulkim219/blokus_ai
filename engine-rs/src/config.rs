@@ -180,6 +180,10 @@ pub struct SearchParams {
     pub opening_rank_offset_max_own_move: Option<f64>,
     #[serde(default)]
     pub opening_rank_offset_min_own_move: Option<f64>,
+    /// v5.6 fixed opening: `[own move][seat in turn order: blue, green, purple, yellow]` = the 1-based rank to play
+    /// from the opening shortcut's list (at most 3). Own moves past the table, and tiers without it, play rank 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub opening_rank_table: Option<Vec<[u32; 4]>>,
     #[serde(default)]
     pub opening_heuristic_max_own_move: Option<f64>,
     #[serde(default)]
@@ -666,6 +670,10 @@ impl BitboardParams {
         reject(s.pooled_net_path.is_some() && s.net_prior, "pooled policy network (pooledNetPath)");
         reject(s.opening_select_max_own_move.unwrap_or(0.0) > 0.0, "openingSelectMaxOwnMove (pooled-net selection)");
         reject(s.book_path.is_some(), "opening book (bookPath)");
+        if let Some(table) = &s.opening_rank_table {
+            reject(table.iter().flatten().any(|r| !(1..=3).contains(r)), "openingRankTable ranks must be 1, 2 or 3");
+            reject(table.len() as f64 > s.opening_heuristic_max_own_move.unwrap_or(0.0), "openingRankTable needs openingHeuristicMaxOwnMove to cover its moves");
+        }
         reject(s.tree_reuse, "treeReuse");
         reject(s.root_ensemble_trees.floor() > 1.0, "rootEnsembleTrees > 1");
         reject(s.root_audit != "none" && s.root_audit_rollouts >= 2.0, "rootAudit");
@@ -718,7 +726,7 @@ impl BitboardParams {
             reject(!n.interior_visits.is_finite(), "native.net.interiorVisits must be finite");
             reject(!(n.interior_temperature > 0.0 && n.interior_temperature.is_finite()), "native.net.interiorTemperature must be > 0");
             reject(!c.is_some_and(|c| c.interior_full && c.interior_no_widening), "native.net.interiorVisits needs native.candidates interiorFull and interiorNoWidening");
-            reject(c.and_then(|c| c.interior_cap.as_ref()).is_some_and(|cap| cap.lazy || cap.adaptive.is_some()), "native.net.interiorVisits with interiorCap.lazy or adaptive");
+            reject(c.and_then(|c| c.interior_cap.as_ref()).is_some_and(|cap| cap.adaptive.is_some()), "native.net.interiorVisits with interiorCap.adaptive");
         }
         let net_v3_prior_only = native.and_then(|n| n.net.as_ref()).is_some_and(|n| n.v3() && n.value_visits == 0.0);
         if let Some(c) = native.and_then(|n| n.candidates.as_ref()).and_then(|c| c.interior_cap.as_ref()) {

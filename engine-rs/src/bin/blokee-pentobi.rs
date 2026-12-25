@@ -41,7 +41,7 @@
 use blokee::config::BitboardParams;
 use blokee::engine::Engine;
 use blokee::game::{GameOptions, Policy, play_game};
-use blokee::gtp::{play_bridge_game_multi, Gtp, Mapping, Player, play_bridge_game, ranks, replay_into_gtp};
+use blokee::gtp::{play_bridge_game_proxy, Gtp, Proxy, Mapping, Player, play_bridge_game, ranks, replay_into_gtp};
 use blokee::position::SEAT_COLORS;
 use blokee::rollout_policy::RolloutPolicy;
 use serde_json::json;
@@ -218,6 +218,12 @@ fn main() {
         "game" => true,
         other => panic!("--per-seat-seed must be seat or game, not {other}"),
     };
+    // v5.6 borrowed-judge test: `--proxy-level L [--proxy-turns 4-8]` lets an extra Pentobi process at level L (seeded
+    // as the Blokee seat's own per-seat process would be) choose the lone Blokee seat's moves on those own turns.
+    let proxy_level: Option<u32> = argv.iter().position(|a| a == "--proxy-level").and_then(|i| argv.get(i + 1)).map(|v| v.parse().unwrap());
+    let proxy_turns: Vec<usize> = arg(&argv, "proxy-turns", "4-8").split('-').map(|v| v.parse().unwrap()).collect();
+    assert!(proxy_turns.len() == 2 && proxy_turns[0] <= proxy_turns[1], "--proxy-turns must be <lo>-<hi>");
+    let spec_proxy = proxy_level.map(|level| Arc::new(PentobiSpec { program: spec.program.clone(), level, book: spec.book.clone() }));
     let pentobi_log: Option<String> = argv.iter().position(|a| a == "--pentobi-log").and_then(|i| argv.get(i + 1)).cloned();
     if let Some(dir) = &pentobi_log {
         std::fs::create_dir_all(dir).unwrap();
@@ -228,6 +234,7 @@ fn main() {
             "per-seat" => true,
             other => panic!("--gtp-processes must be shared or per-seat, not {other}"),
         };
+    assert!(proxy_level.is_none() || (mode == "one-blokee" && per_seat), "--proxy-level needs --mode one-blokee --gtp-processes per-seat");
     // Round 6: `--rotations K` plays only the first K seat rotations of each seed (timing runs of slow levels).
     let rotations: usize = arg(&argv, "rotations", "4").parse().unwrap();
     let slots = if two_two { PAIRS.len() } else { rotations.clamp(1, 4) };
@@ -300,6 +307,8 @@ fn main() {
             let moves_log = moves_log.clone();
             let pentobi_log = pentobi_log.clone();
             let spec_lone = Arc::clone(&spec_lone);
+            let spec_proxy = spec_proxy.clone();
+            let proxy_turns = proxy_turns.clone();
             std::thread::spawn(move || {
                 let mut pool = vec![Engine::new(blokee.0, blokee.1).unwrap_or_else(|e| panic!("blokee: {e}"))];
                 loop {
@@ -360,7 +369,14 @@ fn main() {
                                 None => spec.spawn(process_seed[p]),
                             }})
                             .collect::<Result<Vec<_>, _>>()
-                            .and_then(|mut gtps| play_bridge_game_multi(&mut pool, players, &options(seed), &mut gtps, seat_process, &mapping, check_legal))
+                            .and_then(|mut gtps| {
+                                let mut proxy = None;
+                                if let Some(sp) = &spec_proxy {
+                                    gtps.push(sp.spawn(per_seat_seed(seed, challenger_seat))?);
+                                    proxy = Some(Proxy { process: gtps.len() - 1, lo: proxy_turns[0], hi: proxy_turns[1] });
+                                }
+                                play_bridge_game_proxy(&mut pool, players, &options(seed), &mut gtps, seat_process, &mapping, check_legal, proxy)
+                            })
                     } else {
                         spec.spawn(seed).and_then(|mut gtp| play_bridge_game(&mut pool, players, &options(seed), &mut gtp, &mapping, check_legal))
                     };
@@ -432,11 +448,15 @@ fn main() {
                     writeln!(timing.lock().unwrap(), "{timing_line}").unwrap();
                     if let Some(moves_log) = &moves_log {
                         let engines: Vec<&str> = players.iter().map(|p| if matches!(p, Player::Blokee(_)) { "blokee" } else { "pentobi" }).collect();
-                        let moves_line = json!({
+                        let mut moves_line = json!({
                             "seed": seed, "seat": color, "label": label,
                             "seatOrder": SEAT_COLORS, "engines": engines,
                             "scores": scores, "moves": record.moves,
                         });
+                        if spec_proxy.is_some() {
+                            let list: Vec<_> = record.proxied.iter().map(|p| json!({"ply": p.ply, "ours": p.ours, "played": p.played, "ms": p.ms.round()})).collect();
+                            moves_line.as_object_mut().unwrap().insert("proxied".into(), json!(list));
+                        }
                         writeln!(moves_log.lock().unwrap(), "{moves_line}").unwrap();
                     }
                     let mut t = tally.lock().unwrap();

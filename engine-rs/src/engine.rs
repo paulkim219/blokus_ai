@@ -163,8 +163,18 @@ impl Engine {
 
         let heuristic_max = s.opening_heuristic_max_own_move.unwrap_or(0.0);
         if heuristic_max > 0.0 && (own_moves as f64) < heuristic_max {
-            let selected = self.heuristic_opening_moves(position, seat, phase, 3);
+            let mut selected = self.heuristic_opening_moves(position, seat, phase, 3);
             if !selected.is_empty() {
+                // v5.6 fixed opening: the table's rank moves to the front, the others keep their order.
+                if let Some(row) = s.opening_rank_table.as_ref().and_then(|t| t.get(own_moves as usize)) {
+                    let rank = row[seat] as usize;
+                    if rank <= selected.len() {
+                        let picked = selected.remove(rank - 1);
+                        selected.insert(0, picked);
+                    } else {
+                        eprintln!("openingRankTable FALLBACK: seat {seat}, own move {}, rank {rank} of {} moves", own_moves + 1, selected.len());
+                    }
+                }
                 stats.source = Source::Heuristic;
                 let n = selected.len() as i32;
                 return selected
