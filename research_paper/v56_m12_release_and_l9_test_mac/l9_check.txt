@@ -1,0 +1,10 @@
+example record {'seed': 121020000, 'seat': 'blue', 'label': 'm12-v56L9-L7-live', 'seatOrder': 'list', 'engines': 'list', 'scores': 'dict', 'moves': 'list', 'proxied': 'list'}
+example proxied {"ply": 12, "ours": [[19642, 26906], [12878, 3616], [19659, 1364], [14134, 688], [20254, 302]], "played": 19642, "ms": 44322.0}
+points diff 3.83 se 0.96, median seed 2.50, seeds better 52 worse 28
+own score diff 3.16  others mean -0.67
+first half 3.60 second half 4.05
+level 9 decisions per game {5: 320}
+identical games 1 | first difference is exactly level 9's first changed move: 319 of 319
+rank of level 9 move in Pro list by turn {4: {1: 25, 2: 11, 3: 8, 4: 8, 5: 6, 9: 42}, 5: {1: 28, 2: 14, 3: 10, 4: 6, 5: 7, 9: 34}, 6: {1: 31, 2: 15, 3: 7, 4: 5, 5: 4, 9: 38}, 7: {1: 28, 2: 16, 3: 8, 4: 7, 5: 4, 9: 38}, 8: {1: 37, 2: 12, 3: 5, 4: 7, 5: 3, 9: 36}}
+EXPLORATORY gain by rank of the first changed move: second 4.39 [-0.85, 9.73] n=49 | third-fifth 3.52 [0.19, 7.06] n=95 | outside five 3.86 [1.50, 6.16] n=175
+changed per game 3.51, outside five per game 1.88 | EXPLORATORY regression (const, per in-five change, per outside change) [ 4.81  0.18 -0.68]

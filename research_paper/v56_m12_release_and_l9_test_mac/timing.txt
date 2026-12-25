@@ -1,0 +1,2 @@
+{'eager': [1311, 1321, 1251], 'compact': [1380, 1373, 1227]} ms a move; compact over ordinary 1.025
+TIME RULE: PASS

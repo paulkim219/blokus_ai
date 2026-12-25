@@ -1,0 +1,7 @@
+L7: v56 +3.09 [+1.76, +4.48] (error 0.70, 80 seeds) first 26.7%
+    v56L9 +6.92 [+5.47, +8.40] (error 0.74, 80 seeds) first 31.4%
+    v56L9 minus v56: points +3.83 [+1.98, +5.67] (error 0.96, 80 seeds)
+    first places, pp: +4.74 [-1.67, +11.15] (error 3.30, 80 seeds)
+    by colour: {'blue': 1.53, 'green': 3.44, 'purple': 3.7, 'yellow': 6.65}
+    level 9 took 1600 decisions: Pro's first choice 30%, second 14%, third to fifth 19%, outside the five 38%; 43 s a move
+LEVEL 9 RULE: GO (+3.83; go at +1.0, stop at 0)

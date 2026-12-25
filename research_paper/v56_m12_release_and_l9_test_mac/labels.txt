@@ -1,0 +1,12 @@
+set 1 (has L9 labels) 
+    L7 per disagreement +0.65 [+0.25, +1.06] (2921 pairs, 212 seeds) 
+    L7 where it decides +2.02 [+0.78, +3.18] (942 pairs, 208 seeds)
+    L9 per disagreement +0.95 [+0.56, +1.36] (2921 pairs, 212 seeds) 
+    L9 where it decides +3.08 [+1.82, +4.38] (904 pairs, 205 seeds) 
+    L7 and L9 name the same move: 38%
+set 2 (M11g 800-1,999) 
+    L7 per disagreement +0.20 [-0.06, +0.45] (4001 pairs, 1199 seeds) 
+    L7 where it decides +0.61 [-0.18, +1.38] (1306 pairs, 862 seeds)
+both 
+    L7 per disagreement +0.39 [+0.17, +0.61] (6922 pairs, 1411 seeds) 
+    L7 where it decides +1.20 [+0.53, +1.89] (2248 pairs, 1070 seeds)

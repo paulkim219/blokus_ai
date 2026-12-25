@@ -1,0 +1,6 @@
+140 140 games
+separate check: diff 2.76 se 1.22 median 4.58 better 22 worse 13
+tmp/m12 seeds 27 ms/game v55e 15390 v56 15784 diff 2.60
+tmp/m12-pc seeds 8 ms/game v55e 22539 v56 23464 diff 3.29
+v55e distinct openings per colour [1, 1, 1, 1]
+v56 distinct openings per colour [1, 1, 1, 1]
