@@ -56,6 +56,8 @@ pub struct Engine {
     /// Iterations of the last decision if it was a tree search (its tree is still in `search`);
     /// None after an opening, packer or empty decision. Read only by diagnostics.
     last_tree: Option<u32>,
+    /// v5.7 opening search: the first own placements to play in the next games, over `search.openingLines`.
+    opening_line: Option<Vec<i32>>,
 }
 
 impl Engine {
@@ -76,8 +78,14 @@ impl Engine {
             orderer: MoveOrderer::new(),
             recent: Vec::new(),
             last_tree: None,
+            opening_line: None,
             params,
         })
+    }
+
+    /// v5.7 opening search: play these placements on the first own moves (any seat) until changed.
+    pub fn set_opening_line(&mut self, line: Option<Vec<i32>>) {
+        self.opening_line = line;
     }
 
     fn own_moves_played(position: &Position, seat: usize) -> i32 {
@@ -161,6 +169,15 @@ impl Engine {
             }
         }
 
+        // v5.7 fixed opening: exact placements for the first own moves.
+        if let Some(&mv) = self.opening_line.as_ref().or(s.opening_lines.as_ref().map(|l| &l[seat])).and_then(|l| l.get(own_moves as usize)) {
+            if position.is_legal(seat, mv) {
+                stats.source = Source::Heuristic;
+                return vec![Ranked { mv, visits: 1, value: 0.0 }];
+            }
+            eprintln!("openingLines FALLBACK: seat {seat}, own move {}, placement {mv} is not legal", own_moves + 1);
+        }
+
         let heuristic_max = s.opening_heuristic_max_own_move.unwrap_or(0.0);
         if heuristic_max > 0.0 && (own_moves as f64) < heuristic_max {
             let mut selected = self.heuristic_opening_moves(position, seat, phase, 3);
@@ -214,6 +231,16 @@ impl Engine {
             return ranked.into_iter().enumerate().map(|(i, (mv, logit))| Ranked { mv, visits: n - i as i32, value: logit as f64 }).collect();
         }
 
+        // v6: the network leads the seat's early turns ("glance", "look"), or advises after the search ("advise").
+        let early = params.native.as_ref().and_then(|n| n.net.as_ref()).and_then(|n| n.early.as_ref()).filter(|e| (e.from..=e.to).contains(&(own_moves as u32 + 1)));
+        if let Some(e) = early.filter(|e| e.mode != "advise") {
+            let (ranked, calls) = self.search.early_move(position, seat, e, None);
+            stats.source = Source::Network;
+            stats.net_evaluations += calls;
+            let n = ranked.len() as i32;
+            return ranked.into_iter().enumerate().map(|(i, (mv, score))| Ranked { mv, visits: n - i as i32, value: score }).collect();
+        }
+
         let candidates = self.search.prepare(position, seat);
         if candidates == 0 {
             return Vec::new();
@@ -260,6 +287,15 @@ impl Engine {
         stats.searched = true;
         stats.source = Source::Search;
         let mut ranked = outcome.ranked;
+        if let Some(e) = early {
+            let list: Vec<(i32, f64)> = ranked.iter().map(|r| (r.mv, r.visits as f64)).collect();
+            let (looked, calls) = self.search.early_move(position, seat, e, Some(&list));
+            stats.net_evaluations += calls;
+            if let Some(at) = looked.first().and_then(|(mv, _)| ranked.iter().position(|r| r.mv == *mv)) {
+                let chosen = ranked.remove(at);
+                ranked.insert(0, chosen);
+            }
+        }
 
         let offset = s.opening_rank_offset.unwrap_or(0.0) as usize;
         let offset_max = s.opening_rank_offset_max_own_move.unwrap_or(0.0);

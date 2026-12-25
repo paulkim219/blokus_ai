@@ -279,6 +279,8 @@ pub struct V12Search {
     net_options: Option<NetOptions>,
     /// The socket client, or an in-process evaluator when `native.net.evaluator` is set (hybrid H0).
     net: Option<Box<dyn Evaluator>>,
+    /// v6: the early-turn network, in a session of its own (`native.net.early`).
+    early: Option<Box<dyn crate::evaluator::Evaluator>>,
     depth1_blend: f64,
     value_visits: f64,
     /// Per root edge, from this move's call; empty unless a child channel is on.
@@ -443,6 +445,7 @@ impl V12Search {
             interior_value: FxHashMap::default(),
             net_options,
             net: None,
+            early: None,
             net_edges: Vec::new(),
             net_value_delta: Vec::new(),
             net_positions: 0,
@@ -487,6 +490,10 @@ impl V12Search {
         }
         if let Some(options) = &self.net_options {
             self.net = Some(crate::evaluator::connect(options)?);
+            if let Some(early) = &options.early {
+                let evaluator = early.evaluator.as_ref().or(options.evaluator.as_ref()).ok_or("native.net.early needs an evaluator")?;
+                self.early = Some(crate::evaluator::open_own(evaluator)?);
+            }
         }
         Ok(())
     }
@@ -1124,6 +1131,17 @@ impl V12Search {
         let mut ranked: Vec<(i32, f32)> = moves.into_iter().zip(outputs[0].logits.iter().copied()).collect();
         ranked.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal).then(a.0.cmp(&b.0)));
         (ranked, 1)
+    }
+
+    /// v6 (`native.net.early`): the network's move for `seat`, best first with its score, and the positions it read.
+    /// `searched` holds the search's moves with visits, best first, in mode "advise" (`None` otherwise).
+    pub fn early_move(&mut self, position: &Position, seat: usize, o: &crate::net::EarlyOptions, searched: Option<&[(i32, f64)]>) -> (Vec<(i32, f64)>, u32) {
+        let mut buffer = std::mem::take(&mut self.generate_buffer);
+        let mut client = self.early.take().expect("native.net.early configured but not connected");
+        let out = early_choice(&mut *client, &mut buffer, position, seat, o, searched);
+        self.early = Some(client);
+        self.generate_buffer = buffer;
+        out
     }
 
     /// E6 depth-1 policy: blend the network's policy into a just-initialised root child's prior
@@ -2126,6 +2144,125 @@ impl V12Search {
         }
         Some((best, second))
     }
+}
+
+/// A Gumbel draw fixed by the position, the reply's place in the sampled round and the placement, so every candidate
+/// move of one decision meets the same luck.
+fn fixed_gumbel(key: u64, line: usize, reply: usize, mv: i32) -> f64 {
+    let mut z = key ^ ((line as u64) << 40 | (reply as u64) << 32 | mv as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+    for m in [0xbf58_476d_1ce4_e5b9u64, 0x94d0_49bb_1331_11eb] {
+        z = (z ^ (z >> 30)).wrapping_mul(m);
+        z ^= z >> 27;
+    }
+    let u = ((z >> 11) as f64 + 0.5) / (1u64 << 53) as f64;
+    -(-u.ln()).ln()
+}
+
+fn early_choice(
+    client: &mut dyn crate::evaluator::Evaluator,
+    buffer: &mut [i32],
+    position: &Position,
+    seat: usize,
+    o: &crate::net::EarlyOptions,
+    searched: Option<&[(i32, f64)]>,
+) -> (Vec<(i32, f64)>, u32) {
+    let mut legal = |p: &Position, s: usize| -> Vec<i32> {
+        let n = p.generate_moves(s, buffer, usize::MAX);
+        buffer[..n].to_vec()
+    };
+    let mut calls = 0u32;
+    let mut read = |boards: &[Position], mover: usize, moves: &[Vec<i32>]| -> Vec<crate::net::NetOutput> {
+        calls += boards.len() as u32;
+        let records: Vec<_> = boards.iter().map(|p| encode_request(p, mover, &[])).collect();
+        let lists: Vec<&[i32]> = moves.iter().map(|m| &m[..]).collect();
+        client.evaluate_moves(&records, &lists).unwrap_or_else(|e| panic!("{e}"))
+    };
+    let by_score = |a: &(i32, f64), b: &(i32, f64)| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal).then(a.0.cmp(&b.0));
+    // Candidates with their preference, best first.
+    let candidates: Vec<(i32, f64)> = match searched {
+        Some(list) => {
+            let top = list.first().map_or(1.0, |c| c.1);
+            list.iter().filter(|c| c.1 > 0.0).take(o.keep).map(|&(mv, v)| (mv, (v / top).ln())).collect()
+        }
+        None => {
+            let moves = legal(position, seat);
+            if moves.len() <= 1 {
+                return (moves.into_iter().map(|m| (m, 0.0)).collect(), 0);
+            }
+            let logits = read(std::slice::from_ref(position), seat, std::slice::from_ref(&moves)).remove(0).logits;
+            let max = logits.iter().copied().fold(f32::NEG_INFINITY, f32::max) as f64;
+            let total = logits.iter().map(|&l| (l as f64 - max).exp()).sum::<f64>().ln();
+            let mut all: Vec<(i32, f64)> = moves.into_iter().zip(logits.iter().map(|&l| l as f64 - max - total)).collect();
+            all.sort_by(by_score);
+            if o.mode == "glance" {
+                return (all, calls);
+            }
+            all.truncate(o.list);
+            all
+        }
+    };
+    if candidates.len() <= 1 {
+        return (candidates, calls);
+    }
+    let after: Vec<Position> = candidates
+        .iter()
+        .map(|&(mv, _)| {
+            let mut p = position.clone();
+            p.force_turn(seat);
+            p.apply(mv);
+            p
+        })
+        .collect();
+    let next = (seat + 1) % SEAT_COUNT;
+    let lists: Vec<Vec<i32>> = after.iter().map(|p| legal(p, next)).collect();
+    let first = read(&after, next, &lists);
+    // The seat to read is relative seat 3 once its successor is to move.
+    let margin: Vec<f64> = first.iter().map(|x| x.margins[3] as f64).collect();
+    let mut kept: Vec<usize> = (1..candidates.len()).collect();
+    let value = |i: usize| margin[i] + o.prior_weight * candidates[i].1;
+    kept.sort_by(|&a, &b| value(b).partial_cmp(&value(a)).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(&b)));
+    kept.truncate(o.keep - 1);
+    kept.insert(0, 0);
+    let key = (position.hash_hi as u64) << 32 | position.hash_lo as u64;
+    let mut boards: Vec<Position> = Vec::with_capacity(kept.len() * o.lines);
+    let mut replies: Vec<(Vec<i32>, Vec<f32>)> = Vec::with_capacity(kept.len() * o.lines);
+    for &i in &kept {
+        for _ in 0..o.lines {
+            boards.push(after[i].clone());
+            replies.push((lists[i].clone(), first[i].logits.clone()));
+        }
+    }
+    let mut last = Vec::new();
+    for reply in 1..SEAT_COUNT {
+        let mover = (seat + reply) % SEAT_COUNT;
+        for (b, p) in boards.iter_mut().enumerate() {
+            let (moves, logits) = &replies[b];
+            let best = moves
+                .iter()
+                .zip(logits)
+                .map(|(&m, &l)| (m, l as f64 + if o.noise > 0.0 { o.noise * fixed_gumbel(key, b % o.lines, reply, m) } else { 0.0 }))
+                .min_by(by_score);
+            if let Some((mv, _)) = best {
+                p.force_turn(mover);
+                p.apply(mv);
+            }
+        }
+        let then = (mover + 1) % SEAT_COUNT;
+        let lists: Vec<Vec<i32>> = boards.iter().map(|p| if reply == SEAT_COUNT - 1 { Vec::new() } else { legal(p, then) }).collect();
+        let outputs = read(&boards, then, &lists);
+        last = outputs.iter().map(|x| x.margins[0] as f64).collect::<Vec<f64>>();
+        replies = lists.into_iter().zip(outputs.into_iter().map(|x| x.logits)).collect();
+    }
+    let mut scored: Vec<(i32, f64)> = kept
+        .iter()
+        .enumerate()
+        .map(|(k, &i)| {
+            let later = last[k * o.lines..(k + 1) * o.lines].iter().sum::<f64>() / o.lines as f64;
+            (candidates[i].0, 0.5 * (margin[i] + later) + o.prior_weight * candidates[i].1)
+        })
+        .collect();
+    scored.sort_by(by_score);
+    (scored, calls)
 }
 
 /// P9 centre rule: if the mover has played fewer than `centreMaxOwnMove` pieces, keep (in order)

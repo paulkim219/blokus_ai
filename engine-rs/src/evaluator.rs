@@ -142,6 +142,19 @@ pub fn open(options: &EvaluatorOptions) -> Result<Box<dyn Evaluator>, String> {
     }
 }
 
+/// v6: an in-process evaluator with a session of its own (engines on other threads never wait for it).
+pub fn open_own(options: &EvaluatorOptions) -> Result<Box<dyn Evaluator>, String> {
+    options.validate()?;
+    #[cfg(all(feature = "ort", not(target_arch = "wasm32")))]
+    {
+        Ok(Box::new(ort_backend::OrtEvaluator::open_own(options)?))
+    }
+    #[cfg(not(all(feature = "ort", not(target_arch = "wasm32"))))]
+    {
+        Err("native.net.early needs a build with the cargo feature \"ort\"".into())
+    }
+}
+
 /// Splits a flat (B × 76) protocol-2 output into [`NetOutput`]s, logits truncated per record.
 pub fn split_outputs(logits: &[f32], utilities: &[f32], candidates: &[usize]) -> Vec<NetOutput> {
     candidates
@@ -150,6 +163,7 @@ pub fn split_outputs(logits: &[f32], utilities: &[f32], candidates: &[usize]) ->
         .map(|(i, &n)| NetOutput {
             logits: logits[i * MAX_CANDIDATES..i * MAX_CANDIDATES + n.min(MAX_CANDIDATES)].to_vec(),
             utility: std::array::from_fn(|u| utilities[i * UTILITIES + u]),
+            margins: [0.0; 4],
         })
         .collect()
 }
@@ -228,6 +242,11 @@ pub mod ort_backend {
     /// Network v3: runs `inputs` (from `Inputs::push_board`) through `session`: (B × 36,400 logits of
     /// the output named `head`, B × 12 utilities).
     pub fn run_v3(session: &mut Session, inputs: &Inputs, head: &str) -> Result<(Vec<f32>, Vec<f32>), String> {
+        run_v3_margins(session, inputs, head).map(|(l, u, _)| (l, u))
+    }
+
+    /// `run_v3` with the B × 4 margins as well.
+    pub fn run_v3_margins(session: &mut Session, inputs: &Inputs, head: &str) -> Result<(Vec<f32>, Vec<f32>, Vec<f32>), String> {
         use crate::net_v3::POLICY_SIZE;
         let b = inputs.batch;
         let e = |e: ort::Error| format!("ort run: {e}");
@@ -243,7 +262,11 @@ pub mod ort_backend {
         if logits.len() != b * POLICY_SIZE || utilities.len() != b * UTILITIES {
             return Err(format!("ort run: v3 output sizes {} and {} for batch {b}", logits.len(), utilities.len()));
         }
-        Ok((logits.to_vec(), utilities.to_vec()))
+        let (_, margins) = outputs["margins"].try_extract_tensor::<f32>().map_err(e)?;
+        if margins.len() != 4 * b {
+            return Err(format!("ort run: v3 margins size {} for batch {b}", margins.len()));
+        }
+        Ok((logits.to_vec(), utilities.to_vec(), margins.to_vec()))
     }
 
     /// Runs `inputs` through `session`: (B × 64 logits, B × 12 utilities).
@@ -278,6 +301,10 @@ pub mod ort_backend {
         pub fn open(options: &EvaluatorOptions) -> Result<OrtEvaluator, String> {
             Ok(OrtEvaluator { options: options.clone(), session: shared_session(options)?, inputs: Inputs::with_capacity(64) })
         }
+
+        pub fn open_own(options: &EvaluatorOptions) -> Result<OrtEvaluator, String> {
+            Ok(OrtEvaluator { options: options.clone(), session: Arc::new(Mutex::new(new_session(options)?)), inputs: Inputs::with_capacity(64) })
+        }
     }
 
     impl Evaluator for OrtEvaluator {
@@ -308,7 +335,7 @@ pub mod ort_backend {
             for record in records {
                 self.inputs.push_board(record);
             }
-            let (logits, utilities) = run_v3(&mut self.session.lock().unwrap(), &self.inputs, self.options.head_output())?;
+            let (logits, utilities, margins) = run_v3_margins(&mut self.session.lock().unwrap(), &self.inputs, self.options.head_output())?;
             let table = policy_table();
             Ok(records
                 .iter()
@@ -319,6 +346,7 @@ pub mod ort_backend {
                     NetOutput {
                         logits: moves[i].iter().map(|&m| row[table.policy[mover][m as usize] as usize]).collect(),
                         utility: std::array::from_fn(|u| utilities[i * UTILITIES + u]),
+                        margins: std::array::from_fn(|r| margins[4 * i + r]),
                     }
                 })
                 .collect())

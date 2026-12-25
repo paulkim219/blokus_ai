@@ -184,6 +184,10 @@ pub struct SearchParams {
     /// from the opening shortcut's list (at most 3). Own moves past the table, and tiers without it, play rank 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub opening_rank_table: Option<Vec<[u32; 4]>>,
+    /// v5.7 fixed opening: per seat in turn order, the exact placements of its first own moves. A placement that is not
+    /// legal falls back to the rank table or shortcut (and says so). A seat with an empty line plays as without it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub opening_lines: Option<[Vec<i32>; 4]>,
     #[serde(default)]
     pub opening_heuristic_max_own_move: Option<f64>,
     #[serde(default)]
@@ -674,6 +678,10 @@ impl BitboardParams {
             reject(table.iter().flatten().any(|r| !(1..=3).contains(r)), "openingRankTable ranks must be 1, 2 or 3");
             reject(table.len() as f64 > s.opening_heuristic_max_own_move.unwrap_or(0.0), "openingRankTable needs openingHeuristicMaxOwnMove to cover its moves");
         }
+        if let Some(lines) = &s.opening_lines {
+            let count = crate::placements::placements().count as i32;
+            reject(lines.iter().flatten().any(|&m| !(0..count).contains(&m)), "openingLines placement out of range");
+        }
         reject(s.tree_reuse, "treeReuse");
         reject(s.root_ensemble_trees.floor() > 1.0, "rootEnsembleTrees > 1");
         reject(s.root_audit != "none" && s.root_audit_rollouts >= 2.0, "rootAudit");
@@ -689,6 +697,12 @@ impl BitboardParams {
         reject(self.endgame.max_region_cells > 0.0 && self.endgame.max_own_moves < 0.0, "negative maxOwnMoves");
         let native = self.native.as_ref();
         reject(native.is_some_and(|n| n.prior.is_some() && n.net.is_some()), "native.prior and native.net together (use one)");
+        if let Some(e) = native.and_then(|n| n.net.as_ref()).and_then(|n| n.early.as_ref()) {
+            if let Some(problem) = e.problem() {
+                reject(true, problem);
+            }
+            reject(!native.and_then(|n| n.net.as_ref()).is_some_and(|n| n.v3()), "native.net.early needs a v3 network");
+        }
         reject(native.and_then(|n| n.net.as_ref()).is_some_and(|n| n.value_visits < 0.0), "negative native.net.valueVisits");
         if let Some(n) = native.and_then(|n| n.net.as_ref()) {
             match &n.evaluator {

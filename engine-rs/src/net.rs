@@ -84,6 +84,68 @@ pub struct NetOptions {
     pub interior_value_visits: f64,
     #[serde(default = "eight")]
     pub interior_value_children: usize,
+    /// v6: the network chooses (or advises on) the seat's early turns; see [`EarlyOptions`]. Absent: off.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub early: Option<EarlyOptions>,
+}
+
+/// v6 (`native.net.early`, network v3 only): on the seat's own turns `from..=to` (1-based) the network picks the move.
+///
+/// - `glance`: its first choice, no search.
+/// - `look`: its `list` best moves are each played on the board and read once; the first choice and the best of the
+///   others up to `keep` then get `lines` sampled rounds of the three rivals' replies (drawn from the network's own
+///   policy, the same luck for every candidate) and are read again at the seat's next turn. No search.
+/// - `advise`: the usual search runs, then its `keep` most visited moves get the same second look.
+///
+/// Score = (margin after the move + mean margin a round later) / 2 + `priorWeight` × preference, where the preference
+/// is the network's log-probability (`look`) or the log of the visits over the most visited move's (`advise`).
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EarlyOptions {
+    pub from: u32,
+    pub to: u32,
+    pub mode: String,
+    #[serde(default = "sixteen")]
+    pub list: usize,
+    #[serde(default = "six")]
+    pub keep: usize,
+    #[serde(default = "three")]
+    pub lines: usize,
+    #[serde(default = "one")]
+    pub prior_weight: f64,
+    /// Scale of the Gumbel noise that samples the replies (1: the policy itself; 0: its first choice, for checks).
+    #[serde(default = "one")]
+    pub noise: f64,
+    /// The network used on these turns; absent: `native.net.evaluator`'s. It always gets a session of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evaluator: Option<crate::evaluator::EvaluatorOptions>,
+}
+
+impl EarlyOptions {
+    pub fn problem(&self) -> Option<&'static str> {
+        if !matches!(self.mode.as_str(), "glance" | "look" | "advise") {
+            return Some("native.net.early.mode must be glance, look or advise");
+        }
+        if self.from == 0 || self.from > self.to || self.list == 0 || self.keep == 0 || self.lines == 0 {
+            return Some("native.net.early needs 1 <= from <= to and list, keep, lines >= 1");
+        }
+        if !(self.prior_weight.is_finite() && self.noise.is_finite() && self.noise >= 0.0) {
+            return Some("native.net.early.priorWeight and noise must be finite, noise >= 0");
+        }
+        self.evaluator.as_ref().filter(|e| !e.v3()).map(|_| "native.net.early.evaluator needs a v3 network")
+    }
+}
+
+fn sixteen() -> usize {
+    16
+}
+
+fn six() -> usize {
+    6
+}
+
+fn three() -> usize {
+    3
 }
 
 fn eight() -> usize {
@@ -117,6 +179,8 @@ pub struct NetOutput {
     pub logits: Vec<f32>,
     /// Relative seat r × [margin, rank, first].
     pub utility: [f32; UTILITIES],
+    /// Network v3 only (0 otherwise): expected score minus the mean of the others, in squares, per relative seat.
+    pub margins: [f32; 4],
 }
 
 impl NetOutput {
@@ -184,7 +248,7 @@ impl NetClient {
                 let at = i * RESPONSE_BYTES;
                 let f = |j: usize| f32::from_le_bytes(response[at + 4 * j..at + 4 * j + 4].try_into().unwrap());
                 let n = candidates[i].min(MAX_CANDIDATES);
-                NetOutput { logits: (0..n).map(f).collect(), utility: std::array::from_fn(|u| f(MAX_CANDIDATES + u)) }
+                NetOutput { logits: (0..n).map(f).collect(), utility: std::array::from_fn(|u| f(MAX_CANDIDATES + u)), margins: [0.0; 4] }
             })
             .collect())
     }
