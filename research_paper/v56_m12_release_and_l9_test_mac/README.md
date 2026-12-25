@@ -1,6 +1,6 @@
 # M12: v5.6 release games and the live level 9 test — result (Mac and PC, 2026-12-25)
 
-Preregistration: [v56_m12_release_and_l9_test_preregistered.md](../v56_m12_release_and_l9_test_preregistered.md). Both chains ran 12:02 to 16:57 CT without failures or opening fallbacks. Every block was read once, after it was complete.
+Preregistration: [v56_m12_release_and_l9_test_preregistered.md](../v56_m12_release_and_l9_test_preregistered.md). Both chains ran 12:02 to 16:57 CT without failures or opening fallbacks. No block was read before it was complete.
 
 **Verdict: v5.6 passes its release rule. The live level 9 test says go.**
 
