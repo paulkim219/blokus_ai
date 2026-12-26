@@ -29,3 +29,5 @@ Expected: about 9 hours on each machine. Thinking is a fixed amount of work a mo
 - **10:42** both machines started.
 - **10:45** the PC's first block stopped before any game had finished: 16 games at once at L8 need about 27 GB for Pentobi alone, the PC has 24. Restarted at 10:45 with 10 games at once (about 21 GB in use, 3 GB free). Same seeds and settings; the number of games at once does not change the strength.
 - While checking the start I saw the Mac's running score of `A` after 8 games in its log. No candidate had played. Later checks count games only.
+- **16:12** the PC's exam was restarted by other work on that machine with 5 games at once, to share the processor. Settings and seeds unchanged.
+- **16:49** Paul needs the PC for another job: the exam there was stopped with 505 of 600 L8 games done. All were copied to the Mac (same checksum). The last block, `A` on seeds 133,010,025–049 (5 of 100 games done), is finished on the Mac after the L7 games. No score of a candidate had been read. The machine does not change the strength (fixed work a move).
