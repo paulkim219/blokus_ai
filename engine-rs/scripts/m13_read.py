@@ -1,4 +1,4 @@
-"""M13 read-out (research_paper/v6_m13_first_games_preregistered.md). usage (repo root): m13_read.py shape|trained|opening|root [<player>]
+"""M13 read-out (research_paper/v6_m13_first_games_preregistered.md). usage (repo root): m13_read.py shape|trained|opening|root [<player>] or m13_read.py blocks <player> <level> <first seed>:<seeds>...
 Refuses incomplete blocks: nothing is read before every game of the comparison is played."""
 import json, sys, os
 import numpy as np
@@ -39,3 +39,6 @@ elif what == 'opening':
         s = range(base, base + k); b = [base, base + 200] if k == 400 else [base]; X, A = games(n, lv, b, s), games('A', lv, b, s); print(f'L{lv}, {k} paired seeds'); alone('A', A, s); alone(n, X, s); pair(f'{n} minus A', X, A, s)
 elif what == 'root':
     s = range(130000000, 130000800); W, A = games('W', 6, [130000000, 130000400], s), games('A', 6, B8 + [130000400], s); alone('A', A, s); alone('W', W, s); x = pair('W minus A', W, A, s); print('may join v5.7:', x >= .3)
+elif what == 'blocks':  # complete blocks of a player at L7 or L8 against Pro on the same seeds
+    n, lv = sys.argv[2], int(sys.argv[3]); b = [tuple(map(int, x.split(':'))) for x in sys.argv[4:]]; s = [q for a, k in b for q in range(a, a + k)]
+    X, A = games(n, lv, [a for a, _ in b], s), games('A', lv, [{7: 132000000, 8: 132010000}[lv]], s); print(f'L{lv}, {len(s)} paired seeds'); alone('A', A, s); alone(n, X, s); pair(f'{n} minus A', X, A, s)

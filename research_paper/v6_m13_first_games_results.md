@@ -81,3 +81,19 @@ By the fixed rule (more points at L6, new opening only if it gained at L7) the v
 Fixed rule (most points at L6 among `Cb` +9.08, `Cx` +8.82, `Cc` +8.65): **`P` = `Cb`**, the first trained network with 3 lines. It plays L7 on the PC and L8 on the Mac now. `P` was chosen on these games, so its L6 figure is somewhat flattered; L7 and L8 decide.
 
 What this suggests for the next training: teaching only the move list is not the lever. What has paid so far is the first training as a whole (`v6b` against today's network: +1.89 at L6 with the same look), which changed the size, the judge and the move list together, so its parts are not separated.
+
+## 9. v6 candidate at L8 (Mac, 35 paired seeds, 132,010,000–034, read once, 26 December, 09:00)
+
+`P` (= `Cb`: first trained network, 3 lines, turns 4–8; Pro's search from turn 9; v5.6's opening): **+1.27 points [−0.62, +3.22], first places 17.9%.**
+- Minus Pro (A, −2.59): **+3.85 [+1.20, +6.47]**, first places +4.3 pp [−2.9, +11.4]. All four colours positive (+4.8, +6.0, +3.0, +1.6). `P` was chosen at L6, so this block is a fair test.
+- **Caution:** Pro had a weak block here. On the 35 other L8 seeds of its release test the same player had −0.83, so about −1.7 over 70 seeds. Against that average `P` would lead by about 3, not 3.9 (rough, not paired). The new opening's +2.93 (section 4) was measured against the same weak block and shares its luck.
+- L9 and Ultra untested. 35 seeds.
+
+## 10. Larger network `v6e` (192 wide, 12 blocks; not played yet)
+
+| Network | Held-out board later | Held-out final score | Pairs, whole look, 3 lines / 12 lines | File |
+|---|---|---|---|---|
+| `v6b` (128 × 10, plays as `P`) | 0.8116 | 0.4526 | 0.128 / 0.132 | 14.5 MB |
+| `v6e` (192 × 12) | 0.8157 | 0.4574 | 0.134 / 0.141 | 38.1 MB |
+
+Slightly better on every reading, but the steps are small (from today's network to `v6b`: 0.766 to 0.810, pairs 0.078 to 0.128) and the network is 2.6 times as large. Export checked (64 of 64 same first move, margins within 0.02). Only games can say whether it is worth its time.
