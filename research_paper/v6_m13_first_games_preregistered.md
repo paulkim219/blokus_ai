@@ -23,7 +23,7 @@ Score in C and D = (margin after the move + mean margin a round later) / 2 + 1 �
 
 ## 2. Opening search (PC), 131,000,000 on
 v5.5e-turbo against L6, 40 lines a colour: v5.6's line, about half the rest with its first two moves and a new third move, the others with new first moves. Three stages by colour: all lines, then the best 12, then the best 4; v5.6's line stays in every stage. About 22,000 games, 40/30/30%. All lines of a stage share seeds. Hard stop 00:45.
-A colour changes its line only if the best line's lead over v5.6's, after shrinking for luck, is above zero. **If no colour changes, there is no opening test.**
+**Lines** (`engine-rs/scripts/m13_lines.py`): five-square pieces only; new thirds and new starts by today's network, and Pentobi's best own starts in stored games. **Ranking:** paired difference to v5.6's line over all stages so far. **Switch rule:** a colour changes its line only if the best line's difference, shrunk with a prior of −1.0 ± 1.5 points (new lines are expected to be worse) and its own paired error, is above zero. **If no colour changes, there is no opening test.**
 
 **The changed opening in Pro (Mac):** 200 paired seeds at L7 (132,000,000 on), 35 at L8 (132,010,000 on). It goes on if L7 is above 0 and L8 not below −2. If L7 is within 0.6 of zero: 200 more seeds, once.
 
