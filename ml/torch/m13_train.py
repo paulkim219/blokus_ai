@@ -114,6 +114,36 @@ def pairs(a):
     print(a.name, 'step', ck['step'], ck['val'], len(d), 'pairs'); show("today's margin", X[:, 0]); r = {w: show(f'later x {w} + final x {1 - w:.2f}', w * X[:, 2] + (1 - w) * X[:, 1]) for w in (0, .25, .5, .75, 1)}
     print('  spread of the difference (points):', X.std(0).round(2)); json.dump(r, open(f'{W}/{a.name}.pairs.json', 'w'))
 
+@torch.no_grad()
+def look(a):
+    """held-out pairs with the engine's whole second look: the margin after the move and the mean margin one round later (3 sampled lines, replies by the
+    policy head plus noise, the same luck for both moves), averaged. `today`: today's network does both; otherwise the named network does both."""
+    D = Data(); z = np.load('tmp/m13/pairs.npz'); d, sd = z['d'], z['seed']; ply = torch.tensor(z['ply'], device=dev); st = ply % 4; n = len(d); NL, B = 3, 128
+    pol = torch.tensor(D.pi.policy, device=dev); piece, NP = D.piece[:-1], D.none; m = None if a.name == 'today' else load(a.name)[0]; base = today() if m is None else None
+    def run(p, h, mover):
+        if m is None: o = base(p, h, mover); return o['policy'][:, 1].float(), torch.stack([o['margins'], o['margins']], -1) * 20
+        o = m(p, h, mover); return o['policy'][:, 1].float(), torch.stack([o['margins'].float(), o['later']], -1) * 20
+    V = np.zeros((n, 2, 2, 2)); gen = torch.Generator(dev).manual_seed(7); t0 = time.time()  # pair, move, (now, a round later), (final, later)
+    for i in range(0, n, B):
+        k = torch.arange(i, min(i + B, n), device=dev); b = len(k); mv = torch.tensor(z['prefix'][i:i + B].astype(np.int64), device=dev).repeat_interleave(2, 0); q = ply[k].repeat_interleave(2); me = st[k].repeat_interleave(2)
+        mv[torch.arange(2 * b), q] = torch.tensor(np.stack([z['a'][i:i + B], z['b'][i:i + B]], 1).astype(np.int64), device=dev).view(-1); r = torch.arange(2 * b * NL, device=dev)
+        mv, q, me = mv.repeat_interleave(NL, 0), q.repeat_interleave(NL), me.repeat_interleave(NL)
+        for j in range(1, 5):
+            t = q + j; mover = t % 4; p, h = D.encode(*D.boards(mv, t), mover); logit, val = run(p, h, mover)
+            if j in (1, 4): V[i:i + b, :, 0 if j == 1 else 1] = val[r, (me - mover) % 4].view(b, 2, NL, 2).mean(2).cpu().numpy()
+            if j == 4: break
+            mask = legal_mask(D.t, p.contiguous(), h); lp = F.log_softmax(logit.masked_fill(~mask, -1e9), 1); luck = -torch.log(-torch.log(torch.rand(b, 1, NL, NP, device=dev, generator=gen).clamp(1e-9, 1 - 1e-7))).expand(b, 2, NL, NP).reshape(-1, NP)
+            x = lp.gather(1, pol[mover]); ok = mask.gather(1, pol[mover]); c = (x + luck).masked_fill(~ok, -1e9).argmax(1); mv[r, t] = torch.where(ok.any(1), c, -1)
+        if i % (B * 10) == 0: print(i, n, round(time.time() - t0), 's', flush=True)
+        if a.limit and time.time() - t0 > a.limit: n = i + b; break
+    V, d, sd = V[:n], d[:n], sd[:n]; X = V[:, 1] - V[:, 0]; rng = np.random.default_rng(0); u, inv = np.unique(sd, return_inverse=True); K = rng.integers(0, len(u), (2000, len(u))); c = np.bincount(inv, minlength=len(u)); np.savez(f'{W}/{a.name}.look.npz', V=V, d=d, seed=sd)
+    print(a.name, n, 'pairs')
+    for w in (0, .25, .5, .75, 1):
+        s = w * X[:, :, 1] + (1 - w) * X[:, :, 0]; line = f'  later x {w}:'
+        for nm, x in (('after the move', s[:, 0]), ('a round later', s[:, 1]), ('both (engine)', s.mean(1))): y = np.sign(x) * d; g = np.bincount(inv, y, len(u))[K].sum(1) / c[K].sum(1); line += f' {nm} {y.mean():+.2f} [{np.percentile(g, 2.5):+.2f}, {np.percentile(g, 97.5):+.2f}] corr {np.corrcoef(x, d)[0, 1]:+.3f} |'
+        print(line); 
+        if m is None: break
+
 class Export(nn.Module):
     def __init__(s, m, w): super().__init__(); s.m, s.w = m, w
     def forward(s, planes, hands, seat):
@@ -125,5 +155,5 @@ def export(a):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('what'); p.add_argument('--name', default='v6a'); p.add_argument('--steps', type=int, default=30000); p.add_argument('--batch', type=int, default=1024); p.add_argument('--lr', type=float, default=5e-4); p.add_argument('--every', type=int, default=2500)
-    p.add_argument('--wl', type=float, default=5.0); p.add_argument('--width', type=int, default=96); p.add_argument('--blocks', type=int, default=8); p.add_argument('--seed', type=int, default=0); p.add_argument('--mix', type=float, default=0.5); a = p.parse_args(); os.makedirs(W, exist_ok=True)
-    read() if a.what == 'read' else {'train': train, 'pairs': pairs, 'export': export}[a.what](a)
+    p.add_argument('--wl', type=float, default=5.0); p.add_argument('--width', type=int, default=96); p.add_argument('--blocks', type=int, default=8); p.add_argument('--seed', type=int, default=0); p.add_argument('--mix', type=float, default=0.5); p.add_argument('--limit', type=float, default=0); a = p.parse_args(); os.makedirs(W, exist_ok=True)
+    read() if a.what == 'read' else {'train': train, 'pairs': pairs, 'look': look, 'export': export}[a.what](a)
