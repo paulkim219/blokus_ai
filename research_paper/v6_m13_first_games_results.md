@@ -45,3 +45,19 @@ By the fixed rule v6 goes on (needed: +0.3 over today's network). The training u
 By colour, L7 / L8: blue +0.14 / +7.59, green +0.63 / +5.31, purple −2.15 / −1.82, yellow +0.41 / +0.62. No illegal opening move.
 
 **By the fixed rules:** L7 is within 0.6 of zero, so 200 more L7 seeds follow once, in the day. Until then the opening is undecided and stays out of tonight's combination (`OD` = Pro with v5.6's opening plus the second look). The search's gain with fast Blokee at L6 (+1.5 a game after shrinking, +6.0 for blue) did not carry over to Pro at L7. Purple is negative at both levels; its change was also the search's second weakest. That is an observation after the fact, not a rule.
+
+## 5. Longer second look (PC, L6, the 400 seeds of part 1, read once, 26 December, 05:42)
+
+`Cx` (network `v6b`, 12 lines instead of 3): **+8.82 points, first places 38.8%.**
+- Minus Pro (A): **+1.76 [+0.89, +2.63]**, first places +3.5 pp [+0.4, +6.5]. A second set of games, on the other machine, with the same answer as `Cb`: v6 is ahead of Pro at L6.
+- Minus the 3-line look (`Cb`): −0.26 [−1.14, +0.59]. Four times the replies bring nothing that 400 seeds can show, although the stored pairs preferred them (correlation 0.132 against about 0.12). **Three lines are enough for now;** the time is better spent elsewhere.
+
+## 6. Second training
+
+| Network | Held-out board later | Held-out final score | Move list agrees with the second look | Pairs, whole look, 12 lines |
+|---|---|---|---|---|
+| `v6b` (first training) | 0.8095 | 0.4504 | 63% | 0.132 |
+| `v6c` (as planned) | 0.783 | 0.429 | 72% | 0.123 |
+| `v6d` (move list only, judge held) | 0.8095 | 0.4507 | 72% | 0.135 |
+
+`v6d` plays as `Cc`. 5,413 branched positions (32,478 games) were too few: held-out branched pairs got worse with every further step.
