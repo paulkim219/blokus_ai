@@ -11,7 +11,7 @@ step() { local n=$1; shift; [ -f $S/$n.done ] && return 0; log "$n: start"; loca
 play() { # <player> <level> <seeds> <base>
   local p=$1 lv=$2 n=$3 base=$4 o=$H/games/$1-L$2-$4
   $H/bin/blokee-pentobi --blokee $H/configs/$p.json --blokee-name $p --pentobi $PENTOBI --book $BOOK --mode one-blokee --gtp-processes per-seat \
-    --level $lv --budget 300 --opening-random-plies 0 --threads 10 --seeds $n --seed-base $base --label m13-$p-L$lv --out $o.jsonl --moves-out $o.moves.jsonl \
+    --level $lv --budget 300 --opening-random-plies 0 --threads ${THREADS:-10} --seeds $n --seed-base $base --label m13-$p-L$lv --out $o.jsonl --moves-out $o.moves.jsonl \
   && [ "$(wc -l < $o.jsonl)" -eq $((n * 4)) ]; }
 case $1 in
 evening) # four players, 400 paired seeds, in blocks of 50 with a rotating order
