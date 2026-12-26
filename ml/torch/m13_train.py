@@ -147,10 +147,10 @@ def look(a):
 @torch.no_grad()
 def improve(a):
     """Labels for the move list: positions of the stored training games at turns 4 to 8 (plies 12 to 31, any seat). The named network plays the engine's second look
-    there (16 listed, 6 looked at, 3 lines, margins as the engine reads them) and the policy target is softmax(score) over the 16 moves: 0.5 x (margin now + a round
+    there (16 listed, 6 looked at, `--lines` lines, margins as the engine reads them) and the policy target is softmax(score) over the 16 moves: 0.5 x (margin now + a round
     later) + log-preference for the six, margin now + log-preference for the other ten. Writes shards until `--stop`."""
     D = Data(); z = np.load('tmp/m13/games.npz'); M = torch.tensor(z['moves'].astype(np.int64)); ok = np.where(z['seed'] % 10 != 8)[0]; m, _ = load(a.name); m = m.to(memory_format=torch.channels_last); pol = torch.tensor(D.pi.policy, device=dev); board = torch.tensor(D.pi.board, device=dev)
-    rng = np.random.default_rng(a.seed + 77); gen = torch.Generator(dev).manual_seed(a.seed + 77); os.makedirs(W + '/improve', exist_ok=True); B, L, K, NL, NP = 192, 16, 6, 3, D.none; t0 = time.time(); shard = len(os.listdir(W + '/improve')); rng = np.random.default_rng(a.seed + 77 + shard); buf = []; count = 0
+    rng = np.random.default_rng(a.seed + 77); gen = torch.Generator(dev).manual_seed(a.seed + 77); os.makedirs(W + '/improve', exist_ok=True); B, L, K, NL, NP = 160, 16, 6, a.lines, D.none; t0 = time.time(); shard = len(os.listdir(W + '/improve')); rng = np.random.default_rng(a.seed + 77 + shard); buf = []; count = 0
     def run(p, h, mover, want=True):
         with torch.autocast('cuda', torch.float16): o = m(p.to(memory_format=torch.channels_last), h, mover)
         mg = (a.mix * o['later'].float() + (1 - a.mix) * o['margins'].float()) * 20; mask = legal_mask(D.t, p.contiguous(), h) if want else None
