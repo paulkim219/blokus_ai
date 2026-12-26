@@ -14,3 +14,23 @@ C minus B +2.67 [+1.91, +3.43]. D minus C +0.52 [−0.23, +1.29]. D's first plac
 **By the fixed rules:** v6 leads turns 4 to 8 alone. C's choices also teach the second training. No red flag. D may join v5.7.
 
 **Fairness check after the read:** in the games C's turns 9 and later took 2 to 3 times as long as A's. On 18 stored positions from C's games (turns 9, 11, 14) both do the same search: same iterations, network calls, ranking and values, and the same time when run side by side. The extra time was the ten parallel games queuing for the Mac's shared matrix hardware. Thinking per move is a fixed amount of work, so strength is unaffected.
+
+## 2. Opening search (PC, 21,968 games, v5.5e-turbo against L6, finished 23:38)
+
+| Colour | New line (placements) | Minus v5.6's line, 604 paired games | Shrunk |
+|---|---|---|---|
+| Blue | 11769, 23525 (L5, W5), then the engine's shortcut | +5.96, error 0.84 | +4.29 |
+| Green | 21451, 24064 (Z5, W5), then the shortcut | +1.69, error 0.72 | +1.18 |
+| Purple | 23808, 28431, 11667 (third piece L5 instead of X5) | +0.56, error 0.62 | +0.33 |
+| Yellow | 24474, 28881, 21246 (third piece Z5 instead of X5) | +0.41, error 0.58 | +0.22 |
+
+All four switch by the fixed rule. The first process stopped while saving its result (a type error after the last game); the corrected script read the same games.
+
+## 3. First trained network in v6 (Mac, L6, the 400 seeds of part 1, read once, 26 December, 00:11)
+
+`Cb` (network `v6b`, second look with 3 lines on turns 4 to 8): **+9.08 points, first places 41.0%.**
+- **Minus Pro (A): +2.02 [+1.18, +2.87]**, first places +5.7 pp [+2.7, +8.6]; both halves (+1.67, +2.37) and all four colours positive.
+- Minus today's network in the same role (C): +1.89 [+1.12, +2.66].
+- Thinking time on turns 4 to 8: 0.36 s a move on the idle Mac, against 1.60 s for Pro.
+
+By the fixed rule v6 goes on (needed: +0.3 over today's network). The training used none of these seeds. L6 only so far.
