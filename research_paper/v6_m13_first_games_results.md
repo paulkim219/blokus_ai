@@ -34,3 +34,14 @@ All four switch by the fixed rule. The first process stopped while saving its re
 - Thinking time on turns 4 to 8: 0.36 s a move on the idle Mac, against 1.60 s for Pro.
 
 By the fixed rule v6 goes on (needed: +0.3 over today's network). The training used none of these seeds. L6 only so far.
+
+## 4. New opening in Pro (Mac, read once when both levels were complete, 26 December, 05:27)
+
+| Level | Seeds | Pro (A) | Pro with the new opening (O) | Difference | First places |
+|---|---|---|---|---|---|
+| L7 | 200 | +3.46 | +3.22 | **−0.24 [−1.50, +1.01]** | +0.5 pp [−3.1, +4.0] |
+| L8 | 35 | −2.59 | +0.34 | **+2.93 [+0.22, +5.67]** | +12.7 pp [+6.0, +19.9] |
+
+By colour, L7 / L8: blue +0.14 / +7.59, green +0.63 / +5.31, purple −2.15 / −1.82, yellow +0.41 / +0.62. No illegal opening move.
+
+**By the fixed rules:** L7 is within 0.6 of zero, so 200 more L7 seeds follow once, in the day. Until then the opening is undecided and stays out of tonight's combination (`OD` = Pro with v5.6's opening plus the second look). The search's gain with fast Blokee at L6 (+1.5 a game after shrinking, +6.0 for blue) did not carry over to Pro at L7. Purple is negative at both levels; its change was also the search's second weakest. That is an observation after the fact, not a rule.
