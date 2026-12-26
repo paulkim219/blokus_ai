@@ -41,6 +41,6 @@ A with `rootBlend` 1.0 against A at L6, 800 paired seeds (130,000,000 to 799). +
 - Reading boards one at a time instead of in batches changes no choice (40 of 40) and takes 237 ms a move instead of 814 on an idle Mac. With ten games running both take about the same total time; 19 of 20 whole unscored games are identical.
 - Unscored L6 games (seeds 139,000,000 to 004) with all four players: no failure.
 
-## Addendum, 25 December, 19:55 (no game score read; the larger network has no result yet)
+## Addendum, 25 December, 19:48 (no game score read; the larger network has no result yet)
 - **First training `v6a`** (same size as today's network, 30,000 steps, 78 min): held-out explained variance 0.766 to 0.810 for the board later, 0.347 to 0.442 for the final score. On all 6,922 stored pairs: right after the move +0.38 (today) to about +1.1; with the engine's whole second look +0.70 [+0.35, +1.03] to +1.11 [+0.77, +1.45], correlation 0.078 to 0.118. Every mix of the two outputs from 0.5 to 1.0 gives the same correlation; **fixed at 0.75 later, 0.25 final.**
 - **A larger network `v6b`** (128 wide, 10 blocks instead of 96 and 8) trains on the same games while the card is free. **Choice, fixed now:** it plays the 400 seeds instead of `v6a` only if its correlation in the whole second look, same mix, is at least 0.010 higher (0.128 or more) and a move on the idle Mac stays under Pro's time. Only one of them plays. All other rules stay.
