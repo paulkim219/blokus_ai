@@ -61,3 +61,12 @@ By colour, L7 / L8: blue +0.14 / +7.59, green +0.63 / +5.31, purple −2.15 / �
 | `v6d` (move list only, judge held) | 0.8095 | 0.4507 | 72% | 0.135 |
 
 `v6d` plays as `Cc`. 5,413 branched positions (32,478 games) were too few: held-out branched pairs got worse with every further step.
+
+## 7. Pro with the trained second look (Mac, L6, the 400 seeds of part 1, read once, 26 December, 06:52)
+
+`Db` (Pro's search on turns 4–8, then a second look at its top five by `v6b`, 3 lines): **+8.40 points, first places 39.8%.**
+- Minus Pro (A): **+1.34 [+0.71, +1.97]**, first places +4.5 pp [+2.0, +7.0]. Both halves agree (+1.37 / +1.31).
+- Minus the same player with today's network (`D`, +0.65): **+0.69 [+0.11, +1.29]**. The training helps here too, not only in the v6 shape.
+- Minus v6 with the same network (`Cb`): −0.68 [−1.42, +0.07]. Pro's search on turns 4–8 adds nothing visible to the network alone, and takes about five times as long (D 1.77 s against Cb 0.355 s a move on the idle Mac).
+
+By the fixed rule (more points at L6, new opening only if it gained at L7) the v5.7 candidate `OD` is `Db` with v5.6's opening. It plays L7 now. `Db` was chosen on these games, so its L6 figure is no proof for `OD`; only L7 counts.
