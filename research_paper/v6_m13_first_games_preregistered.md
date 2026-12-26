@@ -48,3 +48,24 @@ A with `rootBlend` 1.0 against A at L6, 800 paired seeds (130,000,000 to 799). +
 **21:05, choice made by the rule above:** `v6b` plays. Whole second look, mix 0.75, 6,922 pairs: correlation 0.1283 against 0.1181 for `v6a` (+0.0102, range −0.005 to +0.026, so a narrow pass) and 0.0780 for today's network; points +1.19 [+0.84, +1.55], +1.11 and +0.70. A move takes 0.32 s beside running games (`v6a` 0.21 s). Exported files equal the trained weights on 64 boards (margins within 0.02 points, same first move 64 of 64). Player name in the games: `Cb`.
 
 **22:25, the night runs by itself** (`engine-rs/scripts/m13_night.sh`, no score read): idle thinking times, `Cb` on the seeds of part 1, the new opening (`O`) if any colour switches, 200 more L7 seeds once if the difference is within 0.6 of zero, then the root weight in the time left (dropped first). A colour that does not switch plays exactly as v5.6.
+
+# Night plan until 10:00 CT, 26 December (approved by Paul at 22:46; written 23:05, before any score below was read)
+
+Paul: replace the root-weight test by Pro plus the trained second look, and plan experiments until 10:00 for both v5.7 and v6. The first plan's part 4 is dropped. All choices follow rules in code (`m13_pick.py`, `m13_opening_config.py`); the machines go on without help (`m13_night2.sh` on the Mac, `m13_pc_night.sh` on the PC).
+
+**New facts used.** The second look's reading a round later is noisy with 3 lines: correlation with the 6,922 pairs 0.101 with one draw of replies, 0.070 with another. With 12 lines it is 0.111 and the whole look 0.132. Two rounds ahead do not help (0.123 with 8 lines). 12 lines stay below Pro's time on an idle Mac.
+
+| Player | Turns 4 to 8 | Games |
+|---|---|---|
+| `Cb` | v6, first trained network, 3 lines | Mac, L6, 400 seeds (running) |
+| `Cx` | v6, first trained network, **12 lines** | PC, L6, the same 400 seeds |
+| `Ce` | as `Cx`, but the network leads **turns 4 to 10** | PC, L6, the same 400 |
+| `Cc` | as `Cx`, network after the **second training** | PC, L6, the same 400 |
+| `P` | whichever of the four has the most points at L6 | PC, L7, 132,000,000 to 199; Mac, L8, 132,010,000 to 034 |
+| `O` | v5.6 with the new opening, if a colour switches | Mac, L7 200 seeds, L8 35, against `A` |
+| `Db` | Pro, then a second look by the first trained network (3 lines, top five) | Mac, L6, the 400 seeds |
+| `OD` | the new opening if above zero at L7, plus the second look (`D` or `Db`) with more points at L6 | Mac, L7 and L8 on `O`'s seeds |
+
+**Second training (`v6c`, PC).** Goes on from `v6b`. Stored games as before; branched games (six moves from one real position, turbo and L6 replies, about a fifth L7) teach the *differences* between moves; the second look's own choices (6 lines) on stored positions of turns 4 to 8 teach the move list, because C beat B by more than 0.5. Branched games stop at 03:30, training at 06:05.
+
+**How to read the morning.** L6 differences carry an error of about 0.4, L7 with 200 seeds about 0.6, L8 with 35 about 1.3. Games of the two machines may be compared: every move is a fixed amount of work. `P` and `OD` were chosen on L6 games, so their L6 points flatter them; only L7 and L8 count for them. These are signs, not release tests: v6's test on fresh seeds and v5.7's 400 L7 and 50 L8 seeds are still to come. If the opening is within 0.6 of zero at L7, its 200 extra seeds follow in the day.
