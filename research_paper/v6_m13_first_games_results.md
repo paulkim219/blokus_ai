@@ -70,3 +70,14 @@ By colour, L7 / L8: blue +0.14 / +7.59, green +0.63 / +5.31, purple −2.15 / �
 - Minus v6 with the same network (`Cb`): −0.68 [−1.42, +0.07]. Pro's search on turns 4–8 adds nothing visible to the network alone, and takes about five times as long (D 1.77 s against Cb 0.355 s a move on the idle Mac).
 
 By the fixed rule (more points at L6, new opening only if it gained at L7) the v5.7 candidate `OD` is `Db` with v5.6's opening. It plays L7 now. `Db` was chosen on these games, so its L6 figure is no proof for `OD`; only L7 counts.
+
+## 8. Second training in games (PC, L6, the 400 seeds of part 1, read once, 26 December, 07:55)
+
+`Cc` (network `v6d`: move list taught by the second look, judge held; 12 lines): **+8.65 points, first places 39.3%.**
+- Minus Pro (A): **+1.59 [+0.74, +2.43]**, first places +4.0 pp [+0.9, +7.0]. The third v6 player in a row ahead of Pro at L6, all on the same 400 seeds.
+- Minus the first training with the same 12 lines (`Cx`): −0.17 [−0.76, +0.43]. **Teaching the move list with the second look brought nothing that 400 seeds can show.** The list agrees with the second look more often (72% against 63%), but the second look already reads 16 moves and corrects the list itself.
+- Minus `Cb` (first training, 3 lines): −0.43 [−1.31, +0.45].
+
+Fixed rule (most points at L6 among `Cb` +9.08, `Cx` +8.82, `Cc` +8.65): **`P` = `Cb`**, the first trained network with 3 lines. It plays L7 on the PC and L8 on the Mac now. `P` was chosen on these games, so its L6 figure is somewhat flattered; L7 and L8 decide.
+
+What this suggests for the next training: teaching only the move list is not the lever. What has paid so far is the first training as a whole (`v6b` against today's network: +1.89 at L6 with the same look), which changed the size, the judge and the move list together, so its parts are not separated.
