@@ -287,7 +287,7 @@ class ResNet3(nn.Module):
         p = F.relu(self.policy_norm(self.policy_conv(x)))
         bias = self.policy_pool(torch.cat([p.mean((2, 3)), p.amax((2, 3))], 1))
         p = F.relu(p + bias.view(b, -1, 1, 1))
-        policy = self.policy_out(p).float().view(b, self.policy_heads, 91 * 400)
+        policy = self.policy_out(p).float().reshape(b, self.policy_heads, 91 * 400)
         value = self.value(glob).float()
         return {
             "policy": policy,
