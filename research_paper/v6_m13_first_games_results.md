@@ -104,3 +104,30 @@ Slightly better on every reading, but the steps are small (from today's network 
 - Minus Pro (A, +3.46): **+1.30 [+0.41, +2.21]**, first places +1.7 pp [−1.3, +4.8]. Halves +0.96 / +1.65. Same size as at L6 (+1.34).
 - L8 not played by this player. The written release rule for a combination asks for 400 fresh seeds at L7 and 50 at L8.
 - Cost: one more look on turns 4–8 (about 0.2 s on Pro's 1.6 s with today's network) and the larger network in memory.
+
+## 12. v6 candidate at L7 (PC 150 and Mac 50 paired seeds, 132,000,000–199, read once, 26 December, 09:46)
+
+`P` (= `Cb`): **+4.94 points, first places 27.6%.**
+- Minus Pro (A, +3.46): **+1.48 [+0.10, +2.88]**, first places +2.7 pp [−1.0, +6.4]. Halves +1.86 / +1.09, all four colours positive.
+- Minus the v5.7 candidate (`OD`, +4.76): +0.18 [−1.11, +1.45]. **At L7 the two are level.**
+
+**All levels, against Pro on the same seeds**
+
+| Player | L6, 400 seeds (used to choose it) | L7, 200 seeds | L8, 35 seeds |
+|---|---|---|---|
+| v6 candidate `P` | +2.02 [+1.18, +2.87] | +1.48 [+0.10, +2.88] | +3.85 [+1.20, +6.47] |
+| v5.7 candidate `OD` | +1.34 [+0.71, +1.97] | +1.30 [+0.41, +2.21] | not played |
+| Pro with the new opening `O` | not played | −0.24 [−1.50, +1.01] | +2.93 [+0.22, +5.67] |
+
+All three rows of a level share one block of Pro games, so they share its luck.
+
+## 13. Time and memory on turns 4–8 (idle Mac, 12 positions, 26 December, 09:45)
+
+| Player | Mean time a move | Peak memory in these positions |
+|---|---|---|
+| Pro (A) | 1.35 s | 273 MiB |
+| v6 candidate (`Cb`) | 0.32 s | 72 MiB |
+| v6 with the larger network (`v6e`, `Cf`) | 0.47 s | 124 MiB |
+| v5.7 candidate (`Db`) | 1.58 s | 301 MiB |
+
+The Mac was faster this morning than on the evening before (Pro 1.35 against 1.60 s), so compare only inside this table. v6 still runs Pro's search from turn 9, so its peak over a whole game is not measured here.
