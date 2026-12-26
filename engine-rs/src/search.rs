@@ -2175,7 +2175,9 @@ fn early_choice(
         calls += boards.len() as u32;
         let records: Vec<_> = boards.iter().map(|p| encode_request(p, mover, &[])).collect();
         let lists: Vec<&[i32]> = moves.iter().map(|m| &m[..]).collect();
-        client.evaluate_moves(&records, &lists).unwrap_or_else(|e| panic!("{e}"))
+        // `batch` changes only speed: alone on an M4 one board at a time is fastest (3.5 against 11 ms a board), with
+        // ten games at once batches are.
+        records.chunks(o.batch).zip(lists.chunks(o.batch)).flat_map(|(r, l)| client.evaluate_moves(r, l).unwrap_or_else(|e| panic!("{e}"))).collect()
     };
     let by_score = |a: &(i32, f64), b: &(i32, f64)| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal).then(a.0.cmp(&b.0));
     // Candidates with their preference, best first.

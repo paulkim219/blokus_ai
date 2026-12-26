@@ -1,0 +1,42 @@
+# M13: first v6 games, opening search and first training — rules fixed before the games
+
+25 December 2026. Approved by Paul ("Yes, let's do that"), until 08:00 CT on 26 December. Source: `docs/roadmap-2026-12/round6/DECISION.md`, signed by both researchers. Points: the player's score minus the mean of the other three. A seed is four games, one per colour. 95% ranges resample whole seeds.
+
+## 1. Four players at L6 (Mac), 400 paired seeds, 130,000,000 to 399
+They differ only on own turns 4 to 8 (`native.net.early`). All use v5.6's opening and today's network.
+
+| | Turns 4 to 8 |
+|---|---|
+| A | v5.6 |
+| B | `glance`: the network's first choice, no search |
+| C | `look`: its 16 best moves are played on the board and read once. The first choice and the best 5 others (margin + preference) get 3 sampled rounds of the rivals' replies, with the same luck for every candidate, and are read again |
+| D | `advise`: v5.6's search, then the same second look at its 5 most visited moves |
+
+Score in C and D = (margin after the move + mean margin a round later) / 2 + 1 × preference. The preference is the network's log-probability (C) or the log of the visits over the top move's visits (D).
+
+**Reading, once, when all 1,600 seeds are played:**
+- **Shape:** C at A − 1.5 or better: v6 leads alone. Below: v6 advises Pro, as in D.
+- **C beats B by +0.5 or more:** C's choices also teach the second training.
+- **Red flag:** C not above B, D not above A, and B and C both below A.
+- **D at +0.3 or more over A:** D may join v5.7.
+- Mean thinking time is shown beside the points, measured on idle stored positions: ten games at once slow the network's reads unevenly, so times from the games do not compare players. If L6 runs below 300 seeds an hour a player, each gets 250 seeds (the first 250).
+
+## 2. Opening search (PC), 131,000,000 on
+v5.5e-turbo against L6, 40 lines a colour: v5.6's line, about half the rest with its first two moves and a new third move, the others with new first moves. Three stages by colour: all lines, then the best 12, then the best 4; v5.6's line stays in every stage. About 22,000 games, 40/30/30%. All lines of a stage share seeds. Hard stop 00:45.
+A colour changes its line only if the best line's lead over v5.6's, after shrinking for luck, is above zero. **If no colour changes, there is no opening test.**
+
+**The changed opening in Pro (Mac):** 200 paired seeds at L7 (132,000,000 on), 35 at L8 (132,010,000 on). It goes on if L7 is above 0 and L8 not below −2. If L7 is within 0.6 of zero: 200 more seeds, once.
+
+## 3. First training (PC graphics card)
+Stored Blokee games, today's weights as the start. One output learns the network's own readings of the real board later (up to our turn 10, nearer rounds count more), a separate one the final score. The policy is held to today's. Kept out: L9's choices, all seeds of the stored test pairs, M11g seeds 2,000 to 3,199, and every M12 and M13 seed. Held-out pairs set how much each output counts, before any game.
+
+**Reading:** version C with the new network on the seeds of part 1 against C with today's. Red flag and less than +0.3: v6 ends. Otherwise the second training follows. Error about 0.4, so this is a first sign only.
+
+## 4. Root network weight 1.0 in Pro (Mac, fills gaps, dropped first)
+A with `rootBlend` 1.0 against A at L6, 800 paired seeds (130,000,000 to 799). +0.3 or more: it may join v5.7.
+
+## Checks before any scored game
+- Early turns off: 16 of 16 stored v5.6 games (L7, seeds 121,020,000 to 003) repeat move for move.
+- `glance` equals the Python reference on 120 of 120 stored positions. `look` with greedy replies gives the same top move on 119 of 120 and the same full order on 114; every gap is rounding (0.05 points or less) in the network runtime.
+- Reading boards one at a time instead of in batches changes no choice (40 of 40) and takes 237 ms a move instead of 814 on an idle Mac. With ten games running both take about the same total time; 19 of 20 whole unscored games are identical.
+- Unscored L6 games (seeds 139,000,000 to 004) with all four players: no failure.

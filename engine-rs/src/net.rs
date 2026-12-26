@@ -116,6 +116,9 @@ pub struct EarlyOptions {
     /// Scale of the Gumbel noise that samples the replies (1: the policy itself; 0: its first choice, for checks).
     #[serde(default = "one")]
     pub noise: f64,
+    /// Boards per network call (speed only).
+    #[serde(default = "single")]
+    pub batch: usize,
     /// The network used on these turns; absent: `native.net.evaluator`'s. It always gets a session of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub evaluator: Option<crate::evaluator::EvaluatorOptions>,
@@ -126,7 +129,7 @@ impl EarlyOptions {
         if !matches!(self.mode.as_str(), "glance" | "look" | "advise") {
             return Some("native.net.early.mode must be glance, look or advise");
         }
-        if self.from == 0 || self.from > self.to || self.list == 0 || self.keep == 0 || self.lines == 0 {
+        if self.from == 0 || self.from > self.to || self.list == 0 || self.keep == 0 || self.lines == 0 || self.batch == 0 {
             return Some("native.net.early needs 1 <= from <= to and list, keep, lines >= 1");
         }
         if !(self.prior_weight.is_finite() && self.noise.is_finite() && self.noise >= 0.0) {
@@ -134,6 +137,10 @@ impl EarlyOptions {
         }
         self.evaluator.as_ref().filter(|e| !e.v3()).map(|_| "native.net.early.evaluator needs a v3 network")
     }
+}
+
+fn single() -> usize {
+    1
 }
 
 fn sixteen() -> usize {
