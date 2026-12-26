@@ -144,6 +144,31 @@ def look(a):
         print(line); 
         if m is None: break
 
+@torch.no_grad()
+def improve(a):
+    """Labels for the move list: positions of the stored training games at turns 4 to 8 (plies 12 to 31, any seat). The named network plays the engine's second look
+    there (16 listed, 6 looked at, 3 lines, margins as the engine reads them) and the policy target is softmax(score) over the 16 moves: 0.5 x (margin now + a round
+    later) + log-preference for the six, margin now + log-preference for the other ten. Writes shards until `--stop`."""
+    D = Data(); z = np.load('tmp/m13/games.npz'); M = torch.tensor(z['moves'].astype(np.int64)); ok = np.where(z['seed'] % 10 != 8)[0]; m, _ = load(a.name); m = m.to(memory_format=torch.channels_last); pol = torch.tensor(D.pi.policy, device=dev); board = torch.tensor(D.pi.board, device=dev)
+    rng = np.random.default_rng(a.seed + 77); gen = torch.Generator(dev).manual_seed(a.seed + 77); os.makedirs(W + '/improve', exist_ok=True); B, L, K, NL, NP = 192, 16, 6, 3, D.none; t0 = time.time(); shard = len(os.listdir(W + '/improve')); rng = np.random.default_rng(a.seed + 77 + shard); buf = []; count = 0
+    def run(p, h, mover, want=True):
+        with torch.autocast('cuda', torch.float16): o = m(p.to(memory_format=torch.channels_last), h, mover)
+        mg = (a.mix * o['later'].float() + (1 - a.mix) * o['margins'].float()) * 20; mask = legal_mask(D.t, p.contiguous(), h) if want else None
+        return (F.log_softmax(o['policy'][:, 1].float().masked_fill(~mask, -1e9), 1) if want else None), mask, mg
+    while time.time() < a.stop:
+        g = rng.choice(ok, B); t = torch.tensor(rng.integers(12, 32, B), device=dev); mv = M[g].to(dev); me = t % 4; p, h = D.encode(*D.boards(mv, t), me); lp, mask, _ = run(p, h, me); enough = mask.sum(1) >= L
+        mv, t, me, lp, g = mv[enough], t[enough], me[enough], lp[enough], torch.tensor(g, device=dev)[enough]; b = len(t); top, slot = lp.topk(L, 1); cand = board[me].gather(1, slot)
+        x = mv.repeat_interleave(L, 0); tt = t.repeat_interleave(L); x[torch.arange(b * L, device=dev), tt] = cand.view(-1); mm = (tt + 1) % 4; p, h = D.encode(*D.boards(x, tt + 1), mm); lp2, mask2, mg = run(p, h, mm); now = mg[:, 3].view(b, L); value = now + top
+        rest = value.clone(); rest[:, 0] = 1e9; keep = rest.topk(K, 1).indices; f = (torch.arange(b, device=dev)[:, None] * L + keep).view(-1).repeat_interleave(NL); y = x[f]; ty = tt[f]; lpy, mky = lp2[f], mask2[f]
+        for j in (1, 2, 3):
+            mover = (ty + j) % 4; luck = -torch.log(-torch.log(torch.rand(b, 1, NL, NP, device=dev, generator=gen).clamp(1e-9, 1 - 1e-7))).expand(b, K, NL, NP).reshape(-1, NP); can = mky.gather(1, pol[mover]); c = (lpy.gather(1, pol[mover]) + luck).masked_fill(~can, -1e9).argmax(1)
+            y[torch.arange(len(y), device=dev), ty + j] = torch.where(can.any(1), c, -1); nx = (ty + j + 1) % 4; p, h = D.encode(*D.boards(y, ty + j + 1), nx); lpy, mky, mg = run(p, h, nx, j < 3)
+        later = mg[:, 0].view(b, K, NL).mean(2); score = value.clone(); score.scatter_(1, keep, .5 * (now.gather(1, keep) + later) + top.gather(1, keep)); q = F.softmax(score, 1)
+        buf.append((g.int().cpu().numpy(), t.char().cpu().numpy(), slot.int().cpu().numpy(), q.half().cpu().numpy(), top.logsumexp(1).exp().half().cpu().numpy(), (score.argmax(1) == 0).cpu().numpy())); count += b
+        if len(buf) == 250 or time.time() >= a.stop:
+            np.savez(f'{W}/improve/{shard:04d}.npz', **{k: np.concatenate(v) for k, v in zip(('game', 'ply', 'slot', 'q', 'inside', 'kept'), zip(*buf))}); print(f'shard {shard}: {count} positions, {count / (time.time() - t0):.0f} a second, first choice kept {np.concatenate([v[5] for v in buf]).mean():.2f}', flush=True); shard += 1; buf = []
+    print('DONE improve', count, flush=True)
+
 class Export(nn.Module):
     def __init__(s, m, w): super().__init__(); s.m, s.w = m, w
     def forward(s, planes, hands, seat):
@@ -155,5 +180,5 @@ def export(a):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('what'); p.add_argument('--name', default='v6a'); p.add_argument('--steps', type=int, default=30000); p.add_argument('--batch', type=int, default=1024); p.add_argument('--lr', type=float, default=5e-4); p.add_argument('--every', type=int, default=2500)
-    p.add_argument('--wl', type=float, default=5.0); p.add_argument('--width', type=int, default=96); p.add_argument('--blocks', type=int, default=8); p.add_argument('--seed', type=int, default=0); p.add_argument('--mix', type=float, default=0.5); p.add_argument('--limit', type=float, default=0); p.add_argument('--lines', type=int, default=3); p.add_argument('--rounds', type=int, default=1); a = p.parse_args(); os.makedirs(W, exist_ok=True)
-    read() if a.what == 'read' else {'train': train, 'pairs': pairs, 'look': look, 'export': export}[a.what](a)
+    p.add_argument('--wl', type=float, default=5.0); p.add_argument('--width', type=int, default=96); p.add_argument('--blocks', type=int, default=8); p.add_argument('--seed', type=int, default=0); p.add_argument('--mix', type=float, default=0.5); p.add_argument('--limit', type=float, default=0); p.add_argument('--stop', type=float, default=0); p.add_argument('--lines', type=int, default=3); p.add_argument('--rounds', type=int, default=1); a = p.parse_args(); os.makedirs(W, exist_ok=True)
+    read() if a.what == 'read' else {'train': train, 'pairs': pairs, 'look': look, 'improve': improve, 'export': export}[a.what](a)
