@@ -97,3 +97,10 @@ What this suggests for the next training: teaching only the move list is not the
 | `v6e` (192 × 12) | 0.8157 | 0.4574 | 0.134 / 0.141 | 38.1 MB |
 
 Slightly better on every reading, but the steps are small (from today's network to `v6b`: 0.766 to 0.810, pairs 0.078 to 0.128) and the network is 2.6 times as large. Export checked (64 of 64 same first move, margins within 0.02). Only games can say whether it is worth its time.
+
+## 11. v5.7 candidate at L7 (Mac, 200 paired seeds, 132,000,000–199, read once, 26 December, 09:23)
+
+`OD` (= `Db`: Pro's search on turns 4–8, then a second look at its top five by `v6b`, 3 lines; v5.6's opening): **+4.76 points, first places 26.6%.**
+- Minus Pro (A, +3.46): **+1.30 [+0.41, +2.21]**, first places +1.7 pp [−1.3, +4.8]. Halves +0.96 / +1.65. Same size as at L6 (+1.34).
+- L8 not played by this player. The written release rule for a combination asks for 400 fresh seeds at L7 and 50 at L8.
+- Cost: one more look on turns 4–8 (about 0.2 s on Pro's 1.6 s with today's network) and the larger network in memory.
