@@ -15,6 +15,11 @@ cpu)
   while [ ! -f $H/v6c.ready ] && before 08:00; do sleep 20; done; [ -f $H/v6c.ready ] && { $C Cc:6:400:130000000 || log "cpu: FAILED Cc"; }
   log "cpu: v6 pick: $($P engine-rs/scripts/m13_pick.py v6)"; touch $H/pick.ready
   for b in 0 50 100 150; do before 09:20 && $C P:7:50:$((132000000 + b)); done; log "cpu: ALL DONE" ;;
+cpu2)  # takes over from `cpu` at 03:40: a player needs over two hours at L6 here, so the second training goes before the lead to turn 10
+  while pgrep -f 'm13-chain.sh night Cx' > /dev/null; do sleep 10; done; $C Cx:6:400:130000000 || log "cpu: FAILED Cx"
+  while [ ! -f $H/v6c.ready ] && before 07:00; do sleep 20; done; [ -f $H/v6c.ready ] && { $C Cc:6:400:130000000 || log "cpu: FAILED Cc"; }
+  log "cpu: v6 pick: $($P engine-rs/scripts/m13_pick.py v6)"; touch $H/pick.ready
+  for b in 0 50 100 150; do before 09:25 && $C P:7:50:$((132000000 + b)); done; log "cpu: ALL DONE" ;;
 gpu)
   while [ ! -f $H/branches.done ] || pgrep -f 'm13_train.py improve' > /dev/null; do sleep 10; done; log "gpu: second training"
   $P ml/torch/m13_train.py second --name v6b --mix 0.75 --out v6c --steps 18000 --every 1500 --lr 3e-4 --stop $(at 06:05) > $H/v6c.log 2>&1 || { log "gpu: FAILED second training"; exit 1; }
