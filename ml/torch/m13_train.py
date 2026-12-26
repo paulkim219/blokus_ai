@@ -250,6 +250,43 @@ def second(a):
         if late: break
     json.dump(hist, open(f'{W}/{a.out}.json', 'w')); print('best step', best[1], flush=True)
 
+def listonly(a):
+    """Second training, corrected: only the move list learns (the second look's choices at turns 4 to 8). Both judge outputs are held to the start network's own values,
+    the list elsewhere too, and the normalisation layers stay frozen. No branched games."""
+    import glob
+    D, G = Data(), Games(); base, ck = load(a.name); base = base.to(memory_format=torch.channels_last); m = V6(ck['width'], ck['blocks']).to(dev); m.load_state_dict(ck['state']); m = m.to(memory_format=torch.channels_last).eval()
+    sh = V6(ck['width'], ck['blocks']).to(dev).eval(); I = [np.load(f) for f in sorted(glob.glob(W + '/improve/*.npz'))]; I = {k: torch.tensor(np.concatenate([x[k] for x in I]), device=dev) for k in ('game', 'ply', 'slot', 'q', 'inside')}; N = len(I['ply']); nv = 20480
+    opt = torch.optim.AdamW(m.parameters(), lr=a.lr, weight_decay=0.01); ema = EMA(m, 0.998); rng = torch.Generator(dev).manual_seed(a.seed + 9); t0 = time.time(); vg = G.val[torch.randint(len(G.val), (20480,), generator=torch.Generator(dev).manual_seed(0), device=dev)]; vt = torch.randint(T0, TR + 1, (20480,), generator=torch.Generator(dev).manual_seed(1), device=dev)
+    def run(x, p, h, mover):
+        with torch.autocast('cuda', torch.bfloat16): return x(p.to(memory_format=torch.channels_last), h, mover)
+    def lists(x, rows, hold=False):
+        t = I['ply'][rows].long(); p, h = D.encode(*D.boards(G.moves[I['game'][rows].long()].long(), t), t % 4); mask = legal_mask(D.t, p.contiguous(), h); o = run(x, p, h, t % 4); l = F.log_softmax(o['policy'][:, 1].float().masked_fill(~mask, -1e9), 1).gather(1, I['slot'][rows].long())
+        q = I['q'][rows].float() * I['inside'][rows].float()[:, None]; q = q / q.sum(1, keepdim=True).clamp(min=1e-6); extra = 0
+        if hold:
+            with torch.no_grad(): b = run(base, p, h, t % 4)
+            extra = F.mse_loss(o['later'].float(), b['later'].float()) + F.mse_loss(o['margins'].float(), b['margins'].float())
+        return (q * (torch.log(q.clamp(min=1e-8)) - l)).sum(1), l.argmax(1) == q.argmax(1), extra
+    @torch.no_grad()
+    def evaluate(x):
+        r2 = lambda u, v: float(1 - ((u - v) ** 2).mean() / u.var()); L = [[], [], [], []]
+        for i in range(0, len(vg), 1024):
+            p, h, mover, later, fin, _ = batch(D, G, vg[i:i + 1024], vt[i:i + 1024]); o = run(x, p, h, mover)
+            for k, v in enumerate((later[:, 3], o['later'][:, 3].float(), fin[:, 3], o['margins'][:, 3].float())): L[k].append(v)
+        L = [torch.cat(v) for v in L]; v = [lists(x, torch.arange(i, i + 1024, device=dev)) for i in range(0, nv, 1024)]; return {k: round(v, 4) for k, v in (('later', r2(L[0], L[1])), ('final', r2(L[2], L[3])), ('list kl', float(torch.cat([q[0] for q in v]).mean())), ('list agrees', float(torch.cat([q[1] for q in v]).float().mean())))}
+    print('start', evaluate(base), flush=True)
+    for step in range(a.steps):
+        for q in opt.param_groups: q['lr'] = a.lr * cosine(step, a.steps, warmup=200)
+        g = G.train[torch.randint(len(G.train), (512,), generator=rng, device=dev)]; t = torch.randint(T0, TR + 1, (512,), generator=rng, device=dev); p, h, mover, _, _, _ = batch(D, G, g, t); o = run(m, p, h, mover)
+        with torch.no_grad(): b = run(base, p, h, mover)
+        mask = legal_mask(D.t, p.contiguous(), h); none = ~mask.any(1); mask[none] = True; lt = F.log_softmax(b['policy'][:, 1].float().masked_fill(~mask, -1e9), 1); ls = F.log_softmax(o['policy'][:, 1].float().masked_fill(~mask, -1e9), 1); far = (~none & (t >= 32)).float(); kl = ((lt.exp() * (lt - ls)).sum(1) * far).sum() / far.sum().clamp(min=1)
+        li, _, extra = lists(m, torch.randint(nv, N, (512,), generator=rng, device=dev), True); hold = F.mse_loss(o['later'].float(), b['later'].float()) + F.mse_loss(o['margins'].float(), b['margins'].float()) + extra; loss = li.mean() + .3 * kl + 40 * hold
+        opt.zero_grad(set_to_none=True); loss.backward(); nn.utils.clip_grad_norm_(m.parameters(), 1.0); opt.step(); ema.update(m)
+        if (step + 1) % 200 == 0: print(f'step {step + 1} list {li.mean().item():.4f} kl {kl.item():.4f} hold {hold.item():.5f} | {(time.time() - t0) / (step + 1) * 1000:.0f} ms/step', flush=True)
+        late = a.stop and time.time() > a.stop
+        if (step + 1) % a.every == 0 or step + 1 == a.steps or late: sh.load_state_dict(ema.state); v = evaluate(sh); print(f'EVAL {step + 1}', v, f'{time.time() - t0:.0f} s', flush=True); torch.save(dict(width=ck['width'], blocks=ck['blocks'], state={k: x.clone() for k, x in sh.state_dict().items()}, step=step + 1, val=v, args=vars(a)), f'{W}/{a.out}.pt')
+        if late: break
+    print('best step', step + 1, flush=True)
+
 class Export(nn.Module):
     def __init__(s, m, w): super().__init__(); s.m, s.w = m, w
     def forward(s, planes, hands, seat):
@@ -262,4 +299,4 @@ def export(a):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('what'); p.add_argument('--name', default='v6a'); p.add_argument('--steps', type=int, default=30000); p.add_argument('--batch', type=int, default=1024); p.add_argument('--lr', type=float, default=5e-4); p.add_argument('--every', type=int, default=2500)
     p.add_argument('--wl', type=float, default=5.0); p.add_argument('--width', type=int, default=96); p.add_argument('--blocks', type=int, default=8); p.add_argument('--seed', type=int, default=0); p.add_argument('--mix', type=float, default=0.5); p.add_argument('--limit', type=float, default=0); p.add_argument('--stop', type=float, default=0); p.add_argument('--wb', type=float, default=5.0); p.add_argument('--out', default='v6c'); p.add_argument('--lines', type=int, default=3); p.add_argument('--rounds', type=int, default=1); a = p.parse_args(); os.makedirs(W, exist_ok=True)
-    read() if a.what == 'read' else {'train': train, 'pairs': pairs, 'look': look, 'improve': improve, 'second': second, 'export': export}[a.what](a)
+    read() if a.what == 'read' else {'train': train, 'pairs': pairs, 'look': look, 'improve': improve, 'second': second, 'listonly': listonly, 'export': export}[a.what](a)
