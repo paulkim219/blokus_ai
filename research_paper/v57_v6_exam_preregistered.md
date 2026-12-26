@@ -23,3 +23,9 @@ Expected: about 9 hours on each machine. Thinking is a fixed amount of work a mo
 **Reading.** Once, when all games of a level are complete. No look at scores before, only at the number of games. If a machine fails and cannot finish, the largest set of seeds complete for all three players is read and named as such.
 
 **After it.** A pass is a result on paper. Merging, naming a release or putting it in the app needs Paul's word.
+
+## Log
+
+- **10:42** both machines started.
+- **10:45** the PC's first block stopped before any game had finished: 16 games at once at L8 need about 27 GB for Pentobi alone, the PC has 24. Restarted at 10:45 with 10 games at once (about 21 GB in use, 3 GB free). Same seeds and settings; the number of games at once does not change the strength.
+- While checking the start I saw the Mac's running score of `A` after 8 games in its log. No candidate had played. Later checks count games only.
