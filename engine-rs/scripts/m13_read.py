@@ -30,9 +30,12 @@ if what == 'shape':
     print('SHAPE:', 'v6 LEADS (C >= A - 1.5)' if d['CA'] >= -1.5 else 'v6 ADVISES (as D)'); print("C's choices teach the second training:", d['CB'] >= .5); print('RED FLAG:', d['CB'] <= 0 and d['DA'] <= 0 and d['BA'] < 0 and d['CA'] < 0); print('D may join v5.7:', d['DA'] >= .3)
 elif what == 'trained':
     n = sys.argv[2]; N, C, A = games(n, 6, [130000000], S), games('C', 6, B8, S), games('A', 6, B8, S); alone(n, N, S); x = pair(f'{n} minus C', N, C, S); pair(f'{n} minus A', N, A, S); print('at least +0.3 above today\'s network:', x >= .3)
+elif what == 'near':  # the fixed extension rule: is the L7 difference within 0.6 of zero? (prints only yes or no)
+    s = range(132000000, 132000200); d = float(np.mean(per(games(sys.argv[2], 7, [132000000], s), s) - per(games('A', 7, [132000000], s), s))); print('yes' if abs(d) <= .6 else 'no')
 elif what == 'opening':
     n = sys.argv[2]
-    for lv, base, k in ((7, 132000000, 200), (8, 132010000, 35)):
-        s = range(base, base + k); X, A = games(n, lv, [base], s), games('A', lv, [base], s); print(f'L{lv}, {k} paired seeds'); alone('A', A, s); alone(n, X, s); pair(f'{n} minus A', X, A, s)
+    ext = os.path.exists('tmp/m13/steps/A-L7-132000200.done')
+    for lv, base, k in ((7, 132000000, 400 if ext else 200), (8, 132010000, 35)):
+        s = range(base, base + k); b = [base, base + 200] if k == 400 else [base]; X, A = games(n, lv, b, s), games('A', lv, b, s); print(f'L{lv}, {k} paired seeds'); alone('A', A, s); alone(n, X, s); pair(f'{n} minus A', X, A, s)
 elif what == 'root':
     s = range(130000000, 130000800); W, A = games('W', 6, [130000000, 130000400], s), games('A', 6, B8 + [130000400], s); alone('A', A, s); alone('W', W, s); x = pair('W minus A', W, A, s); print('may join v5.7:', x >= .3)
