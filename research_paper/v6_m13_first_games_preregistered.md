@@ -49,7 +49,7 @@ A with `rootBlend` 1.0 against A at L6, 800 paired seeds (130,000,000 to 799). +
 
 **22:25, the night runs by itself** (`engine-rs/scripts/m13_night.sh`, no score read): idle thinking times, `Cb` on the seeds of part 1, the new opening (`O`) if any colour switches, 200 more L7 seeds once if the difference is within 0.6 of zero, then the root weight in the time left (dropped first). A colour that does not switch plays exactly as v5.6.
 
-# Night plan until 10:00 CT, 26 December (approved by Paul at 22:46; written 23:05, before any score below was read)
+# Night plan until 10:00 CT, 26 December (approved by Paul; written 23:01, before any score below was read)
 
 Paul: replace the root-weight test by Pro plus the trained second look, and plan experiments until 10:00 for both v5.7 and v6. The first plan's part 4 is dropped. All choices follow rules in code (`m13_pick.py`, `m13_opening_config.py`); the machines go on without help (`m13_night2.sh` on the Mac, `m13_pc_night.sh` on the PC).
 
