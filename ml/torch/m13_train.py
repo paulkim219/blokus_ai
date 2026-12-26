@@ -69,7 +69,7 @@ def batch(D, G, g, t):
     mv = G.moves[g].long(); mover = t % 4; p, h = D.encode(*D.boards(mv, t), mover); r = rel_seats(mover); return p, h, mover, G.later[g, t - T0].gather(1, r), G.final[g].gather(1, r), G.R[g, t - T0].gather(1, r)
 
 def train(a):
-    D, G = Data(), Games(); base = today().to(memory_format=torch.channels_last); m = V6(a.width, a.blocks).to(dev)
+    D, G = Data(), Games(); base = today().to(memory_format=torch.channels_last); m = V6(a.width, a.blocks).to(dev); lists = load(a.teacher)[0].to(memory_format=torch.channels_last) if a.teacher else base  # whose move list the policy is held to
     if (a.width, a.blocks) == (96, 8): m.net.load_state_dict(base.state_dict()); m.later[0].weight.data.copy_(base.value[0].weight); m.later[0].bias.data.copy_(base.value[0].bias); m.later[2].weight.data.copy_(base.value[2].weight[:4]); m.later[2].bias.data.copy_(base.value[2].bias[:4])
     m = m.to(memory_format=torch.channels_last); sh = V6(a.width, a.blocks).to(dev); opt = torch.optim.AdamW(m.parameters(), lr=a.lr, weight_decay=0.01); ema = EMA(m, 0.999); rng = torch.Generator(dev).manual_seed(a.seed); t0 = time.time(); hist = []
     vg = G.val[torch.randint(len(G.val), (40960,), generator=torch.Generator(dev).manual_seed(0), device=dev)]; vt = torch.randint(T0, TR + 1, (40960,), generator=torch.Generator(dev).manual_seed(1), device=dev)
@@ -85,7 +85,7 @@ def train(a):
     for step in range(a.steps):
         for q in opt.param_groups: q['lr'] = a.lr * cosine(step, a.steps, warmup=300)
         g = G.train[torch.randint(len(G.train), (a.batch,), generator=rng, device=dev)]; t = torch.randint(T0, TR + 1, (a.batch,), generator=rng, device=dev); p, h, mover, later, fin, _ = batch(D, G, g, t); p = p.to(memory_format=torch.channels_last)
-        with torch.no_grad(), torch.autocast('cuda', torch.bfloat16): q = base(p, h, mover)['policy'][:, 1].float()
+        with torch.no_grad(), torch.autocast('cuda', torch.bfloat16): q = lists(p, h, mover)['policy'][:, 1].float()
         with torch.autocast('cuda', torch.bfloat16): o = m(p, h, mover)
         mask = legal_mask(D.t, p.contiguous(), h); none = ~mask.any(1); mask[none] = True
         lt = F.log_softmax(q.masked_fill(~mask, -1e9), 1); ls = F.log_softmax(o['policy'][:, 1].float().masked_fill(~mask, -1e9), 1); kl = ((lt.exp() * (lt - ls)).sum(1) * ~none).mean()
@@ -298,5 +298,5 @@ def export(a):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('what'); p.add_argument('--name', default='v6a'); p.add_argument('--steps', type=int, default=30000); p.add_argument('--batch', type=int, default=1024); p.add_argument('--lr', type=float, default=5e-4); p.add_argument('--every', type=int, default=2500)
-    p.add_argument('--wl', type=float, default=5.0); p.add_argument('--width', type=int, default=96); p.add_argument('--blocks', type=int, default=8); p.add_argument('--seed', type=int, default=0); p.add_argument('--mix', type=float, default=0.5); p.add_argument('--limit', type=float, default=0); p.add_argument('--stop', type=float, default=0); p.add_argument('--wb', type=float, default=5.0); p.add_argument('--out', default='v6c'); p.add_argument('--lines', type=int, default=3); p.add_argument('--rounds', type=int, default=1); a = p.parse_args(); os.makedirs(W, exist_ok=True)
+    p.add_argument('--wl', type=float, default=5.0); p.add_argument('--width', type=int, default=96); p.add_argument('--blocks', type=int, default=8); p.add_argument('--seed', type=int, default=0); p.add_argument('--mix', type=float, default=0.5); p.add_argument('--limit', type=float, default=0); p.add_argument('--stop', type=float, default=0); p.add_argument('--wb', type=float, default=5.0); p.add_argument('--out', default='v6c'); p.add_argument('--teacher', default=''); p.add_argument('--lines', type=int, default=3); p.add_argument('--rounds', type=int, default=1); a = p.parse_args(); os.makedirs(W, exist_ok=True)
     read() if a.what == 'read' else {'train': train, 'pairs': pairs, 'look': look, 'improve': improve, 'second': second, 'listonly': listonly, 'export': export}[a.what](a)
