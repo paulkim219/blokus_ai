@@ -169,6 +169,87 @@ def improve(a):
             np.savez(f'{W}/improve/{shard:04d}.npz', **{k: np.concatenate(v) for k, v in zip(('game', 'ply', 'slot', 'q', 'inside', 'kept'), zip(*buf))}); print(f'shard {shard}: {count} positions, {count / (time.time() - t0):.0f} a second, first choice kept {np.concatenate([v[5] for v in buf]).mean():.2f}', flush=True); shard += 1; buf = []
     print('DONE improve', count, flush=True)
 
+class Branches:
+    """Branched games (m13_branches.rs): several different moves from one real position, the same rivals' seed. Label of a board = the named network's own final-score
+    readings of the same line's later boards, all rounds from the next one to ply 40 counted equally, for the seat that branched. Groups with id hash 0 of 10 are held out."""
+    def __init__(s, D, m, files):
+        G = {}
+        for f in files:
+            for l in open(f):
+                x = json.loads(l); G.setdefault((f, x['id']), []).append(x)
+        G = [g[:6] for g in G.values() if len(g) >= 4 and all(len(x['moves']) == 40 for x in g[:6])]; n = len(G); s.n = n; s.size = torch.tensor([len(g) for g in G], device=dev); mv = np.full((n, 6, 48), -2, np.int64)
+        for i, g in enumerate(G):
+            for k, x in enumerate(g): mv[i, k, :40] = x['moves']
+        s.moves = torch.tensor(mv, device=dev); s.ply = torch.tensor([g[0]['ply'] for g in G], device=dev); s.seat = torch.tensor([g[0]['seat'] for g in G], device=dev); s.held = torch.tensor([hash_id(g[0]['id']) % 10 == 0 for g in G], device=dev); R = torch.zeros(n, 6, 8, device=dev); C = torch.zeros(n, 6, 8, device=dev)
+        with torch.no_grad():
+            for j in range(8):                         # reading j: the board j rounds after the move (j = 0: right after it), rivals or us to move alike: seat + 1 to move
+                t = s.ply + 1 + 4 * j
+                for i in range(0, n, 256):
+                    q = t[i:i + 256].repeat_interleave(6).clamp(max=40); mover = q % 4; p, h = D.encode(*D.boards(s.moves[i:i + 256].reshape(-1, 48), q), mover)
+                    with torch.autocast('cuda', torch.bfloat16): o = m(p.to(memory_format=torch.channels_last), h, mover)['margins'].float()
+                    R[i:i + 256, :, j] = o.gather(1, ((s.seat[i:i + 256].repeat_interleave(6) - mover) % 4)[:, None]).view(-1, 6)
+                C[:, :, j] = (t <= 40)[:, None].float()
+        s.R, s.C = R, C; there = torch.arange(6, device=dev)[None] < s.size[:, None]; s.there = there.float()
+        w = torch.stack([torch.cat([torch.zeros(n, 6, j + 1, device=dev), C[:, :, j + 1:]], 2) for j in (0, 1)], 2); s.target = (R[:, :, None] * w).sum(3) / w.sum(3).clamp(min=1); s.ok = (w.sum(3) > 0).float() * s.there[:, :, None]  # (n, 6, board now | a round later)
+    def batch(s, D, rows, j):
+        t = (s.ply[rows] + 1 + 4 * j).repeat_interleave(6); mover = t % 4; p, h = D.encode(*D.boards(s.moves[rows].reshape(-1, 48), t), mover); return p, h, mover, ((s.seat[rows].repeat_interleave(6) - mover) % 4)[:, None], s.target[rows, :, j], s.ok[rows, :, j]
+def hash_id(x):
+    import hashlib; return int(hashlib.md5(x.encode()).hexdigest()[:8], 16)
+def centred(pred, target, ok):
+    n = ok.sum(1, keepdim=True).clamp(min=1); a = pred - (pred * ok).sum(1, keepdim=True) / n; b = target - (target * ok).sum(1, keepdim=True) / n; return a * ok, b * ok
+
+def second(a):
+    """Second training: go on from `--name`'s weights. Stored games as before (later, final); the branched games teach differences between moves of one position
+    (centred within the group, both outputs); the second look's choices teach the move list at turns 4 to 8; elsewhere the list is held to the start network's."""
+    import glob
+    D, G = Data(), Games(); base, ck = load(a.name); base = base.to(memory_format=torch.channels_last); m = V6(ck['width'], ck['blocks']).to(dev); m.load_state_dict(ck['state']); m = m.to(memory_format=torch.channels_last); sh = V6(ck['width'], ck['blocks']).to(dev); B = Branches(D, base, sorted(glob.glob('tmp/m13/br*.out')))
+    tr, ho = torch.where(~B.held)[0], torch.where(B.held)[0]; print('branched positions', len(tr), 'to learn from,', len(ho), 'held out; spread within a position', round(float((centred(B.R[:, :, 0], B.target[:, :, 0], B.ok[:, :, 0])[1] ** 2).sum() / B.ok[:, :, 0].sum()) ** .5 * 20, 2), 'points', flush=True)
+    I = [np.load(f) for f in sorted(glob.glob(W + '/improve/*.npz'))]; I = {k: np.concatenate([x[k] for x in I]) for k in ('game', 'ply', 'slot', 'q', 'inside')} if I else None
+    if I is not None: print('list labels', len(I['ply'])); I = {k: torch.tensor(v, device=dev) for k, v in I.items()}; nv = min(20480, len(I['ply']) // 10)
+    opt = torch.optim.AdamW(m.parameters(), lr=a.lr, weight_decay=0.01); ema = EMA(m, 0.999); rng = torch.Generator(dev).manual_seed(a.seed + 5); t0 = time.time(); best = (-9, None); hist = []
+    vg = G.val[torch.randint(len(G.val), (20480,), generator=torch.Generator(dev).manual_seed(0), device=dev)]; vt = torch.randint(T0, TR + 1, (20480,), generator=torch.Generator(dev).manual_seed(1), device=dev)
+    def lists(x, rows):
+        p, h = D.encode(*D.boards(G.moves[I['game'][rows].long()].long(), I['ply'][rows].long()), I['ply'][rows].long() % 4); mask = legal_mask(D.t, p.contiguous(), h)
+        with torch.autocast('cuda', torch.bfloat16): o = x(p.to(memory_format=torch.channels_last), h, I['ply'][rows].long() % 4)
+        l = F.log_softmax(o['policy'][:, 1].float().masked_fill(~mask, -1e9), 1).gather(1, I['slot'][rows].long()); q = I['q'][rows].float() * I['inside'][rows].float()[:, None]; q = q / q.sum(1, keepdim=True).clamp(min=1e-6); return (q * (torch.log(q.clamp(min=1e-8)) - l)).sum(1), l.argmax(1) == q.argmax(1)
+    @torch.no_grad()
+    def evaluate(x):
+        x.eval(); r2 = lambda u, v: float(1 - ((u - v) ** 2).mean() / u.var()); L = [[], [], [], []]; out = {}
+        for i in range(0, len(vg), 1024):
+            p, h, mover, later, fin, _ = batch(D, G, vg[i:i + 1024], vt[i:i + 1024])
+            with torch.autocast('cuda', torch.bfloat16): o = x(p.to(memory_format=torch.channels_last), h, mover)
+            for k, v in enumerate((later[:, 3], o['later'][:, 3].float(), fin[:, 3], o['margins'][:, 3].float())): L[k].append(v)
+        L = [torch.cat(v) for v in L]; out['later'], out['final'] = r2(L[0], L[1]), r2(L[2], L[3])
+        for j, nm in ((0, 'now'), (1, 'round')):
+            P, T = [], []
+            for i in range(0, len(ho), 128):
+                p, h, mover, rel, tg, ok = B.batch(D, ho[i:i + 128], j)
+                with torch.autocast('cuda', torch.bfloat16): o = x(p.to(memory_format=torch.channels_last), h, mover)
+                e, f = centred((a.mix * o['later'].float() + (1 - a.mix) * o['margins'].float()).gather(1, rel).view(-1, 6), tg, ok); k = ok > 0; P.append(e[k]); T.append(f[k])
+            out['branch ' + nm] = float(torch.corrcoef(torch.stack([torch.cat(P), torch.cat(T)]))[0, 1])
+        if I is not None:
+            v = [lists(x, torch.arange(i, min(i + 1024, nv), device=dev)) for i in range(0, nv, 1024)]; out['list kl'] = float(torch.cat([q[0] for q in v]).mean()); out['list agrees'] = float(torch.cat([q[1] for q in v]).float().mean())
+        return {k: round(v, 4) for k, v in out.items()}
+    print('start', evaluate(base), flush=True)
+    for step in range(a.steps):
+        m.train()
+        for q in opt.param_groups: q['lr'] = a.lr * cosine(step, a.steps, warmup=200)
+        g = G.train[torch.randint(len(G.train), (a.batch // 2,), generator=rng, device=dev)]; t = torch.randint(T0, TR + 1, (a.batch // 2,), generator=rng, device=dev); p, h, mover, later, fin, _ = batch(D, G, g, t); rows = tr[torch.randint(len(tr), (a.batch // 24,), generator=rng, device=dev)]; j = int(step % 2); bp, bh, bm, rel, tg, ok = B.batch(D, rows, j)
+        with torch.no_grad(), torch.autocast('cuda', torch.bfloat16): hold = base(p.to(memory_format=torch.channels_last), h, mover)['policy'][:, 1].float()
+        with torch.autocast('cuda', torch.bfloat16): o = m(torch.cat([p, bp]).to(memory_format=torch.channels_last), torch.cat([h, bh]), torch.cat([mover, bm]))
+        n = len(p); mask = legal_mask(D.t, p.contiguous(), h); none = ~mask.any(1); mask[none] = True; lt = F.log_softmax(hold.masked_fill(~mask, -1e9), 1); ls = F.log_softmax(o['policy'][:n, 1].float().masked_fill(~mask, -1e9), 1); turn = t // 4 + 1; far = (~none & ~((turn >= 4) & (turn <= 8))).float() if I is not None else (~none).float()
+        kl = ((lt.exp() * (lt - ls)).sum(1) * far).sum() / far.sum().clamp(min=1); ml, mf = F.mse_loss(o['later'][:n], later), F.mse_loss(o['margins'][:n].float(), fin); mb = 0
+        for y in (o['later'][n:].float(), o['margins'][n:].float()): e, f = centred(y.gather(1, rel).view(-1, 6), tg, ok); mb = mb + ((e - f) ** 2).sum() / ok.sum().clamp(min=1)
+        mi = lists(m, torch.randint(nv, len(I['ply']), (a.batch // 2,), generator=rng, device=dev))[0].mean() if I is not None else torch.zeros((), device=dev); loss = a.wl * ml + mf + kl + a.wb * mb + mi
+        opt.zero_grad(set_to_none=True); loss.backward(); nn.utils.clip_grad_norm_(m.parameters(), 1.0); opt.step(); ema.update(m)
+        if (step + 1) % 200 == 0: print(f'step {step + 1} later {ml.item():.4f} final {mf.item():.4f} kl {kl.item():.4f} branch {float(mb):.4f} list {mi.item():.4f} | {(time.time() - t0) / (step + 1) * 1000:.0f} ms/step', flush=True)
+        late = a.stop and time.time() > a.stop
+        if (step + 1) % a.every == 0 or step + 1 == a.steps or late:
+            sh.load_state_dict(ema.state); v = evaluate(sh); hist.append((step + 1, v)); print(f'EVAL {step + 1}', v, f'{time.time() - t0:.0f} s', flush=True); score = v['later'] + v['final'] + v['branch now'] + v['branch round'] - v.get('list kl', 0)
+            if score > best[0]: best = (score, step + 1); torch.save(dict(width=ck['width'], blocks=ck['blocks'], state={k: x.clone() for k, x in sh.state_dict().items()}, step=step + 1, val=v, args=vars(a)), f'{W}/{a.out}.pt')
+        if late: break
+    json.dump(hist, open(f'{W}/{a.out}.json', 'w')); print('best step', best[1], flush=True)
+
 class Export(nn.Module):
     def __init__(s, m, w): super().__init__(); s.m, s.w = m, w
     def forward(s, planes, hands, seat):
@@ -180,5 +261,5 @@ def export(a):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('what'); p.add_argument('--name', default='v6a'); p.add_argument('--steps', type=int, default=30000); p.add_argument('--batch', type=int, default=1024); p.add_argument('--lr', type=float, default=5e-4); p.add_argument('--every', type=int, default=2500)
-    p.add_argument('--wl', type=float, default=5.0); p.add_argument('--width', type=int, default=96); p.add_argument('--blocks', type=int, default=8); p.add_argument('--seed', type=int, default=0); p.add_argument('--mix', type=float, default=0.5); p.add_argument('--limit', type=float, default=0); p.add_argument('--stop', type=float, default=0); p.add_argument('--lines', type=int, default=3); p.add_argument('--rounds', type=int, default=1); a = p.parse_args(); os.makedirs(W, exist_ok=True)
-    read() if a.what == 'read' else {'train': train, 'pairs': pairs, 'look': look, 'improve': improve, 'export': export}[a.what](a)
+    p.add_argument('--wl', type=float, default=5.0); p.add_argument('--width', type=int, default=96); p.add_argument('--blocks', type=int, default=8); p.add_argument('--seed', type=int, default=0); p.add_argument('--mix', type=float, default=0.5); p.add_argument('--limit', type=float, default=0); p.add_argument('--stop', type=float, default=0); p.add_argument('--wb', type=float, default=5.0); p.add_argument('--out', default='v6c'); p.add_argument('--lines', type=int, default=3); p.add_argument('--rounds', type=int, default=1); a = p.parse_args(); os.makedirs(W, exist_ok=True)
+    read() if a.what == 'read' else {'train': train, 'pairs': pairs, 'look': look, 'improve': improve, 'second': second, 'export': export}[a.what](a)
